@@ -625,10 +625,10 @@
   "domain": [
    "knowledge"
   ],
-  "attribute": "soul",
+  "attribute": "influence",
   "activationCost": [
    {
-    "resource": "soul",
+    "resource": "influence",
     "amount": 1
    }
   ],
