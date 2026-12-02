@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { onDestroy, tick } from 'svelte'
+  import { onDestroy, onMount, tick } from 'svelte'
   import jsQR from 'jsqr'
 
   // Čtečka QR kamerou zařízení (potřebuje https nebo localhost a povolení kamery). Každý nově přečtený
   // text předá funkci `onscan`; skládání dílů řeší volající.
-  let { onscan }: { onscan: (text: string) => void } = $props()
+  let { onscan, autostart = false }: { onscan: (text: string) => void; autostart?: boolean } = $props()
 
   let video = $state<HTMLVideoElement | undefined>(undefined)
   let running = $state(false)
@@ -58,6 +58,9 @@
     running = false
     last = ''
   }
+  onMount(() => {
+    if (autostart) void start()
+  })
   onDestroy(stop)
 </script>
 

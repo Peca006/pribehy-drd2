@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // Dílna → Test WebRTC (průzkum, PLAN-WEBRTC.md etapa 0): dvě okna jednoho prohlížeče se propojí vloženým textem
 // přes smyčku (ověřuje postup a protokol, ne síť), zbytek je zápis poznámek ze zkoušek.
 
-test('Test WebRTC: spojení dvou oken textem, ping a zpráva; poznámky přežijí obnovení', async ({ browser, baseURL }) => {
+test('Test WebRTC: spojení dvou oken vloženým kódem, ping a zpráva; poznámky přežijí obnovení', async ({ browser, baseURL }) => {
   const open = async () => {
     const ctx = await browser.newContext({ baseURL })
     const page = await ctx.newPage()
@@ -15,7 +15,7 @@ test('Test WebRTC: spojení dvou oken textem, ping a zpráva; poznámky přežij
   const a = await open()
   const b = await open()
 
-  await a.page.getByRole('button', { name: 'A: Vytvořit nabídku' }).click()
+  await a.page.getByRole('button', { name: 'A: Vytvořit QR' }).click()
   const offer = await a.page.getByLabel('Kód nabídky').inputValue()
   expect(offer.startsWith('DRD2:')).toBe(true)
 
