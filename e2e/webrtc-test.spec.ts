@@ -22,7 +22,7 @@ test('Test WebRTC: spojení dvou oken vloženým kódem, ping a zpráva; poznám
   const offer = await a.page.getByLabel('Kód nabídky').inputValue()
   expect(offer.startsWith('DRD2:')).toBe(true)
 
-  await b.page.getByRole('button', { name: 'B: Připojit se' }).click()
+  await b.page.getByRole('button', { name: 'B: Připojit QR' }).click()
   await b.page.getByLabel('Kód od druhého zařízení').fill(offer)
   await b.page.getByRole('button', { name: 'Vytvořit odpověď' }).click()
   const answer = await b.page.getByLabel('Kód odpovědi').inputValue()
