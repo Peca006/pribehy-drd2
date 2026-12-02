@@ -1,6 +1,6 @@
 # Změny
 
-## Nevydáno
+## 0.6.5 (2. 12. 2026)
 
 - **Test WebRTC:** zařízení B má dvě tlačítka, „Připojit QR“ (jen kamera) a „Připojit AG“ (jen poslech zvuku). Kamera a mikrofon naráz zhoršovaly příjem zvuku na iPhonu, který pak pozvánku od Androidu nerozpoznal.
 - **Test WebRTC, víc zařízení:** zařízení A (vypravěč) může po spojení stejným postupem (QR nebo zvuk) přidat další zařízení B, každé má vlastní spojení s A (hvězda). Stránka ukazuje seznam zařízení s odezvou a stavem. Zpráva od A jde všem, zpráva od B jde A a ten ji přepošle ostatním. K pokusu stačí hotspot, který vytvoří kdokoli.
