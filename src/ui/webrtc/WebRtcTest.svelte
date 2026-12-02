@@ -9,10 +9,31 @@
   import QrScanner from '../QrScanner.svelte'
   import QrView from '../QrView.svelte'
 
-  // Zkušební stránka průzkumu WebRTC (PLAN-WEBRTC.md, etapa 0). Propojí dvě zařízení bez serveru: A vytvoří nabídku,
-  // B ji načte (QR nebo vložený text) a vrátí odpověď, A ji načte. Pak se měří spojení. Po průzkumu se odstraní.
+  // Zkušební stránka průzkumu WebRTC (PLAN-WEBRTC.md, etapa 0). Propojí zařízení bez serveru: A (vypravěč, „hub“)
+  // vytvoří nabídku, B ji načte (QR nebo zvuk) a vrátí odpověď. A může stejně přidat další zařízení B, každé má
+  // vlastní spojení (hvězda kolem A). Zprávy od A jdou všem, zprávy od B dostane A a přepošle ostatním.
+  // Po průzkumu se odstraní.
 
   type Role = '' | 'A' | 'B'
+  interface PeerView {
+    id: number
+    label: string
+    connection: string
+    ice: string
+    channel: string
+    pair: string
+    rtt: number | undefined
+    lost: number
+  }
+  interface Peer {
+    v: PeerView
+    pc: RTCPeerConnection
+    dc?: RTCDataChannel
+    timer?: ReturnType<typeof setInterval>
+    pending: Map<number, number>
+    seq: number
+  }
+
   let role = $state<Role>('')
   let stun = $state(false)
   let busyN = $state(0)
@@ -29,80 +50,98 @@
   let answerCode = $state('')
   let incoming = $state('')
   let summaryOut = $state.raw<SdpSummary | undefined>(undefined)
-  let connection = $state('nespojeno')
-  let ice = $state('')
-  let channel = $state('')
-  let pair = $state('')
-  let rtt = $state<number | undefined>(undefined)
-  let lost = $state(0)
   let log = $state<string[]>([])
   let msg = $state('')
   let scanning = $state(false)
   let scanInfo = $state('')
 
-  let pc = $state.raw<RTCPeerConnection | undefined>(undefined)
-  let dc: RTCDataChannel | undefined
-  let timer: ReturnType<typeof setInterval> | undefined
-  let pending = new Map<number, number>()
-  let seq = 0
+  /** zobrazení spojených (a právě navazovaných) zařízení; vnitřky spojení jsou v `peers` */
+  let views = $state<PeerView[]>([])
+  const peers = new Map<number, Peer>()
+  /** zařízení, které se právě navazuje (A: čeká odpověď, B: vytváří odpověď); po spojení se uvolní */
+  let building = $state.raw<Peer | undefined>(undefined)
+  let nextId = 1
   const assembler = loadAssembler()
 
   const say = (s: string) => (log = [`${new Date().toLocaleTimeString('cs-CZ')} ${s}`, ...log].slice(0, 40))
+  const open = (p: Peer) => p.dc?.readyState === 'open'
+  const anyOpen = () => [...peers.values()].some(open)
 
-  function make(): RTCPeerConnection {
-    closePeer()
-    const p = new RTCPeerConnection({ iceServers: stun ? [{ urls: 'stun:stun.l.google.com:19302' }] : [] })
-    p.onconnectionstatechange = () => {
-      connection = p.connectionState
-      say(`spojení: ${p.connectionState}`)
-      if (p.connectionState === 'connected') {
-        // spojeno: kamera, QR i zvuk už nejsou potřeba
-        scanning = false
-        audioStatus = undefined
-        abort?.abort()
-        closeAudio()
-        void refreshPair()
+  function make(): Peer {
+    const id = nextId++
+    const label = role === 'B' ? 'zařízení A' : `zařízení ${id}`
+    views.push({ id, label, connection: 'nespojeno', ice: '', channel: '', pair: '', rtt: undefined, lost: 0 })
+    // proxy ze seznamu: změny jeho položek se vykreslí
+    const v = views[views.length - 1]
+    const pc = new RTCPeerConnection({ iceServers: stun ? [{ urls: 'stun:stun.l.google.com:19302' }] : [] })
+    const peer: Peer = { v, pc, pending: new Map(), seq: 0 }
+    pc.onconnectionstatechange = () => {
+      v.connection = pc.connectionState
+      say(`${label}: spojení ${pc.connectionState}`)
+      if (pc.connectionState === 'connected') {
+        if (building === peer) {
+          // spojeno: kamera, QR i zvuk už nejsou potřeba a lze přidat další zařízení
+          building = undefined
+          scanning = false
+          audioStatus = undefined
+          offerCode = answerCode = ''
+          abort?.abort()
+          closeAudio()
+        }
+        void refreshPair(peer)
       }
     }
-    p.oniceconnectionstatechange = () => (ice = p.iceConnectionState)
-    pc = p
-    return p
+    pc.oniceconnectionstatechange = () => (v.ice = pc.iceConnectionState)
+    peers.set(id, peer)
+    building = peer
+    return peer
   }
-  function wire(c: RTCDataChannel) {
-    dc = c
+
+  function wire(peer: Peer, c: RTCDataChannel) {
+    const { v } = peer
+    peer.dc = c
     c.onopen = () => {
-      channel = 'otevřený'
-      say('datový kanál otevřen')
-      timer = setInterval(ping, 2000)
-      void refreshPair()
+      v.channel = 'otevřený'
+      say(`${v.label}: datový kanál otevřen`)
+      peer.timer = setInterval(() => ping(peer), 2000)
+      void refreshPair(peer)
     }
     c.onclose = () => {
-      channel = 'zavřený'
-      say('datový kanál zavřen')
-      clearInterval(timer)
+      v.channel = 'zavřený'
+      say(`${v.label}: datový kanál zavřen`)
+      clearInterval(peer.timer)
     }
     c.onmessage = (e) => {
       const t = String(e.data)
       if (t.startsWith('ping:')) c.send('pong:' + t.slice(5))
       else if (t.startsWith('pong:')) {
         const n = Number(t.slice(5))
-        const at = pending.get(n)
+        const at = peer.pending.get(n)
         if (at !== undefined) {
-          rtt = Math.round(performance.now() - at)
-          pending.delete(n)
+          v.rtt = Math.round(performance.now() - at)
+          peer.pending.delete(n)
         }
-      } else say('přijato: ' + t)
+      } else if (t.startsWith('msg:')) {
+        const text = t.slice(4)
+        say(`přijato od ${v.label}: ${text}`)
+        // hub přepošle zprávu od hráče ostatním
+        if (role === 'A') for (const o of peers.values()) if (o !== peer && open(o)) o.dc!.send(`fwd:${v.label}|${text}`)
+      } else if (t.startsWith('fwd:')) {
+        const [from, ...rest] = t.slice(4).split('|')
+        say(`přijato od ${from}: ${rest.join('|')}`)
+      } else say(`přijato: ${t}`)
     }
   }
-  function ping() {
-    if (dc?.readyState !== 'open') return
-    lost += [...pending.values()].filter((at) => performance.now() - at > 5000).length
+  function ping(peer: Peer) {
+    if (!open(peer)) return
+    const { v, pending } = peer
+    v.lost += [...pending.values()].filter((at) => performance.now() - at > 5000).length
     for (const [k, at] of pending) if (performance.now() - at > 5000) pending.delete(k)
-    pending.set(++seq, performance.now())
-    dc.send('ping:' + seq)
+    pending.set(++peer.seq, performance.now())
+    peer.dc!.send('ping:' + peer.seq)
   }
-  async function refreshPair() {
-    if (pc) pair = await selectedPair(pc)
+  async function refreshPair(peer: Peer) {
+    peer.v.pair = await selectedPair(peer.pc)
   }
 
   async function pack(type: 'offer' | 'answer', sdp: string): Promise<string> {
@@ -138,8 +177,9 @@
       assembler.reset()
       // zvuk se otevře hned po klepnutí (než se začne něco dlouho počítat)
       if (how === 'audio') await openAudio()
-      const p = make()
-      wire(p.createDataChannel('drd2'))
+      const peer = make()
+      const p = peer.pc
+      wire(peer, p.createDataChannel('drd2'))
       await p.setLocalDescription(await p.createOffer())
       say('sbírám kandidáty…')
       await waitForIce(p)
@@ -160,11 +200,18 @@
       if (data) await applyAnswer(await unpackMessage(data))
     })
 
-  /** Zařízení B: kamera i poslech zvuku běží hned; co dorazí první, to platí, a odpověď jde stejnou cestou. */
-  const join = () => {
+  /**
+   * Zařízení B: buď jen kamera (QR), nebo jen poslech zvuku (AG). Obojí naráz nejde: iPhone při zapnuté kameře
+   * zhorší mikrofon a zvuk pak nerozpozná.
+   */
+  const join = (how: 'qr' | 'audio') => {
     role = 'B'
+    via = how
     assembler.reset()
-    scanning = true
+    if (how === 'qr') {
+      scanning = true
+      return Promise.resolve()
+    }
     const ctl = (abort = new AbortController())
     return run(async () => {
       await openAudio()
@@ -190,8 +237,9 @@
       abort?.abort()
       closeAudio()
     }
-    const p = make()
-    p.ondatachannel = (e) => wire(e.channel)
+    const peer = make()
+    const p = peer.pc
+    p.ondatachannel = (e) => wire(peer, e.channel)
     await p.setRemoteDescription({ type: 'offer', sdp })
     await p.setLocalDescription(await p.createAnswer())
     say('sbírám kandidáty…')
@@ -211,11 +259,11 @@
   }
 
   async function applyAnswer(text: string) {
-    if (!pc) throw new Error('Nejdřív vytvořte nabídku.')
+    if (!building) throw new Error('Nejdřív vytvořte nabídku.')
     const sdp = await unpack(text, 'answer')
     scanning = false
     audioStatus = undefined
-    await pc.setRemoteDescription({ type: 'answer', sdp })
+    await building.pc.setRemoteDescription({ type: 'answer', sdp })
     incoming = ''
     say('odpověď přijata, spojuji…')
   }
@@ -227,6 +275,25 @@
     sess = undefined
     level = undefined
   }
+  function closePeer(peer: Peer) {
+    clearInterval(peer.timer)
+    peer.dc?.close()
+    peer.pc.close()
+    peers.delete(peer.v.id)
+    views = views.filter((x) => x.id !== peer.v.id)
+  }
+  /** Zruší jen právě navazované zařízení (už spojená zůstanou). */
+  function cancelBuilding() {
+    abort?.abort()
+    abort = undefined
+    closeAudio()
+    scanning = false
+    audioStatus = undefined
+    offerCode = answerCode = incoming = ''
+    if (building) closePeer(building)
+    building = undefined
+    error = ''
+  }
   function reset(clearLog = true) {
     abort?.abort()
     abort = undefined
@@ -234,7 +301,8 @@
     audioStatus = undefined
     scanning = false
     closeAudio()
-    closePeer()
+    for (const p of [...peers.values()]) closePeer(p)
+    building = undefined
     if (clearLog) {
       role = ''
       via = ''
@@ -244,25 +312,14 @@
       log = []
     }
   }
-  function closePeer() {
-    clearInterval(timer)
-    dc?.close()
-    pc?.close()
-    pc = dc = undefined
-    pending = new Map()
-    connection = 'nespojeno'
-    ice = channel = pair = ''
-    rtt = undefined
-    lost = 0
-  }
   onDestroy(() => reset(false))
 
   function send() {
-    if (dc?.readyState === 'open' && msg.trim()) {
-      dc.send(msg)
-      say('odesláno: ' + msg)
-      msg = ''
-    }
+    const text = msg.trim()
+    if (!text || !anyOpen()) return
+    for (const p of peers.values()) if (open(p)) p.dc!.send('msg:' + text)
+    say((role === 'A' ? 'odesláno všem: ' : 'odesláno: ') + text)
+    msg = ''
   }
 
   async function onscan(t: string) {
@@ -342,9 +399,10 @@
   <ol class="how">
     <li>Na obou zařízeních otevřete tuto sekci. Zařízení spojte se stejnou Wi-Fi nebo hotspotem (internet není potřeba).</li>
     <li>
-      <strong>A:</strong> klepněte na <em>Vytvořit QR</em> (zobrazí se kód) nebo <em>Vytvořit AG</em> (pozvánka zvukem).
-      <strong>B:</strong> klepněte na <em>Připojit se</em>: hned běží kamera i poslech zvuku. Namiřte kameru na QR zařízení A,
-      nebo zařízení přibližte (zvuk).
+      <strong>A (vypravěč):</strong> klepněte na <em>Vytvořit QR</em> (zobrazí se kód) nebo <em>Vytvořit AG</em> (pozvánka zvukem).
+      Po spojení lze stejným postupem <em>přidat další</em> zařízení, každé má vlastní spojení s A.
+      <strong>B:</strong> klepněte na <em>Připojit QR</em> a namiřte kameru na QR zařízení A, nebo na <em>Připojit AG</em>
+      a zařízení přibližte (zvuk). Kamera a mikrofon naráz neběží.
     </li>
     <li>
       Odpověď se vytvoří sama a jde stejnou cestou. U QR ji zařízení A snímá kamerou (běží pod kódem), u zvuku se vše
@@ -353,29 +411,31 @@
     <li>Výsledek zapište níže (otestováno, OK či KO, poznámka). Sledujte hlavně <em>Vybraná dvojice</em> a to, zda kandidáti mají adresy <code>.local</code>.</li>
   </ol>
 
-  <label class="check"><input type="checkbox" bind:checked={stun} disabled={!!pc} /> Veřejný STUN (jen k porovnání; uvidí ho server Google, vypnuto = jen lokální síť)</label>
+  <label class="check"><input type="checkbox" bind:checked={stun} disabled={views.length > 0} /> Veřejný STUN (jen k porovnání; uvidí ho server Google, vypnuto = jen lokální síť)</label>
 
   <p class="actions">
-    <button class="primary" disabled={role !== ''} onclick={() => createOffer('qr')}>A: Vytvořit QR 🔳</button>
-    <button class="primary" disabled={role !== '' || !audioSupported()} onclick={() => createOffer('audio')}>A: Vytvořit AG 🔊</button>
-    <button disabled={role !== ''} onclick={join}>B: Připojit se</button>
+    <button class="primary" disabled={role === 'B' || !!building} onclick={() => createOffer('qr')}>{role === 'A' ? 'A: Přidat další QR 🔳' : 'A: Vytvořit QR 🔳'}</button>
+    <button class="primary" disabled={role === 'B' || !!building || !audioSupported()} onclick={() => createOffer('audio')}>{role === 'A' ? 'A: Přidat další AG 🔊' : 'A: Vytvořit AG 🔊'}</button>
+    <button disabled={role !== ''} onclick={() => join('qr')}>B: Připojit QR 📷</button>
+    <button disabled={role !== '' || !audioSupported()} onclick={() => join('audio')}>B: Připojit AG 👂</button>
+    {#if role === 'A' && building && views.length > 1}<button onclick={cancelBuilding}>Zrušit přidávání</button>{/if}
     {#if role !== ''}<button onclick={() => reset()}>Ukončit</button>{/if}
   </p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if busy && !audioStatus}<p class="muted" role="status">Pracuji…</p>{/if}
 
-  {#if role === 'A' && offerCode && via === 'qr' && connection !== 'connected'}
+  {#if role === 'A' && offerCode && via === 'qr' && building}
     <h3>A: nabídka pro zařízení B</h3>
     <textarea rows="3" readonly value={offerCode} aria-label="Kód nabídky"></textarea>
     <QrView code={offerCode} />
   {/if}
-  {#if role === 'B' && answerCode && via === 'qr' && connection !== 'connected'}
+  {#if role === 'B' && answerCode && via === 'qr' && building}
     <h3>B: odpověď pro zařízení A</h3>
     <textarea rows="3" readonly value={answerCode} aria-label="Kód odpovědi"></textarea>
     <QrView code={answerCode} />
   {/if}
 
-  {#if scanning && connection !== 'connected' && (role === 'B' || (role === 'A' && via === 'qr'))}
+  {#if scanning && (role === 'B' || (role === 'A' && via === 'qr' && building))}
     <h3>{role === 'B' ? 'B: načíst nabídku od A' : 'A: načíst odpověď od B'}</h3>
     <QrScanner autostart {onscan} />
     {#if scanInfo}<p role="status">{scanInfo}</p>{/if}
@@ -385,7 +445,7 @@
     </p>
   {/if}
 
-  {#if audioStatus && connection !== 'connected'}
+  {#if audioStatus}
     <h3>Zvuk</h3>
     <LevelMeter {level} />
     <p role="status">
@@ -407,22 +467,25 @@
     </ul>
   {/if}
 
-  {#if pc}
-    <h3>Stav</h3>
-    <table class="status">
-      <tbody>
-        <tr><th>Spojení</th><td>{connection}</td></tr>
-        <tr><th>ICE</th><td>{ice || '–'}</td></tr>
-        <tr><th>Kanál</th><td>{channel || '–'}</td></tr>
-        <tr><th>Vybraná dvojice</th><td>{pair || '–'} <button onclick={refreshPair}>Obnovit</button></td></tr>
-        <tr><th>Odezva (ping)</th><td>{rtt === undefined ? '–' : rtt + ' ms'}{lost ? `, ztraceno: ${lost}` : ''}</td></tr>
-      </tbody>
-    </table>
+  {#if views.length}
+    <h3>{role === 'A' ? `Spojená zařízení (${views.filter((x) => x.connection === 'connected').length})` : 'Stav'}</h3>
+    {#each views as v (v.id)}
+      <table class="status">
+        <tbody>
+          <tr><th>Zařízení</th><td>{v.label}</td></tr>
+          <tr><th>Spojení</th><td>{v.connection}</td></tr>
+          <tr><th>ICE</th><td>{v.ice || '–'}</td></tr>
+          <tr><th>Kanál</th><td>{v.channel || '–'}</td></tr>
+          <tr><th>Vybraná dvojice</th><td>{v.pair || '–'}</td></tr>
+          <tr><th>Odezva (ping)</th><td>{v.rtt === undefined ? '–' : v.rtt + ' ms'}{v.lost ? `, ztraceno: ${v.lost}` : ''}</td></tr>
+        </tbody>
+      </table>
+    {/each}
     <label class="send">
-      Zpráva
+      {role === 'A' ? 'Zpráva všem' : 'Zpráva'}
       <input bind:value={msg} onkeydown={(e) => e.key === 'Enter' && send()} />
     </label>
-    <p><button disabled={channel !== 'otevřený'} onclick={send}>Poslat</button></p>
+    <p><button disabled={!views.some((x) => x.channel === 'otevřený')} onclick={send}>Poslat</button></p>
   {/if}
   {#if log.length}
     <h3>Záznam</h3>
