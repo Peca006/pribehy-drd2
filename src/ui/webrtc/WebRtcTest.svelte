@@ -3,7 +3,7 @@
   import { decodeJson, encodeJson } from '../../core/character/share'
   import { fromScan, loadAssembler, saveAssembler, splitForQr } from '../../core/character/qr'
   import { selectedPair, summarizeSdp, waitForIce, type SdpSummary } from '../../core/webrtc/probe'
-  import { audioSupported, receiveByAudio, sendByAudio, type AudioStatus, type InputLevel } from '../../core/audiogram/audio'
+  import { AudioSession, audioSupported, receiveByAudio, sendByAudio, type AudioStatus, type InputLevel } from '../../core/audiogram/audio'
   import { packMessage, unpackMessage } from '../../core/audiogram/payload'
   import LevelMeter from '../audiogram/LevelMeter.svelte'
   import QrScanner from '../QrScanner.svelte'
@@ -22,6 +22,8 @@
   let audioStatus = $state<AudioStatus | undefined>(undefined)
   let level = $state<InputLevel | undefined>(undefined)
   let abort: AbortController | undefined
+  /** jedna zvuková relace na celé navazování: nový AudioContext mimo klepnutí by iOS nechal ztlumený */
+  let sess: AudioSession | undefined
   let error = $state('')
   let offerCode = $state('')
   let answerCode = $state('')
@@ -48,12 +50,19 @@
   const say = (s: string) => (log = [`${new Date().toLocaleTimeString('cs-CZ')} ${s}`, ...log].slice(0, 40))
 
   function make(): RTCPeerConnection {
-    reset(false)
+    closePeer()
     const p = new RTCPeerConnection({ iceServers: stun ? [{ urls: 'stun:stun.l.google.com:19302' }] : [] })
     p.onconnectionstatechange = () => {
       connection = p.connectionState
       say(`spojení: ${p.connectionState}`)
-      if (p.connectionState === 'connected') void refreshPair()
+      if (p.connectionState === 'connected') {
+        // spojeno: kamera, QR i zvuk už nejsou potřeba
+        scanning = false
+        audioStatus = undefined
+        abort?.abort()
+        closeAudio()
+        void refreshPair()
+      }
     }
     p.oniceconnectionstatechange = () => (ice = p.iceConnectionState)
     pc = p
@@ -115,6 +124,7 @@
       if ((e as Error)?.name === 'AbortError') return
       error = e instanceof Error ? e.message : String(e)
       say('chyba: ' + error)
+      closeAudio()
     } finally {
       busyN--
     }
@@ -126,6 +136,8 @@
       role = 'A'
       via = how
       assembler.reset()
+      // zvuk se otevře hned po klepnutí (než se začne něco dlouho počítat)
+      if (how === 'audio') await openAudio()
       const p = make()
       wire(p.createDataChannel('drd2'))
       await p.setLocalDescription(await p.createOffer())
@@ -140,10 +152,11 @@
         return
       }
       const ctl = (abort = new AbortController())
-      const ok = await sendByAudio(await packMessage(offerCode), (s) => (audioStatus = s), ctl.signal, undefined, (l) => (level = l), say)
+      const ok = await sendByAudio(await packMessage(offerCode), (s) => (audioStatus = s), ctl.signal, undefined, (l) => (level = l), say, sess)
       if (!ok) throw new Error('Druhé zařízení nepotvrdilo přijetí pozvánky. Zkuste zařízení přiblížit a zvýšit hlasitost.')
       audioStatus = { text: 'Pozvánka doručena, čekám na odpověď…' }
-      const data = await receiveByAudio((s) => (audioStatus = s), ctl.signal, (l) => (level = l), say)
+      const data = await receiveByAudio((s) => (audioStatus = s), ctl.signal, (l) => (level = l), say, sess)
+      closeAudio()
       if (data) await applyAnswer(await unpackMessage(data))
     })
 
@@ -154,9 +167,17 @@
     scanning = true
     const ctl = (abort = new AbortController())
     return run(async () => {
-      const data = await receiveByAudio((s) => (audioStatus = s), ctl.signal, (l) => (level = l), say)
+      await openAudio()
+      const data = await receiveByAudio((s) => (audioStatus = s), ctl.signal, (l) => (level = l), say, sess)
       if (data) await buildAnswer(await unpackMessage(data), 'audio')
     })
+  }
+
+  async function openAudio() {
+    closeAudio()
+    const a = new AudioSession()
+    sess = a
+    await a.open()
   }
 
   async function buildAnswer(text: string, how: 'qr' | 'audio') {
@@ -165,7 +186,10 @@
     answered = true
     via = how
     scanning = false
-    if (how === 'qr') abort?.abort()
+    if (how === 'qr') {
+      abort?.abort()
+      closeAudio()
+    }
     const p = make()
     p.ondatachannel = (e) => wire(e.channel)
     await p.setRemoteDescription({ type: 'offer', sdp })
@@ -180,7 +204,8 @@
     if (how === 'audio') {
       const ctl = (abort = new AbortController())
       audioStatus = { text: 'Odesílám odpověď…' }
-      const ok = await sendByAudio(await packMessage(answerCode), (s) => (audioStatus = s), ctl.signal, undefined, (l) => (level = l), say)
+      const ok = await sendByAudio(await packMessage(answerCode), (s) => (audioStatus = s), ctl.signal, undefined, (l) => (level = l), say, sess)
+      closeAudio()
       if (!ok) throw new Error('Zařízení A nepotvrdilo přijetí odpovědi. Zkuste zařízení přiblížit a začít znovu.')
     }
   }
@@ -197,12 +222,29 @@
 
   const useIncoming = () => run(() => (role === 'B' ? buildAnswer(incoming, 'qr') : applyAnswer(incoming)))
 
+  function closeAudio() {
+    sess?.close()
+    sess = undefined
+    level = undefined
+  }
   function reset(clearLog = true) {
     abort?.abort()
     abort = undefined
     answered = false
     audioStatus = undefined
     scanning = false
+    closeAudio()
+    closePeer()
+    if (clearLog) {
+      role = ''
+      via = ''
+      offerCode = answerCode = incoming = ''
+      summaryOut = undefined
+      error = ''
+      log = []
+    }
+  }
+  function closePeer() {
     clearInterval(timer)
     dc?.close()
     pc?.close()
@@ -212,14 +254,6 @@
     ice = channel = pair = ''
     rtt = undefined
     lost = 0
-    if (clearLog) {
-      role = ''
-      via = ''
-      offerCode = answerCode = incoming = ''
-      summaryOut = undefined
-      error = ''
-      log = []
-    }
   }
   onDestroy(() => reset(false))
 
@@ -325,23 +359,23 @@
     <button class="primary" disabled={role !== ''} onclick={() => createOffer('qr')}>A: Vytvořit QR 🔳</button>
     <button class="primary" disabled={role !== '' || !audioSupported()} onclick={() => createOffer('audio')}>A: Vytvořit AG 🔊</button>
     <button disabled={role !== ''} onclick={join}>B: Připojit se</button>
-    <button onclick={() => reset()}>Začít znovu</button>
+    {#if role !== ''}<button onclick={() => reset()}>Ukončit</button>{/if}
   </p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if busy && !audioStatus}<p class="muted" role="status">Pracuji…</p>{/if}
 
-  {#if role === 'A' && offerCode && via === 'qr'}
+  {#if role === 'A' && offerCode && via === 'qr' && connection !== 'connected'}
     <h3>A: nabídka pro zařízení B</h3>
     <textarea rows="3" readonly value={offerCode} aria-label="Kód nabídky"></textarea>
     <QrView code={offerCode} />
   {/if}
-  {#if role === 'B' && answerCode && via === 'qr'}
+  {#if role === 'B' && answerCode && via === 'qr' && connection !== 'connected'}
     <h3>B: odpověď pro zařízení A</h3>
     <textarea rows="3" readonly value={answerCode} aria-label="Kód odpovědi"></textarea>
     <QrView code={answerCode} />
   {/if}
 
-  {#if scanning && (role === 'B' || (role === 'A' && via === 'qr' && connection !== 'connected'))}
+  {#if scanning && connection !== 'connected' && (role === 'B' || (role === 'A' && via === 'qr'))}
     <h3>{role === 'B' ? 'B: načíst nabídku od A' : 'A: načíst odpověď od B'}</h3>
     <QrScanner autostart {onscan} />
     {#if scanInfo}<p role="status">{scanInfo}</p>{/if}
