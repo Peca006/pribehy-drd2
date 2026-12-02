@@ -1,5 +1,9 @@
 # Změny
 
+## Nevydáno
+
+- **Test WebRTC, jednodušší spojení:** zařízení A klepne na „Vytvořit QR“ (kód se zobrazí a pod ním hned běží kamera na odpověď) nebo „Vytvořit AG“ (pozvánka zvukem). Zařízení B klepne na „Připojit se“: hned běží kamera i poslech zvuku a odpověď se vytvoří sama a vrátí se stejnou cestou. Zkouška na dvou telefonech (starší iPhone a Samsung A52s) potvrdila, že spojení přes QR funguje; zvuk ještě není vyzkoušený.
+
 ## 0.6.2 (27. 11. 2026)
 
 - **Záloha jen vlastních dat:** do zálohy přibyly nainstalované a vlastní Hávy (i s obrázky) a vynechala se ukázková data (postavy, družina, výpravy a předpisy s ID `demo-…`, jejich obrázky a místní stav). Vestavěné Hávy a obsahové balíčky se nezálohují už dřív. Souhrn zálohy uvádí počet Hávů. Starší soubory zálohy se čtou dál.
