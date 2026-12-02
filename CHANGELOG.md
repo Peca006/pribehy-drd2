@@ -1,8 +1,10 @@
 # Změny
 
-## Nevydáno
+## 0.6.3 (2. 12. 2026)
 
 - **Test WebRTC, jednodušší spojení:** zařízení A klepne na „Vytvořit QR“ (kód se zobrazí a pod ním hned běží kamera na odpověď) nebo „Vytvořit AG“ (pozvánka zvukem). Zařízení B klepne na „Připojit se“: hned běží kamera i poslech zvuku a odpověď se vytvoří sama a vrátí se stejnou cestou. Zkouška na dvou telefonech (starší iPhone a Samsung A52s) potvrdila, že spojení přes QR funguje; zvuk ještě není vyzkoušený.
+- **Nápověda Zdroje:** zapsáno, že zdatnost hrdiny nemá v pravidlech horní limit.
+- **Pod kapotou:** v nástroji kartoték opraveny štítky (Zloději těl, atribut Vliv, aktivace 1 Vliv); balíček kartoték se přegeneruje později, v aplikaci se zatím nic nemění.
 
 ## 0.6.2 (27. 11. 2026)
 
