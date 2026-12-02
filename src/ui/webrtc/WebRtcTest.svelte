@@ -160,11 +160,18 @@
       if (data) await applyAnswer(await unpackMessage(data))
     })
 
-  /** Zařízení B: kamera i poslech zvuku běží hned; co dorazí první, to platí, a odpověď jde stejnou cestou. */
-  const join = () => {
+  /**
+   * Zařízení B: buď jen kamera (QR), nebo jen poslech zvuku (AG). Obojí naráz nejde: iPhone při zapnuté kameře
+   * zhorší mikrofon a zvuk pak nerozpozná.
+   */
+  const join = (how: 'qr' | 'audio') => {
     role = 'B'
+    via = how
     assembler.reset()
-    scanning = true
+    if (how === 'qr') {
+      scanning = true
+      return Promise.resolve()
+    }
     const ctl = (abort = new AbortController())
     return run(async () => {
       await openAudio()
@@ -343,8 +350,8 @@
     <li>Na obou zařízeních otevřete tuto sekci. Zařízení spojte se stejnou Wi-Fi nebo hotspotem (internet není potřeba).</li>
     <li>
       <strong>A:</strong> klepněte na <em>Vytvořit QR</em> (zobrazí se kód) nebo <em>Vytvořit AG</em> (pozvánka zvukem).
-      <strong>B:</strong> klepněte na <em>Připojit se</em>: hned běží kamera i poslech zvuku. Namiřte kameru na QR zařízení A,
-      nebo zařízení přibližte (zvuk).
+      <strong>B:</strong> klepněte na <em>Připojit QR</em> a namiřte kameru na QR zařízení A, nebo na <em>Připojit AG</em>
+      a zařízení přibližte (zvuk). Kamera a mikrofon naráz neběží.
     </li>
     <li>
       Odpověď se vytvoří sama a jde stejnou cestou. U QR ji zařízení A snímá kamerou (běží pod kódem), u zvuku se vše
@@ -358,7 +365,8 @@
   <p class="actions">
     <button class="primary" disabled={role !== ''} onclick={() => createOffer('qr')}>A: Vytvořit QR 🔳</button>
     <button class="primary" disabled={role !== '' || !audioSupported()} onclick={() => createOffer('audio')}>A: Vytvořit AG 🔊</button>
-    <button disabled={role !== ''} onclick={join}>B: Připojit se</button>
+    <button disabled={role !== ''} onclick={() => join('qr')}>B: Připojit QR 📷</button>
+    <button disabled={role !== '' || !audioSupported()} onclick={() => join('audio')}>B: Připojit AG 👂</button>
     {#if role !== ''}<button onclick={() => reset()}>Ukončit</button>{/if}
   </p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
