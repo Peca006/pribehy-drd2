@@ -246,11 +246,13 @@ export async function sendByAudio(
   mode?: number,
   onLevel?: (l: InputLevel) => void,
   onLog?: LogFn,
+  /** už otevřená relace (zůstane otevřená); jinak se otevře vlastní a zavře se na konci */
+  session?: AudioSession,
 ): Promise<boolean> {
-  const s = new AudioSession()
+  const s = session ?? new AudioSession()
   const log = stamped(onLog)
   try {
-    await s.open()
+    if (!session) await s.open()
     watchLevel(s, onLevel)
     onLog?.(deviceText(s.inputInfo()))
     const sender = new AudioSender(message, { fs: s.fs, mode })
@@ -291,7 +293,7 @@ export async function sendByAudio(
     log(`Konec: ${sender.state}`)
     return sender.state === 'done'
   } finally {
-    s.close()
+    if (!session) s.close()
   }
 }
 
@@ -304,11 +306,13 @@ export async function receiveByAudio(
   signal?: AbortSignal,
   onLevel?: (l: InputLevel) => void,
   onLog?: LogFn,
+  /** už otevřená relace (zůstane otevřená); jinak se otevře vlastní a zavře se na konci */
+  session?: AudioSession,
 ): Promise<Uint8Array | undefined> {
-  const s = new AudioSession()
+  const s = session ?? new AudioSession()
   const log = stamped(onLog)
   try {
-    await s.open()
+    if (!session) await s.open()
     watchLevel(s, onLevel)
     onLog?.(deviceText(s.inputInfo()))
     log('Příjemce: čekám na volání')
@@ -352,6 +356,6 @@ export async function receiveByAudio(
     log(`Konec: ${rx.state}`)
     return rx.result
   } finally {
-    s.close()
+    if (!session) s.close()
   }
 }

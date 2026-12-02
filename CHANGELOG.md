@@ -1,5 +1,9 @@
 # Změny
 
+## 0.6.4 (2. 12. 2026)
+
+- **Test WebRTC:** po spojení zmizí QR kódy, kamera i ukazatel zvuku na obou zařízeních. Tlačítko „Ukončit“ je vidět jen po zahájení navazování. Navázání zvukem má jednu zvukovou relaci na celou výměnu (dřív se druhý přenos otevíral mimo klepnutí, na iPhonu zůstal zvuk ztlumený a odpověď se neodvysílala).
+
 ## 0.6.3 (2. 12. 2026)
 
 - **Test WebRTC, jednodušší spojení:** zařízení A klepne na „Vytvořit QR“ (kód se zobrazí a pod ním hned běží kamera na odpověď) nebo „Vytvořit AG“ (pozvánka zvukem). Zařízení B klepne na „Připojit se“: hned běží kamera i poslech zvuku a odpověď se vytvoří sama a vrátí se stejnou cestou. Zkouška na dvou telefonech (starší iPhone a Samsung A52s) potvrdila, že spojení přes QR funguje; zvuk ještě není vyzkoušený.

@@ -15,7 +15,10 @@ test('Test WebRTC: spojení dvou oken vloženým kódem, ping a zpráva; poznám
   const a = await open()
   const b = await open()
 
+  // tlačítko Ukončit je vidět až po zahájení
+  await expect(a.page.getByRole('button', { name: 'Ukončit' })).toHaveCount(0)
   await a.page.getByRole('button', { name: 'A: Vytvořit QR' }).click()
+  await expect(a.page.getByRole('button', { name: 'Ukončit' })).toBeVisible()
   const offer = await a.page.getByLabel('Kód nabídky').inputValue()
   expect(offer.startsWith('DRD2:')).toBe(true)
 
@@ -29,6 +32,10 @@ test('Test WebRTC: spojení dvou oken vloženým kódem, ping a zpráva; poznám
   await expect(a.page.locator('.status')).toContainText('otevřený', { timeout: 20000 })
   await expect(b.page.locator('.status')).toContainText('otevřený', { timeout: 20000 })
   await expect(a.page.locator('.status')).toContainText(/\d+ ms/, { timeout: 10000 })
+  // po spojení zmizí kódy i čtečka na obou zařízeních
+  await expect(a.page.getByLabel('Kód nabídky')).toHaveCount(0)
+  await expect(b.page.getByLabel('Kód odpovědi')).toHaveCount(0)
+  await expect(a.page.getByLabel('Kód od druhého zařízení')).toHaveCount(0)
 
   await a.page.getByLabel('Zpráva', { exact: true }).fill('ahoj')
   await a.page.getByRole('button', { name: 'Poslat', exact: true }).click()
