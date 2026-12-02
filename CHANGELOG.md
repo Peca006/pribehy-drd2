@@ -1,6 +1,6 @@
 # Změny
 
-## Nevydáno
+## 0.6.4 (2. 12. 2026)
 
 - **Test WebRTC:** po spojení zmizí QR kódy, kamera i ukazatel zvuku na obou zařízeních. Tlačítko „Ukončit“ je vidět jen po zahájení navazování. Navázání zvukem má jednu zvukovou relaci na celou výměnu (dřív se druhý přenos otevíral mimo klepnutí, na iPhonu zůstal zvuk ztlumený a odpověď se neodvysílala).
 
