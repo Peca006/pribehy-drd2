@@ -3,6 +3,9 @@
   import { decodeJson, encodeJson } from '../../core/character/share'
   import { fromScan, loadAssembler, saveAssembler, splitForQr } from '../../core/character/qr'
   import { selectedPair, summarizeSdp, waitForIce, type SdpSummary } from '../../core/webrtc/probe'
+  import { audioSupported, receiveByAudio, sendByAudio, type AudioStatus, type InputLevel } from '../../core/audiogram/audio'
+  import { packMessage, unpackMessage } from '../../core/audiogram/payload'
+  import LevelMeter from '../audiogram/LevelMeter.svelte'
   import QrScanner from '../QrScanner.svelte'
   import QrView from '../QrView.svelte'
 
@@ -12,7 +15,13 @@
   type Role = '' | 'A' | 'B'
   let role = $state<Role>('')
   let stun = $state(false)
-  let busy = $state(false)
+  let busyN = $state(0)
+  const busy = $derived(busyN > 0)
+  let via = $state<'' | 'qr' | 'audio'>('')
+  let answered = false
+  let audioStatus = $state<AudioStatus | undefined>(undefined)
+  let level = $state<InputLevel | undefined>(undefined)
+  let abort: AbortController | undefined
   let error = $state('')
   let offerCode = $state('')
   let answerCode = $state('')
@@ -28,7 +37,6 @@
   let msg = $state('')
   let scanning = $state(false)
   let scanInfo = $state('')
-  let scanner = $state<{ stop: () => void } | undefined>(undefined)
 
   let pc = $state.raw<RTCPeerConnection | undefined>(undefined)
   let dc: RTCDataChannel | undefined
@@ -99,21 +107,25 @@
   }
 
   async function run(fn: () => Promise<void>) {
-    busy = true
+    busyN++
     error = ''
     try {
       await fn()
     } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return
       error = e instanceof Error ? e.message : String(e)
       say('chyba: ' + error)
     } finally {
-      busy = false
+      busyN--
     }
   }
 
-  const createOffer = () =>
+  /** Nabídka (zařízení A): QR zobrazí kód a hned čeká na naskenování odpovědi, AG ji odvysílá zvukem a čeká na odpověď zvukem. */
+  const createOffer = (how: 'qr' | 'audio') =>
     run(async () => {
       role = 'A'
+      via = how
+      assembler.reset()
       const p = make()
       wire(p.createDataChannel('drd2'))
       await p.setLocalDescription(await p.createOffer())
@@ -123,35 +135,74 @@
       summaryOut = summarizeSdp(sdp)
       offerCode = await pack('offer', sdp)
       say(`nabídka hotová (${offerCode.length} znaků, QR dílů: ${splitForQr(offerCode).length})`)
+      if (how === 'qr') {
+        scanning = true
+        return
+      }
+      const ctl = (abort = new AbortController())
+      const ok = await sendByAudio(await packMessage(offerCode), (s) => (audioStatus = s), ctl.signal, undefined, (l) => (level = l), say)
+      if (!ok) throw new Error('Druhé zařízení nepotvrdilo přijetí pozvánky. Zkuste zařízení přiblížit a zvýšit hlasitost.')
+      audioStatus = { text: 'Pozvánka doručena, čekám na odpověď…' }
+      const data = await receiveByAudio((s) => (audioStatus = s), ctl.signal, (l) => (level = l), say)
+      if (data) await applyAnswer(await unpackMessage(data))
     })
 
-  const acceptOffer = () =>
-    run(async () => {
-      role = 'B'
-      const sdp = await unpack(incoming, 'offer')
-      const p = make()
-      p.ondatachannel = (e) => wire(e.channel)
-      await p.setRemoteDescription({ type: 'offer', sdp })
-      await p.setLocalDescription(await p.createAnswer())
-      say('sbírám kandidáty…')
-      await waitForIce(p)
-      const out = p.localDescription!.sdp
-      summaryOut = summarizeSdp(out)
-      answerCode = await pack('answer', out)
-      incoming = ''
-      say(`odpověď hotová (${answerCode.length} znaků, QR dílů: ${splitForQr(answerCode).length})`)
+  /** Zařízení B: kamera i poslech zvuku běží hned; co dorazí první, to platí, a odpověď jde stejnou cestou. */
+  const join = () => {
+    role = 'B'
+    assembler.reset()
+    scanning = true
+    const ctl = (abort = new AbortController())
+    return run(async () => {
+      const data = await receiveByAudio((s) => (audioStatus = s), ctl.signal, (l) => (level = l), say)
+      if (data) await buildAnswer(await unpackMessage(data), 'audio')
     })
+  }
 
-  const acceptAnswer = () =>
-    run(async () => {
-      if (!pc) throw new Error('Nejdřív vytvořte nabídku.')
-      const sdp = await unpack(incoming, 'answer')
-      await pc.setRemoteDescription({ type: 'answer', sdp })
-      incoming = ''
-      say('odpověď přijata, spojuji…')
-    })
+  async function buildAnswer(text: string, how: 'qr' | 'audio') {
+    if (answered) return
+    const sdp = await unpack(text, 'offer')
+    answered = true
+    via = how
+    scanning = false
+    if (how === 'qr') abort?.abort()
+    const p = make()
+    p.ondatachannel = (e) => wire(e.channel)
+    await p.setRemoteDescription({ type: 'offer', sdp })
+    await p.setLocalDescription(await p.createAnswer())
+    say('sbírám kandidáty…')
+    await waitForIce(p)
+    const out = p.localDescription!.sdp
+    summaryOut = summarizeSdp(out)
+    answerCode = await pack('answer', out)
+    incoming = ''
+    say(`odpověď hotová (${answerCode.length} znaků, QR dílů: ${splitForQr(answerCode).length})`)
+    if (how === 'audio') {
+      const ctl = (abort = new AbortController())
+      audioStatus = { text: 'Odesílám odpověď…' }
+      const ok = await sendByAudio(await packMessage(answerCode), (s) => (audioStatus = s), ctl.signal, undefined, (l) => (level = l), say)
+      if (!ok) throw new Error('Zařízení A nepotvrdilo přijetí odpovědi. Zkuste zařízení přiblížit a začít znovu.')
+    }
+  }
+
+  async function applyAnswer(text: string) {
+    if (!pc) throw new Error('Nejdřív vytvořte nabídku.')
+    const sdp = await unpack(text, 'answer')
+    scanning = false
+    audioStatus = undefined
+    await pc.setRemoteDescription({ type: 'answer', sdp })
+    incoming = ''
+    say('odpověď přijata, spojuji…')
+  }
+
+  const useIncoming = () => run(() => (role === 'B' ? buildAnswer(incoming, 'qr') : applyAnswer(incoming)))
 
   function reset(clearLog = true) {
+    abort?.abort()
+    abort = undefined
+    answered = false
+    audioStatus = undefined
+    scanning = false
     clearInterval(timer)
     dc?.close()
     pc?.close()
@@ -163,6 +214,7 @@
     lost = 0
     if (clearLog) {
       role = ''
+      via = ''
       offerCode = answerCode = incoming = ''
       summaryOut = undefined
       error = ''
@@ -185,11 +237,10 @@
     if (s.status === 'partial') scanInfo = `Naskenováno ${s.have} z ${s.total} QR…`
     else if (s.status === 'complete') {
       scanInfo = ''
-      scanner?.stop()
       scanning = false
-      incoming = s.code
       assembler.reset()
       saveAssembler(assembler)
+      void run(() => (role === 'B' ? buildAnswer(s.code, 'qr') : applyAnswer(s.code)))
     }
   }
 
@@ -256,44 +307,57 @@
   </p>
   <ol class="how">
     <li>Na obou zařízeních otevřete tuto sekci. Zařízení spojte se stejnou Wi-Fi nebo hotspotem (internet není potřeba).</li>
-    <li><strong>A:</strong> Vytvořit nabídku, počkejte na kód. <strong>B:</strong> načtěte nabídku (QR nebo vložený text), Vytvořit odpověď.</li>
-    <li><strong>A:</strong> načtěte odpověď a Spojit. Po spojení běží ping každé 2 s; zkuste i poslat zprávu.</li>
+    <li>
+      <strong>A:</strong> klepněte na <em>Vytvořit QR</em> (zobrazí se kód) nebo <em>Vytvořit AG</em> (pozvánka zvukem).
+      <strong>B:</strong> klepněte na <em>Připojit se</em>: hned běží kamera i poslech zvuku. Namiřte kameru na QR zařízení A,
+      nebo zařízení přibližte (zvuk).
+    </li>
+    <li>
+      Odpověď se vytvoří sama a jde stejnou cestou. U QR ji zařízení A snímá kamerou (běží pod kódem), u zvuku se vše
+      stane samo. Po spojení běží ping každé 2 s.
+    </li>
     <li>Výsledek zapište níže (otestováno, OK či KO, poznámka). Sledujte hlavně <em>Vybraná dvojice</em> a to, zda kandidáti mají adresy <code>.local</code>.</li>
   </ol>
 
   <label class="check"><input type="checkbox" bind:checked={stun} disabled={!!pc} /> Veřejný STUN (jen k porovnání; uvidí ho server Google, vypnuto = jen lokální síť)</label>
 
   <p class="actions">
-    <button class="primary" disabled={busy || role === 'B'} onclick={createOffer}>A: Vytvořit nabídku</button>
-    <button disabled={busy || role === 'A'} onclick={() => (role = 'B')}>B: Připojit se</button>
+    <button class="primary" disabled={role !== ''} onclick={() => createOffer('qr')}>A: Vytvořit QR 🔳</button>
+    <button class="primary" disabled={role !== '' || !audioSupported()} onclick={() => createOffer('audio')}>A: Vytvořit AG 🔊</button>
+    <button disabled={role !== ''} onclick={join}>B: Připojit se</button>
     <button onclick={() => reset()}>Začít znovu</button>
   </p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
-  {#if busy}<p class="muted" role="status">Pracuji…</p>{/if}
+  {#if busy && !audioStatus}<p class="muted" role="status">Pracuji…</p>{/if}
 
-  {#if role === 'A' && offerCode}
+  {#if role === 'A' && offerCode && via === 'qr'}
     <h3>A: nabídka pro zařízení B</h3>
     <textarea rows="3" readonly value={offerCode} aria-label="Kód nabídky"></textarea>
     <QrView code={offerCode} />
   {/if}
-  {#if role === 'B' && answerCode}
+  {#if role === 'B' && answerCode && via === 'qr'}
     <h3>B: odpověď pro zařízení A</h3>
     <textarea rows="3" readonly value={answerCode} aria-label="Kód odpovědi"></textarea>
     <QrView code={answerCode} />
   {/if}
 
-  {#if (role === 'B' && !answerCode) || (role === 'A' && offerCode && connection !== 'connected')}
+  {#if scanning && (role === 'B' || (role === 'A' && via === 'qr' && connection !== 'connected'))}
     <h3>{role === 'B' ? 'B: načíst nabídku od A' : 'A: načíst odpověď od B'}</h3>
-    <p class="actions">
-      <button onclick={() => (scanning = !scanning)}>{scanning ? 'Skrýt kameru' : 'Naskenovat QR'}</button>
-    </p>
-    {#if scanning}<QrScanner bind:this={scanner} {onscan} />{/if}
+    <QrScanner autostart {onscan} />
     {#if scanInfo}<p role="status">{scanInfo}</p>{/if}
-    <textarea rows="3" bind:value={incoming} placeholder="Sem vložte kód…" aria-label="Kód od druhého zařízení"></textarea>
+    <textarea rows="3" bind:value={incoming} placeholder="Nebo sem vložte kód…" aria-label="Kód od druhého zařízení"></textarea>
     <p>
-      <button class="primary" disabled={busy || !incoming.trim()} onclick={role === 'B' ? acceptOffer : acceptAnswer}>
-        {role === 'B' ? 'Vytvořit odpověď' : 'Spojit'}
-      </button>
+      <button disabled={!incoming.trim()} onclick={useIncoming}>{role === 'B' ? 'Vytvořit odpověď' : 'Spojit'}</button>
+    </p>
+  {/if}
+
+  {#if audioStatus && connection !== 'connected'}
+    <h3>Zvuk</h3>
+    <LevelMeter {level} />
+    <p role="status">
+      {audioStatus.text}
+      {#if audioStatus.total}<progress max={audioStatus.total} value={audioStatus.done ?? 0}></progress>
+        {audioStatus.done}/{audioStatus.total}{/if}
     </p>
   {/if}
 

@@ -77,7 +77,7 @@ Kostka má pro účinek jednu hodnotu (\`effect\`) a pro „účel“ směs obla
 - **parts a activation-cost**: karta se skládá z částí (odstavců zdroje). Každá část má vlastní mechanismy a cenu aktivace; části se oddělují středníkem a pozice odpovídá pozici v \`effect\` i \`activation-cost\` ve variantě pro Kostku. Cena „Bez Aktivace“ znamená, že část nic nestojí. Poznámka u části (\`parts\`, hranaté závorky) je platba, která není Aktivací.
 - **mass**: ano = schopnost působí plošně nebo na více cílů.
 - **labels**: \`ruční revize\` = hodnoty domain, subject, target-kind prošel člověk; \`automaticky\` = odvozeno z textu a z navázané dovednosti.
-- **supplemented**: pole doplněná, protože chybí ve zdroji (zatím jen Zloději těl: atribut Duše a aktivace 1 Duše, na doporučení komunity).
+- **supplemented**: pole doplněná, protože chybí ve zdroji (zatím jen Zloději těl: atribut Vliv a aktivace 1 Vliv, podle vysvětlení komunity z diskusí Putyka).
 - Jizvy jsou u nás mechanismus (\`scar-effect\`, „Účinek na Jizvy“); do pole \`purpose\` pro Kostku se přidávají při exportu.
 - Zdroj je vždy \`SRD\` (rulebook Příručka nebo Bestiář). Název karty je klíč, \`id\` je stabilní slug.
 - **quick-pick**: číslo „rychlého výběru“ ze zdroje (úroveň povolání, u ras kultura). **monster**: ano = schopnost z Bestiáře.
