@@ -1,6 +1,10 @@
 <script lang="ts">
   import { encodeJson } from '../../core/character/share'
   import { shareFileName } from '../../core/shareFile'
+  import { QR_CHUNK, splitForQr } from '../../core/character/qr'
+  import { packMessage } from '../../core/audiogram/payload'
+  import QrView from '../../ui/QrView.svelte'
+  import AudioSend from '../../ui/audiogram/AudioSend.svelte'
 
   // Odeslání zásilky obsahu (výprava, dobrodružství, cizí postavy): soubor, zkopírovaný kód, Sdílet.
   // Příjemce ji otevře v Přijmout obsah (Dílna). Obsah je tajný jen vůči hráčům, posílá se jinému vypravěči.
@@ -18,6 +22,24 @@
   } = $props()
 
   let copied = $state(false)
+  // QR a zvuk se sestaví až na vyžádání (obsah se tak vždy vezme aktuální)
+  let preview = $state('')
+  let showQr = $state(false)
+  let showAudio = $state(false)
+  let audioBytes = $state(0)
+  const qrCount = $derived(preview ? splitForQr(preview).length : 0)
+  // hrubý odhad: zvukem asi 1500 b/s po zahrnutí režie a potvrzování
+  const audioSeconds = $derived(Math.ceil((audioBytes * 8) / 1500))
+  $effect(() => {
+    const c = preview
+    if (c) packMessage(c).then((b) => (audioBytes = b.length))
+  })
+  async function toggle(which: 'qr' | 'audio') {
+    const open = which === 'qr' ? !showQr : !showAudio
+    if (which === 'qr') showQr = open
+    else showAudio = open
+    if (open) preview = await code()
+  }
   let error = $state('')
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator
   const fileName = $derived(shareFileName(kind, name))
@@ -62,11 +84,26 @@
     rozehraná vedení ne.
   </p>
   <p class="actions">
+    <button onclick={() => toggle('qr')}>{showQr ? 'Skrýt QR' : 'Ukázat QR'}</button>
+    <button onclick={() => toggle('audio')}>{showAudio ? 'Skrýt zvuk' : 'Vysílat zvukem'}</button>
     <button onclick={download}>Stáhnout soubor</button>
     <button onclick={copy}>{copied ? 'Zkopírováno ✓' : 'Zkopírovat kód'}</button>
     {#if canShare}<button onclick={share}>Sdílet…</button>{/if}
   </p>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {#if (showQr || showAudio) && preview}
+    <p class="muted">
+      Velikost kódu: {preview.length} znaků{preview.length > QR_CHUNK ? `, QR: ${qrCount} dílů` : ', QR: 1'}{audioBytes
+        ? `, zvukem asi ${audioSeconds} s`
+        : ''}.
+      {#if qrCount > 8 || audioSeconds > 90}
+        Obsah je velký, spolehlivější je soubor nebo text.
+      {/if}
+      Příjemce kód přijme v Dílna → Přijmout obsah (kamera nebo zvuk).
+    </p>
+  {/if}
+  {#if showQr && preview}<QrView code={preview} link={false} />{/if}
+  {#if showAudio && preview}<AudioSend code={preview} />{/if}
 </details>
 
 <style>
