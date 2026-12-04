@@ -1,6 +1,9 @@
 # Přenosy v reálném čase (WebRTC): sezení bez internetu
 
-Návrh plánu, stav: **schválený v hrubých rysech** (26. 11. 2026, rozhodnutí na konci). Nic z toho není hotové. Navazuje na dnešní přenosy (kód, soubor, QR, zvuk;
+Návrh plánu, stav: **schválený v hrubých rysech** (26. 11. 2026, rozhodnutí na konci). Stav k 4. 12. 2026: etapa 1 (zásilky) je hotová a vydaná (0.6.1);
+etapa 0 (průzkum) je hotová až na zápis výsledků zkoušek na telefonech (sezení 6. 12. 2026, itinerář `ITINERAR-TESTU.md`); stránka Test WebRTC umí
+spojení A ↔ B (QR nebo zvuk), hvězdu s víc zařízeními (0.6.5) a úsporné SDP (0.6.6, `src/core/webrtc/sdpPack.ts`). Etapy 2 až 8 nezačaly.
+Navazuje na dnešní přenosy (kód, soubor, QR, zvuk;
 `FORMAT.md` → Přenos postavy a družiny) a na pořadí v `TODO.md` (Wi-Fi / WebRTC → QR na celou obrazovku a tisk → NFC).
 
 ## Cíl
@@ -81,8 +84,8 @@ Každá etapa má vlastní větev a PR do `develop`, vydává se jen na pokyn. Z
 
 | Etapa | Obsah | Ověření |
 |---|---|---|
-| 0 | **Průzkum** (zahodit po rozhodnutí): sekce Dílna → Test WebRTC (za zkouškou zvuku; pokyny, zápis zkoušek OK/KO a poznámky přímo v ní), která propojí dvě zařízení přes WebRTC bez serveru a nabídku s odpovědí si předá stávajícím QR (jeden kód, bez střídání dílů) nebo vloženým textem. Zkouší se: hotspot z Androidu a druhý telefon, počítač a telefon na domácí Wi-Fi, iPhone (pokud půjčí), zhasnutý displej, adresy `.local`. Velikost QR se neměří (už vyřešeno u přenosu postavy: díly po 500 znacích, zhuštění). Zkouška střídání dílů QR jen jako vedlejší test pro plné SDP. Na telefon se dostane nasazením (bez místního buildu a HTTPS). Zvuk (audiogram) jako náhradní nosič signalizace | tabulka výsledků v `PLAN-WEBRTC.md`, rozhodnutí uživatele |
-| ✅ 1 | **Zásilky** (hotovo, nevydáno). Obálka `obsah` pro `vyprava`, `dobrodruzstvi`, `cizi-postava` a `zprava` (`core/exchange/content.ts`), rozpoznání příchozího textu či souboru včetně bestiáře, Hávu a balíčků postav (`detect.ts`), stránka Dílna → Přijmout obsah a odesílání (výpravy, cizí postavy, zpráva, bytosti; Háv přes Sdílet…). Záznam sezení nemá vlastní druh: je to stávající obálka `druzina` od zvoleného zápisu. Trvalá schránka zpráv se nedělá, zprávy se jen zobrazí (živé doručení řeší etapa 4) | jednotkové testy, E2E |
+| 🚧 0 | **Průzkum** (zahodit po rozhodnutí): sekce Dílna → Test WebRTC (za zkouškou zvuku; pokyny, zápis zkoušek OK/KO a poznámky přímo v ní), která propojí dvě zařízení přes WebRTC bez serveru a nabídku s odpovědí si předá stávajícím QR (jeden kód, bez střídání dílů) nebo vloženým textem. Zkouší se: hotspot z Androidu a druhý telefon, počítač a telefon na domácí Wi-Fi, iPhone (pokud půjčí), zhasnutý displej, adresy `.local`. Velikost QR se neměří (už vyřešeno u přenosu postavy: díly po 500 znacích, zhuštění). Zkouška střídání dílů QR jen jako vedlejší test pro plné SDP. Na telefon se dostane nasazením (bez místního buildu a HTTPS). Zvuk (audiogram) jako náhradní nosič signalizace | tabulka výsledků v `PLAN-WEBRTC.md`, rozhodnutí uživatele |
+| ✅ 1 | **Zásilky** (hotovo, vydáno v 0.6.1). Obálka `obsah` pro `vyprava`, `dobrodruzstvi`, `cizi-postava` a `zprava` (`core/exchange/content.ts`), rozpoznání příchozího textu či souboru včetně bestiáře, Hávu a balíčků postav (`detect.ts`), stránka Dílna → Přijmout obsah a odesílání (výpravy, cizí postavy, zpráva, bytosti; Háv přes Sdílet…). Záznam sezení nemá vlastní druh: je to stávající obálka `druzina` od zvoleného zápisu. Trvalá schránka zpráv se nedělá, zprávy se jen zobrazí (živé doručení řeší etapa 4) | jednotkové testy, E2E |
 | 2 | **Spojení 1:1.** Kodek signalizace (zhuštěný i plný), `Transport` (kousky, potvrzení, zpětný tlak), stránka Více → Propojit (zobrazit/skenovat QR, kód, text), ověřovací kód, volba STUN, `hello` | test dvou kontextů Playwright přes smyčku, test protokolu s paměťovým přenosem |
 | 3 | **Sezení (hvězda).** Uzel sezení, seznam účastníků a stav spojení, předávání signalizace přes existující kanál, návod na hotspot (Android, iPhone), `hello` s nárokem na postavy a členy (řeší i odložené „ID postav z jiných zařízení“) | E2E tři kontexty, ruční zkouška na telefonech |
 | 4 | **Jednotlivé zásilky hráč ↔ vypravěč.** Tlačítko „Poslat vypravěči“ (postava, revize, zpráva, skrytý návrh zkušeností pro spoluhráče) a „Poslat hráči“ (zpráva, postava, odpověď na návrh); příjem do schránky | E2E |
@@ -92,6 +95,16 @@ Každá etapa má vlastní větev a PR do `develop`, vydává se jen na pokyn. Z
 | 8 | **Dotažení.** QR na celou obrazovku a tisk (pozvánka do sezení na papír), NFC štítek (Android), nápověda „?“, `FORMAT.md` (nová část Přenos v reálném čase, číslo `v`), `CHANGELOG.md`, vydání | ověření na telefonech |
 
 Závislosti: 1 je nezávislá a užitečná sama (dá se vydat dřív). 2 závisí na 0, 3 na 2, 4 až 6 na 1 a 3, 7 na 2 a 1.
+
+### Upřesnění ze 4. 12. 2026
+
+- **Zásilky jdou jakýmkoli kanálem.** Skryté hlasování o zkušenostech (etapa 4) a „odeslat všem“ (etapa 5) se navrhují jako zásilky stejného druhu
+  jako dnes (kód, QR, zvuk, soubor), WebRTC je jen další nosič. Díky tomu fungují i s rozbitou kamerou nebo bez WebRTC (hráči po jednom tam a zpět).
+- **Identita.** `deviceId` (riziko 6) navíc doplnit o dostatečně dlouhá náhodná `id` objektů (postava, družina, Háv, vyprávění…), aby se
+  záznamy z různých zařízení nesrazily; kopii téhož záznamu na dvou zařízeních poznat podle `id` + `updated` a nabídnout sloučení
+  (nahradit / ponechat / uložit jako kopii). Při obnově zálohy na jiném zařízení nabídnout „převzít jako moje“.
+- **Hotspot a uspání telefonu** zatím neověřeno (zkoušky G7, G8 v `ITINERAR-TESTU.md`); fronta zásilek a obnova spojení (etapa 5) se doplní podle výsledků.
+- **Jiná cesta zásilek.** Dobrodružství a výpravy se dnes přenášejí jen souborem a textem; QR ani zvuk je neumějí (zvážit po zkouškách).
 
 ## Dopady na formát a pravidla
 

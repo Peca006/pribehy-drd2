@@ -23,7 +23,12 @@ Značky: ✅ hotovo (jen stručná připomínka), 🚧 rozpracované, bez značk
   telefonu a až s pevným stromem stránek (a rozmyslet, co dělá Zpět na záložkách a v Při hře).
 - **Přenosy (pořadí).** Wi-Fi / WebRTC → QR na celou obrazovku a tisk → NFC. `file_handlers` se nedělají (jen počítač).
   Plán WebRTC (sezení bez internetu, hotspot, rozeslání změn): `PLAN-WEBRTC.md`.
-  Kód, soubor, QR (s odkazem do aplikace, zhuštění historie), zvuk a příjem sdíleného souboru jsou hotové.
+  Kód, soubor, QR (s odkazem do aplikace, zhuštění historie), zvuk, příjem sdíleného souboru a zásilky obsahu (0.6.1) jsou hotové.
+  Test WebRTC (Dílna) umí spojení QR / zvukem, hvězdu a úsporné SDP (0.6.6); přenos obsahu WebRTC zatím ne (etapa 2).
+  Zkoušky na telefonech: `ITINERAR-TESTU.md` (sezení 6. 12. 2026), výsledky zapsat do `PLAN-WEBRTC.md`.
+- **Hlasování o zkušenostech mezi zařízeními.** Dnes jen na jednom zařízení předávaném z ruky do ruky (Nové sezení → Tajné odměny).
+  Hráč → Průvodce → hráči jako zásilka (kód, QR, zvuk, soubor; později WebRTC), `PLAN-WEBRTC.md` etapa 4. Pravidlo SRD: odměna nejvýš 2 body na hráče.
+- **Identita zařízení a slučování postav.** Dostatečně dlouhá `id` objektů a `deviceId`, sloučení téže postavy z více zařízení (`PLAN-WEBRTC.md`, upřesnění 4. 12. 2026).
 - **Sdílení vypravěč → družina.** Průvodce posílá po sezení opakovaně od zvoleného bodu žurnálu (hotovo), dnes souborem
   zprávou či e-mailem. Hromadné odeslání všem jednou akcí (multi-cast) až s WebRTC. Zbývá sdílení členů s postavami
   (ID postav z jiných zařízení). Více Průvodců se nedělá.
@@ -56,20 +61,20 @@ Značky: ✅ hotovo (jen stručná připomínka), 🚧 rozpracované, bez značk
 - **Nápad: skiny s obrázkovou mapou ovládacích prvků (později).** Prvky (tlačítko, popis, výstup) definované souřadnicemi
   na obrázku; pixelartová varianta (inspirace Truhlice) nebo klasická. Předpoklad: uklidit stránky a navigaci.
 
-### Možné další kroky (návrh, 27. 11. 2026)
+### Pořadí dalších kroků (návrh, 4. 12. 2026)
 
-1. **Zkouška zálohy na telefonu** (jen vy): stáhnout zálohu s vlastním Hávem, přenést e-mailem na druhé zařízení, obnovit.
-2. **Měsíční kontrola balíčků SRD** (rychlá, bez rizika).
-3. **Zkrácení testů zvuku** (modems, probe, protocol, po ~20 s): méně režimů v round-trip, ale slabší hlídání DSP.
-4. **Vedení hry, etapy 5 a 6** (jiná session, nesahat bez domluvy).
-5. **Etapa 2 WebRTC (spojení 1:1)** až po zkouškách Test WebRTC na telefonech.
-6. **Pomocníci postavy (Pouto, Platba)**: návrh milníku v `PLAN-POMOCNICI.md`, čeká na odsouhlasení.
-7. **Systémové Zpět v Androidu**: až se stromem stránek a po ověření na telefonu.
+1. **Zkoušky přenosů na sezení 6. 12.** (`ITINERAR-TESTU.md`), zápis výsledků do `PLAN-WEBRTC.md` a do tabulky Test WebRTC.
+2. **Hlasování o zkušenostech mezi zařízeními** (zásilka hráč → Průvodce → hráči, jakýmkoli kanálem).
+3. **Přenos dobrodružství a výprav přes QR a zvuk** (dnes jen soubor a text).
+4. **Etapa 2 WebRTC** (společný Transport a zásilky přes WebRTC), pak „odeslat všem“ (etapa 5).
+5. **Identita zařízení a slučování postav** (až bude spojení ověřené).
+6. Souběžně, bez vazby na přenosy: **vedení hry, etapy 5 a 6** (jiná session, nesahat bez domluvy), **pomocníci postavy** (`PLAN-POMOCNICI.md`, čeká na odsouhlasení).
+7. Příležitostně: zkouška zálohy na telefonu (jen vy), měsíční kontrola balíčků SRD, zkrácení testů zvuku, systémové Zpět v Androidu (až se stromem stránek).
 
 ### Rozpracováno jinde (jiné větve a worktrees, nesahat)
 
-- Větev `kartoteky` (worktree `C:\gitRepos\pribehy-drd2-kartoteky`): rozpracováno, obsah neznám.
-- Větve `generator-jmen`, `vybava-bez-balicku` a `radiogram` jsou už v `main`; `hry-mocnych` má jen interní převodní skripty.
+- Větev `worktree-vedeni-hry` (vedení hry, etapy 5 a 6, jiná session). Větev `kartoteky` je sloučená, balíček kartoték v `docs/kartoteky` je zastaralý a přegeneruje se na pokyn.
+- Větve `generator-jmen`, `vybava-bez-balicku` a `radiogram` jsou už v `main`; `hry-mocnych` má jen interní převodní skripty (odloženo).
 
 ## Hotovo (stručně)
 
