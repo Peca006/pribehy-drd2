@@ -20,6 +20,8 @@
   let mode = $state<PartyShareMode>('cela')
   // zvolený zápis, od kterého se sdílí (včetně)
   let fromId = $state('')
+  // hráč: poslat jen své návrhy, nebo předat družinu dál jako kopii
+  let playerMode = $state<'navrhy' | 'kopie'>('kopie')
   let code = $state('')
   let showQr = $state(false)
   let showAudio = $state(false)
@@ -29,6 +31,7 @@
   onMount(async () => {
     party = await getParty(id)
     if (party?.lastSent) mode = 'nove'
+    if (party?.journal.some((e) => e.status === 'navrh')) playerMode = 'navrhy'
     fromId = choosableEntries(party?.journal ?? []).at(-1)?.id ?? ''
   })
 
@@ -40,6 +43,7 @@
           party,
           settings.author,
           gm ? sinceFor(party.journal, mode, party.lastSent, fromId) : null,
+          !gm && playerMode === 'kopie',
         )
       : undefined,
   )
@@ -47,7 +51,8 @@
     const b = bundle
     if (b) encodeBundle(b).then((c) => (code = c))
   })
-  const empty = $derived(!bundle || (bundle.journal.length === 0 && !gm))
+  const jakoKopie = $derived(!gm && playerMode === 'kopie')
+  const empty = $derived(!bundle || (bundle.journal.length === 0 && !gm && !jakoKopie))
   const qrCount = $derived(splitForQr(code).length)
 
   async function sent() {
@@ -119,18 +124,32 @@
       </label>
     </fieldset>
   {:else}
+    <fieldset>
+      <label class="check">
+        <input type="radio" bind:group={playerMode} value="navrhy" /> Moje návrhy zápisů pro Průvodce
+      </label>
+      <label class="check">
+        <input type="radio" bind:group={playerMode} value="kopie" /> Předat družinu dál (moje kopie
+        družiny)
+      </label>
+    </fieldset>
     <p class="muted">
-      Průvodce dostane vaše návrhy zápisů, uvidí je a přijme je do žurnálu, nebo zamítne. O výsledku
-      se dozvíte s příští družinou od Průvodce.
+      {#if jakoKopie}
+        Další hráč dostane členy, poznámky a schválené zápisy, jak je máte vy. Vaše návrhy se
+        nepřenášejí a Průvodcovo znění se tím nemění.
+      {:else}
+        Průvodce dostane vaše návrhy zápisů, uvidí je a přijme je do žurnálu, nebo zamítne. O
+        výsledku se dozvíte s příští družinou od Průvodce.
+      {/if}
     </p>
   {/if}
 
   {#if bundle}
     <h2>Obsah</h2>
     <p class="muted">
-      {gm ? 'Členů' : 'Návrhů zápisů'}: {gm
+      {gm || jakoKopie ? 'Členů' : 'Návrhů zápisů'}: {gm || jakoKopie
         ? bundle.party.members.length
-        : bundle.journal.length}{gm ? `, zápisů: ${bundle.journal.length}` : ''}
+        : bundle.journal.length}{gm || jakoKopie ? `, zápisů: ${bundle.journal.length}` : ''}
     </p>
     {#if empty}
       <p class="muted">Nemáte žádné návrhy zápisů k odeslání. Přidejte zápis v žurnálu družiny.</p>

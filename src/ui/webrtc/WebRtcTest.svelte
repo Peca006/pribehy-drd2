@@ -3,6 +3,7 @@
   import { decodeJson, encodeJson } from '../../core/character/share'
   import { fromScan, loadAssembler, saveAssembler, splitForQr } from '../../core/character/qr'
   import { selectedPair, summarizeSdp, waitForIce, type SdpSummary } from '../../core/webrtc/probe'
+  import { codeToSdp, sdpToCode } from '../../core/webrtc/sdpPack'
   import { AudioSession, audioSupported, receiveByAudio, sendByAudio, type AudioStatus, type InputLevel } from '../../core/audiogram/audio'
   import { packMessage, unpackMessage } from '../../core/audiogram/payload'
   import LevelMeter from '../audiogram/LevelMeter.svelte'
@@ -144,10 +145,17 @@
     peer.v.pair = await selectedPair(peer.pc)
   }
 
+  // úsporný tvar (jen proměnlivé části SDP); co se do něj nevejde, jde jako celé SDP
   async function pack(type: 'offer' | 'answer', sdp: string): Promise<string> {
-    return encodeJson({ t: 'drd2-webrtc', type, sdp })
+    return sdpToCode(type, sdp) ?? (await encodeJson({ t: 'drd2-webrtc', type, sdp }))
   }
   async function unpack(text: string, type: 'offer' | 'answer'): Promise<string> {
+    const compact = codeToSdp(text)
+    if (compact) {
+      if (compact.type !== type)
+        throw new Error(type === 'offer' ? 'To není nabídka (kód od zařízení A).' : 'To není odpověď (kód od zařízení B).')
+      return compact.sdp
+    }
     const v = (await decodeJson(text)) as { t?: unknown; type?: unknown; sdp?: unknown }
     if (v?.t !== 'drd2-webrtc' || v.type !== type || typeof v.sdp !== 'string')
       throw new Error(type === 'offer' ? 'To není nabídka (kód od zařízení A).' : 'To není odpověď (kód od zařízení B).')
@@ -427,12 +435,12 @@
   {#if role === 'A' && offerCode && via === 'qr' && building}
     <h3>A: nabídka pro zařízení B</h3>
     <textarea rows="3" readonly value={offerCode} aria-label="Kód nabídky"></textarea>
-    <QrView code={offerCode} />
+    <QrView code={offerCode} link={false} />
   {/if}
   {#if role === 'B' && answerCode && via === 'qr' && building}
     <h3>B: odpověď pro zařízení A</h3>
     <textarea rows="3" readonly value={answerCode} aria-label="Kód odpovědi"></textarea>
-    <QrView code={answerCode} />
+    <QrView code={answerCode} link={false} />
   {/if}
 
   {#if scanning && (role === 'B' || (role === 'A' && via === 'qr' && building))}
