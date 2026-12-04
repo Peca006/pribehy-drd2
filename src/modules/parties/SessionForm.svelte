@@ -14,8 +14,18 @@
     XP_REWARD_MAX,
     type JournalEntry,
     type Party,
+    type VoteReason,
   } from '../../core/party/model'
   import { getParty, saveParty } from '../../core/party/store'
+  import {
+    extraRoom,
+    reasonLabel,
+    summarizeVotes,
+    VOTE_REASONS,
+    withBoost,
+    withExtra,
+    withoutVotes,
+  } from '../../core/party/votes'
   import { go } from '../../core/router.svelte'
   import { settings } from '../../core/settings.svelte'
 
@@ -32,6 +42,13 @@
   // tajné odměny: každý dá jeden bod, součty se ukážou až po odkrytí
   let secret = $state(false)
   let votes = $state<Record<string, string>>({})
+  let whys = $state<Record<string, VoteReason>>({})
+  // přebytek hlasů nad 2 body na hráče, který rozděluje Průvodce
+  let extra = $state<Record<string, number>>({})
+  // boost: ruční odměna člena (např. hráč bez zařízení, veřejné hlasování u stolu), přebíjí hlasy
+  let boost = $state<Record<string, number | undefined>>({})
+  // hlasy došlé od hráčů zařízením (kdo hlasoval, se zobrazí jen jako „přijato“)
+  let received = $state<Record<string, boolean>>({})
   let voting = $state('')
   let revealed = $state(false)
   let apply = $state(true)
@@ -42,6 +59,12 @@
     if (!party) return
     title = `Sezení ${party.journal.filter((e) => e.session).length + 1}`
     attended = Object.fromEntries(party.members.map((m) => [m.id, true]))
+    for (const [giver, v] of Object.entries(party.votes ?? {})) {
+      votes[giver] = v.to
+      whys[giver] = v.why
+      received[giver] = true
+      secret = true
+    }
   })
 
   const present = $derived(
@@ -55,7 +78,20 @@
   const tally = $derived(
     party ? tallyVotes(party.members, present, votes) : { reward: {}, problems: [] },
   )
-  const effectiveReward = $derived(secret ? tally.reward : reward)
+  const voteMap = $derived(
+    Object.fromEntries(
+      Object.entries(votes)
+        .filter(([, to]) => to)
+        .map(([g, to]) => [g, { to, why: whys[g] ?? ('role' as VoteReason) }]),
+    ),
+  )
+  const summary = $derived(
+    party
+      ? summarizeVotes(party.members, present, voteMap)
+      : { reward: {}, excess: 0, reasons: {} },
+  )
+  const effectiveReward = $derived(secret ? withBoost(withExtra(summary, extra), boost) : reward)
+  const extraGiven = $derived(Object.values(extra).reduce((a, b) => a + b, 0))
   const award = $derived(
     party ? sessionAward(party.members, present, effectiveReward, base) : { xp: {}, problems: [] },
   )
@@ -95,7 +131,7 @@
       session: { xp: { ...award.xp }, applied },
     }
     party.journal = [entry, ...party.journal].sort((a, b) => b.at.localeCompare(a.at))
-    await saveParty($state.snapshot(party) as Party)
+    await saveParty(withoutVotes($state.snapshot(party) as Party))
     go('druziny', party.id)
   }
 </script>
@@ -152,30 +188,42 @@
   {#if secret}
     <h3>Hlasování</h3>
     <p class="muted">
-      Zařízení předávejte po jednom. Zadaný hlas se hned zakryje; kdo koho vybral, se nikam
-      nezapíše.
+      Hlasy hráčů přijmi v Postavy → Import (zobrazí se „přijato“) nebo zařízení předávejte po
+      jednom. Zadaný hlas se hned zakryje; kdo koho vybral, se nikam nezapíše. Hráč může dostat za
+      odměnu nejvýš {XP_REWARD_MAX} body, přebytek rozdáš po odkrytí součtů.
     </p>
     {#each givers as g (g.id)}
       <div class="row">
         <span>{g.name}</span>
         {#if votes[g.id] && voting !== g.id}
           <span>
-            zadáno ✓ <button onclick={() => (voting = g.id)}>Změnit</button>
+            {received[g.id] ? 'přijato ✓' : 'zadáno ✓'}
+            <button onclick={() => (voting = g.id)}>Změnit</button>
           </span>
         {:else}
-          <select
-            value={votes[g.id] ?? ''}
-            onchange={(e) => {
-              votes[g.id] = e.currentTarget.value
-              voting = ''
-            }}
-            aria-label={`Hlas: ${g.name}`}
-          >
-            <option value="">Koho odměnit…</option>
-            {#each party.members.filter((m) => present.has(m.id) && m.id !== g.id) as m (m.id)}
-              <option value={m.id}>{m.name}</option>
-            {/each}
-          </select>
+          <span class="stepper">
+            <select
+              value={votes[g.id] ?? ''}
+              onchange={(e) => {
+                votes[g.id] = e.currentTarget.value
+                received[g.id] = false
+                voting = ''
+              }}
+              aria-label={`Hlas: ${g.name}`}
+            >
+              <option value="">Koho odměnit…</option>
+              {#each party.members.filter((m) => present.has(m.id) && m.id !== g.id) as m (m.id)}
+                <option value={m.id}>{m.name}</option>
+              {/each}
+            </select>
+            <select
+              value={whys[g.id] ?? 'role'}
+              onchange={(e) => (whys[g.id] = e.currentTarget.value as VoteReason)}
+              aria-label={`Důvod hlasu: ${g.name}`}
+            >
+              {#each VOTE_REASONS as r (r.id)}<option value={r.id}>{r.label}</option>{/each}
+            </select>
+          </span>
         {/if}
       </div>
     {/each}
@@ -184,6 +232,65 @@
     </button>
     {#if revealed}
       {#each tally.problems as p}<p class="error" role="alert">{p}</p>{/each}
+      <h3>Součty hlasů</h3>
+      {#each party.members.filter((m) => present.has(m.id)) as m (m.id)}
+        <div class="row">
+          <span>
+            {m.name}: {summary.reward[m.id] ?? 0}
+            {#if summary.reasons[m.id]}
+              <span class="muted">
+                ({Object.entries(summary.reasons[m.id])
+                  .map(([why, n]) => `${reasonLabel(why as VoteReason)}${n > 1 ? ' ×' + n : ''}`)
+                  .join(', ')})
+              </span>
+            {/if}
+          </span>
+          <span class="stepper">
+            {#if boost[m.id] === undefined}
+              <button
+                onclick={() => (boost[m.id] = withExtra(summary, extra)[m.id] ?? 0)}
+                aria-label={`Boost ${m.name}`}>Boost</button
+              >
+            {:else}
+              <button
+                onclick={() => (boost[m.id] = Math.max(0, (boost[m.id] ?? 0) - 1))}
+                aria-label={`Ubrat boost ${m.name}`}>−</button
+              >
+              <output>{boost[m.id]}</output>
+              <button
+                onclick={() => (boost[m.id] = Math.min(XP_REWARD_MAX, (boost[m.id] ?? 0) + 1))}
+                aria-label={`Přidat boost ${m.name}`}>+</button
+              >
+              <button onclick={() => (boost[m.id] = undefined)} aria-label={`Zrušit boost ${m.name}`}>✕</button>
+            {/if}
+          </span>
+          {#if summary.excess > 0 && boost[m.id] === undefined}
+            <span class="stepper">
+              <button
+                onclick={() => (extra[m.id] = Math.max(0, (extra[m.id] ?? 0) - 1))}
+                disabled={!extra[m.id]}
+                aria-label={`Ubrat z přebytku ${m.name}`}>−</button
+              >
+              <output>{extra[m.id] ?? 0}</output>
+              <button
+                onclick={() => (extra[m.id] = (extra[m.id] ?? 0) + 1)}
+                disabled={extraRoom(summary, extra, m.id) < 1}
+                aria-label={`Přidat z přebytku ${m.name}`}>+</button
+              >
+            </span>
+          {/if}
+        </div>
+      {/each}
+      <p class="muted">
+        Boost nastaví odměnu člena ručně (0 až {XP_REWARD_MAX}), třeba hráči bez zařízení po
+        veřejném hlasování.
+      </p>
+      {#if summary.excess > 0}
+        <p class="muted">
+          Přebývá {summary.excess} {summary.excess === 1 ? 'bod' : 'body'} nad strop {XP_REWARD_MAX}.
+          Rozdáno {extraGiven}; dostat je mohou jen hráči, kteří ještě nemají {XP_REWARD_MAX} body.
+        </p>
+      {/if}
     {/if}
   {/if}
   {#each award.problems as p}<p class="error" role="alert">{p}</p>{/each}

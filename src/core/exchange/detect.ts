@@ -21,7 +21,7 @@ const ZIP_MAGIC = [0x50, 0x4b]
 
 const isZip = (b: Uint8Array) => b.length > 4 && b[0] === ZIP_MAGIC[0] && b[1] === ZIP_MAGIC[1]
 
-const BUNDLE_TYPES = new Set(['revize', 'odpoved', 'druzina', 'predpisy'])
+const BUNDLE_TYPES = new Set(['revize', 'odpoved', 'druzina', 'predpisy', 'hlas'])
 
 /** Rozpozná text (kód, JSON) nebo bajty souboru. Nic se neukládá. */
 export async function detectIncoming(input: string | Uint8Array): Promise<Detected> {

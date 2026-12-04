@@ -10,6 +10,7 @@ import {
   type CharacterLog,
 } from './model'
 import { sanitizePartyBundle, type PartyBundle } from '../party/share'
+import { sanitizeVoteBundle, type VoteBundle } from '../party/votes'
 import { scarsOf } from './drafts'
 import { cashFrom, UNIT_ORDER, type CashUnit } from './cash'
 import { potionFrom } from './potions'
@@ -87,7 +88,7 @@ export interface RecipesBundle {
   recipes: SharedRecipe[]
 }
 
-export type Bundle = RevisionBundle | ReviewBundle | PartyBundle | RecipesBundle
+export type Bundle = RevisionBundle | ReviewBundle | PartyBundle | RecipesBundle | VoteBundle
 
 // --- sestavení ---
 
@@ -303,6 +304,7 @@ export function sanitizeBundle(raw: unknown): { bundle?: Bundle; errors: string[
   const r = raw as Record<string, unknown>
   if (r.v !== SHARE_VERSION) return { errors: [`Nepodporovaná verze balíčku: ${String(r.v)}`] }
   if (r.type === 'druzina') return sanitizePartyBundle(raw)
+  if (r.type === 'hlas') return sanitizeVoteBundle(raw)
   if (r.type === 'predpisy') {
     const recipes = sharedRecipesFrom(r.recipes)
     return recipes.length

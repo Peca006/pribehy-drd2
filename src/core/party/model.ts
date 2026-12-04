@@ -38,6 +38,16 @@ export interface JournalEntry {
   changed?: boolean
 }
 
+/** Důvod hlasu o bonusových zkušenostech (SRD: cíle odměňování) + „jiný důvod“. */
+export type VoteReason = 'role' | 'spoluprace' | 'pribeh' | 'jiny'
+
+/** Došlý hlas (jen u Průvodce, do uložení sezení): komu a proč; kdo ho dal, je klíčem záznamu. */
+export interface StoredVote {
+  to: string
+  why: VoteReason
+  at: string
+}
+
 export interface Party {
   id: string
   /** chybí-li (starší družiny), vede ji toto zařízení */
@@ -52,6 +62,10 @@ export interface Party {
   baseXp?: number
   /** kdy se naposledy odeslala družina hráčům */
   lastSent?: string
+  /** hráč: který člen družiny jsem já (pro hlasování o zkušenostech) */
+  me?: string
+  /** Průvodce: došlé hlasy hráčů o bonusových zkušenostech podle ID hlasujícího; po uložení sezení se smažou */
+  votes?: Record<string, StoredVote>
   updated: string
 }
 
