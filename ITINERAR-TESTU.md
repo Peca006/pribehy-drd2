@@ -148,18 +148,18 @@ Co se děje při usnutí telefonu, co by se dalo zjednodušit, co chybělo:
 
 ## Předběžné výsledky zvuku (4. 12. 2026, V ↔ T, bez dalších hráčů)
 
-Zkouška zvuku v Dílně (3 zkušební rámce na režim). Přenos z iPhonu 8 Plus (Safari) na A52s (Firefox), telefony vedle sebe.
+Zkouška zvuku v Dílně (3 zkušební rámce na režim). Telefony vedle sebe, vysílá jeden a druhý poslouchá.
 
 | Cesta | AFSK 300 | AFSK 600 | BPSK 800 | AFSK 1200 | QPSK 1200 | 8-PSK 1200 | 16-QAM 1200 | OFDM QPSK | OFDM 16-QAM |
 |---|---|---|---|---|---|---|---|---|---|
-| T → T (vlastní reproduktor a mikrofon) | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| V → T (A52s vysílá, iPhone poslouchá) | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
 | T → V (iPhone vysílá, A52s poslouchá) | 2/3 | 0/3 | 3/3 | 0/3 | 3/3 | 3/3 | 0/3 | 3/3 | 3/3 |
 
 Naměřené úrovně tónů (dB, nejvyšší úroveň):
 
 | Hz | 500 | 1000 | 1500 | 2000 | 3000 | 4000 | 6000 | 8000 | špička |
 |---|---|---|---|---|---|---|---|---|---|
-| T (vlastní mikrofon) | −30 | −15 | −18 | −16 | −10 | −8 | −16 | −21 | −1 |
+| T (poslech A52s) | −30 | −15 | −18 | −16 | −10 | −8 | −16 | −21 | −1 |
 | V (poslech iPhonu) | −30 | −30 | −29 | −21 | −12 | −8 | −5 | −5 | −5 |
 
-Poznámky: reproduktor iPhonu 8 Plus je pod asi 2 kHz o 20 až 25 dB slabší než nad 3 kHz. Režimy AFSK pracují s tóny 1200 až 2400 Hz a právě ty na A52s selhaly, režimy s nosnou kolem 3 kHz a OFDM prošly. 16-QAM 1200 selhal pravděpodobně pro nízký odstup signálu od šumu. Směr V → T a další vzdálenosti, hlasitosti a polohy telefonů zatím nezměřeny.
+Poznámky: reproduktor iPhonu 8 Plus je pod asi 2 kHz o 20 až 25 dB slabší než nad 3 kHz (A52s ho slyšel jen na −30 až −21 dB). Režimy AFSK pracují s tóny 1200 až 2400 Hz a právě ty na A52s selhaly, režimy s nosnou kolem 3 kHz a OFDM prošly. 16-QAM 1200 selhal pravděpodobně pro nízký odstup signálu od šumu. Oba směry jsou tedy změřeny; zatím chybí jiné vzdálenosti, hlasitosti a polohy telefonů.
