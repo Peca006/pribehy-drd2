@@ -3,6 +3,7 @@ import { emptyParty, type Party } from './model'
 import {
   buildVoteBundle,
   extraRoom,
+  guessMe,
   receiveVote,
   sanitizeVoteBundle,
   summarizeVotes,
@@ -110,5 +111,33 @@ describe('součet hlasů a přebytek (SRD: nejvýš 2 body odměny na hráče)',
     const s = summarizeVotes(members, all, { a: v('b') })
     expect(s.excess).toBe(0)
     expect(withExtra(s, { c: 1 })).toEqual({ b: 1 })
+  })
+})
+
+describe('kdo je hráč v družině', () => {
+  const party = (): Party => ({
+    ...gm(),
+    members: [
+      { id: 'a', name: 'Arwen', characterId: 'c-a' },
+      { id: 'b', name: 'Boromír', characterId: 'c-b' },
+      { id: 'c', name: 'Celeborn' },
+    ],
+  })
+
+  it('pozná člena podle postavy, kterou má hráč v zařízení', () => {
+    expect(guessMe(party(), new Set(['c-b', 'x']), 'hráč')).toEqual({ id: 'b', how: 'postava', candidates: [] })
+  })
+
+  it('víc vlastních postav v družině: nabídne výběr', () => {
+    expect(guessMe(party(), new Set(['c-a', 'c-b']), 'hráč')).toEqual({ candidates: ['a', 'b'] })
+  })
+
+  it('bez postavy pozná člena podle jména v nastavení (bez ohledu na velká písmena)', () => {
+    expect(guessMe(party(), new Set(), ' celeborn ')).toEqual({ id: 'c', how: 'jmeno', candidates: [] })
+  })
+
+  it('výchozí „hráč“ ani neznámé jméno nic neuhodnou', () => {
+    expect(guessMe(party(), new Set(), 'hráč')).toEqual({ candidates: [] })
+    expect(guessMe(party(), new Set(), 'Pavel')).toEqual({ candidates: [] })
   })
 })

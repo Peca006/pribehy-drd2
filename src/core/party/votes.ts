@@ -40,6 +40,30 @@ export function buildVoteBundle(
   return { v: VOTE_VERSION, type: 'hlas', party: party.id, from: me, to, why, at }
 }
 
+export interface MeGuess {
+  /** člen, kterým hráč s největší pravděpodobností je (jednoznačný nález) */
+  id?: string
+  how?: 'postava' | 'jmeno'
+  /** víc možností (např. hráč má v družině víc postav): vybere si */
+  candidates: string[]
+}
+
+/**
+ * Kdo je hráč v družině: člen s postavou, kterou hráč v zařízení má (ID postav z družiny Průvodce se shodují
+ * s postavami, které mu poslal), jinak člen se jménem hráče z nastavení. `author` „hráč“ je výchozí hodnota, tedy nenastaveno.
+ */
+export function guessMe(party: Party, characterIds: Set<string>, author: string): MeGuess {
+  const byChar = party.members.filter((m) => m.characterId && characterIds.has(m.characterId))
+  if (byChar.length === 1) return { id: byChar[0].id, how: 'postava', candidates: [] }
+  if (byChar.length > 1) return { candidates: byChar.map((m) => m.id) }
+  const name = author.trim().toLowerCase()
+  if (name && name !== 'hráč') {
+    const byName = party.members.filter((m) => m.name.trim().toLowerCase() === name)
+    if (byName.length === 1) return { id: byName[0].id, how: 'jmeno', candidates: [] }
+  }
+  return { candidates: [] }
+}
+
 const str = (v: unknown, max: number) => (typeof v === 'string' && v ? v.slice(0, max) : undefined)
 
 export function sanitizeVoteBundle(raw: unknown): { bundle?: VoteBundle; errors: string[] } {

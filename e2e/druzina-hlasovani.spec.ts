@@ -34,6 +34,7 @@ test('hráči pošlou hlas Průvodci, strop 2 body a rozdání přebytku', async
   // hlasy: Arwen i Celeborn dají bod Boromírovi
   const voteCode = async (me: string, why: string) => {
     await pl.page.goto(`/#/druziny/${partyId}/hlas`)
+    if (me === 'Arwen') await expect(pl.page.getByText('Nemáš nastavené jméno hráče')).toBeVisible()
     await pl.page.getByLabel('Kdo jsi').selectOption({ label: me })
     await pl.page.getByLabel('Komu dáváš bod').selectOption({ label: 'Boromír' })
     await pl.page.getByLabel(why).check()

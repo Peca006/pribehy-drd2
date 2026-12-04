@@ -6,7 +6,9 @@
   import { shareFileName } from '../../core/shareFile'
   import { QR_CHUNK, splitForQr } from '../../core/character/qr'
   import { roleOf, type Party, type VoteReason } from '../../core/party/model'
-  import { buildVoteBundle, VOTE_REASONS } from '../../core/party/votes'
+  import { buildVoteBundle, guessMe, VOTE_REASONS, type MeGuess } from '../../core/party/votes'
+  import { listLogs } from '../../core/character/store'
+  import { settings } from '../../core/settings.svelte'
   import { getParty, saveParty } from '../../core/party/store'
   import QrView from '../../ui/QrView.svelte'
   import AudioSend from '../../ui/audiogram/AudioSend.svelte'
@@ -25,10 +27,20 @@
   let copied = $state(false)
   let copyFailed = $state(false)
 
+  let guess = $state<MeGuess>({ candidates: [] })
+  let guessed = $state<'postava' | 'jmeno' | ''>('')
   onMount(async () => {
     party = await getParty(id)
-    me = party?.me ?? ''
+    me = party?.me && party.members.some((m) => m.id === party!.me) ? party.me : ''
+    if (party && !me) {
+      guess = guessMe(party, new Set((await listLogs()).map((l) => l.id)), settings.author)
+      if (guess.id) {
+        guessed = guess.how ?? ''
+        await pickMe(guess.id)
+      }
+    }
   })
+  const nameMissing = $derived(settings.author.trim() === '' || settings.author === 'hráč')
 
   const gm = $derived(party ? roleOf(party) === 'pruvodce' : false)
   const others = $derived(party?.members.filter((m) => m.id !== me) ?? [])
@@ -99,9 +111,21 @@
     Kdo jsi
     <select value={me} onchange={(e) => pickMe(e.currentTarget.value)} aria-label="Kdo jsi">
       <option value="">Vyber sebe…</option>
-      {#each party.members as m (m.id)}<option value={m.id}>{m.name}</option>{/each}
+      {#each guess.candidates.length ? party.members.filter((m) => guess.candidates.includes(m.id)) : party.members as m (m.id)}
+        <option value={m.id}>{m.name}</option>
+      {/each}
     </select>
   </label>
+  {#if guessed}
+    <p class="muted" role="status">
+      Poznal jsem tě {guessed === 'postava' ? 'podle postavy, kterou máš v zařízení' : 'podle jména v nastavení'}. Změnit můžeš výběrem výše.
+    </p>
+  {:else if !me && nameMissing}
+    <p class="muted" role="status">
+      Nemáš nastavené jméno hráče, takže tě aplikace nepozná sama. Vyplň ho v
+      <a href="#/knihovna/dilna">Nastavení</a> (stejně jako ho používají ostatní v družině) nebo vyber sebe ručně.
+    </p>
+  {/if}
   {#if me}
     <label>
       Komu dáváš bod
