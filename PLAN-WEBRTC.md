@@ -153,3 +153,11 @@ Pozor na licence: sdílet se smí vlastní obsah a veřejné balíčky ze SRD. I
 Ano, jde to. Levný štítek NTAG213 (144 B) nese odkaz nebo ID (např. odkaz na Bytost, postavu, předmět či kouzlo). Klepnutí otevře
 záznam v aplikaci; iPhone to umí bez aplikace, uvnitř aplikace čte štítky jen Chrome na Androidu. Do aplikace by přibylo „Načíst
 žeton“ a zápis žetonů (Android). Zapsat do `TODO.md`, nedělat před sezením.
+
+## Zkoušky zvuku (první naměřené, 4. 12. 2026)
+
+Vypravěč má dva testovací telefony: hlavní Samsung A52s 5G (Android 14, Firefox) a druhý iPhone 8 Plus (iOS 16.7.16, Safari, rozbitý foťák).
+- iPhone 8 Plus sám sobě: všech 9 režimů 3/3, špička −1 dB.
+- iPhone 8 Plus → A52s: AFSK 300 2/3, AFSK 600 0/3, AFSK 1200 0/3, 16-QAM 1200 0/3; BPSK 800, QPSK 1200, 8-PSK 1200, OFDM QPSK a OFDM 16-QAM 3/3.
+- Příčina: reproduktor iPhonu 8 Plus je v pásmu 500 až 2000 Hz o 20 až 25 dB slabší než nad 3 kHz; AFSK používá tóny 1200 až 2400 Hz.
+- Důsledek: spolehlivě nesou PSK a OFDM; AFSK a 16-QAM 1200 mezi těmito telefony ne. Zvážit, zda aplikace u zkoušky nabídne jen režimy, které prošly. Směr A52s → iPhone je k změření. Podrobnosti v `ITINERAR-TESTU.md`.
