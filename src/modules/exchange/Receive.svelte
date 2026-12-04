@@ -2,6 +2,7 @@
   import { onMount } from 'svelte'
   import Arrow from '../../ui/Arrow.svelte'
   import QrScanner from '../../ui/QrScanner.svelte'
+  import AudioReceive from '../../ui/audiogram/AudioReceive.svelte'
   import { exportBundle, newCreatureId } from '../../core/creatures/bundle'
   import { fromScan, loadAssembler, saveAssembler } from '../../core/character/qr'
   import {
@@ -36,6 +37,7 @@
   let done = $state('')
   let busy = $state(false)
   let showScanner = $state(false)
+  let showAudio = $state(false)
   let scanInfo = $state('')
   let scanner = $state<{ stop: () => void } | undefined>(undefined)
   let adventures = $state.raw<Adventure[]>([])
@@ -160,7 +162,7 @@
 <nav><a class="btn" href="#/knihovna/dilna"><Arrow dir="left" /> Dílna</a></nav>
 <h1>Přijmout obsah</h1>
 <p class="muted">
-  Vyberte soubor (kód <code>DRD2:</code>, balíček bytostí, Háv), vložte kód nebo naskenujte QR. Aplikace
+  Vyberte soubor (kód <code>DRD2:</code>, balíček bytostí, Háv), vložte kód, naskenujte QR nebo přijměte zvukem. Aplikace
   pozná, co přišlo, a před uložením ukáže souhrn. Nic se nepřepisuje, vždy vznikne nová kopie.
 </p>
 <p class="actions">
@@ -169,7 +171,9 @@
     <input type="file" accept=".txt,.json,.drdskin,text/plain,application/json,application/zip" onchange={onfile} hidden />
   </label>
   <button onclick={() => (showScanner = !showScanner)}>{showScanner ? 'Skrýt kameru' : 'Naskenovat QR'}</button>
+  <button onclick={() => (showAudio = !showAudio)}>{showAudio ? 'Skrýt zvuk' : 'Přijmout zvukem'}</button>
 </p>
+{#if showAudio}<AudioReceive onresult={(t) => { showAudio = false; void check(t) }} />{/if}
 {#if showScanner}<QrScanner bind:this={scanner} {onscan} />{/if}
 {#if scanInfo}<p role="status">{scanInfo}</p>{/if}
 <textarea

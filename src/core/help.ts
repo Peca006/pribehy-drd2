@@ -226,6 +226,18 @@ export const TOPICS_PARTY: Card[] = [
     link: '38-zkusenosti-a-zlepsovani-postavy',
   },
   {
+    id: 'hlasovani',
+    title: 'Hlas o zkušenostech',
+    kind: 'navod',
+    text: 'Každý hráč i Průvodce dá po sezení jeden bod jinému hráči. Hlas hráče se pošle Průvodci jako malý kód.',
+    steps: [
+      'Hráč vybere, kdo je, komu dává bod a za co (hraní role, spolupráce, rozvíjení příběhu, jiný důvod) a pošle kód Průvodci (QR, zvuk, soubor, text).',
+      'Průvodce hlas přijme v Postavy → Import. Ukáže se jen, od koho hlas přišel, ne komu míří; v Novém sezení pak součty odkryje.',
+      'Odměna je nejvýš 2 body na hráče. Přebytek hlasů rozdá Průvodce hráčům, kteří ještě nemají 2 body.',
+    ],
+    link: '38-zkusenosti-a-zlepsovani-postavy',
+  },
+  {
     id: 'zurnal',
     title: 'Žurnál družiny',
     kind: 'navod',
