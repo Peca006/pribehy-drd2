@@ -1,6 +1,6 @@
 # Itinerář zkoušek přenosů (sezení v neděli 6. 12. 2026)
 
-Verze aplikace: **0.6.6**. Vytiskni a odškrtávej. U každé zkoušky zapiš výsledek **OK** nebo **KO** a u KO krátkou poznámku (co se stalo, jaká zařízení, jaký systém).
+Verze aplikace: **0.6.7**. Mezi A52s (V) a iPhonem 8 Plus (T) si vypravěč může většinu zkoušek projít sám, hráči H1 až H3 se přidají až na sezení. Vytiskni a odškrtávej. U každé zkoušky zapiš výsledek **OK** nebo **KO** a u KO krátkou poznámku (co se stalo, jaká zařízení, jaký systém).
 
 ## Zařízení a značení
 
@@ -8,7 +8,8 @@ Zapiš, co máte k dispozici a jak je budeš v tabulkách značit.
 
 | Značka | Zařízení | Systém / prohlížeč |
 |---|---|---|
-| **V** | vypravěč (já), iPhone 8 | iOS ____ , Safari / aplikace |
+| **V** | vypravěč (já), hlavní mobil Samsung A52s 5G | Android 14, Firefox |
+| **T** | druhý testovací mobil vypravěče, iPhone 8 Plus (rozbitý foťák, QR snímá jen s námahou) | iOS 16.7.16, Safari |
 | **H1** | hráč 1 | ____________ |
 | **H2** | hráč 2 | ____________ |
 | **H3** | hráč 3 | ____________ |
@@ -144,3 +145,21 @@ Co se děje při usnutí telefonu, co by se dalo zjednodušit, co chybělo:
 | Text | ☐ | | |
 | WebRTC přes QR | ☐ | | |
 | WebRTC přes zvuk | ☐ | | |
+
+## Předběžné výsledky zvuku (4. 12. 2026, V ↔ T, bez dalších hráčů)
+
+Zkouška zvuku v Dílně (3 zkušební rámce na režim). Přenos z iPhonu 8 Plus (Safari) na A52s (Firefox), telefony vedle sebe.
+
+| Cesta | AFSK 300 | AFSK 600 | BPSK 800 | AFSK 1200 | QPSK 1200 | 8-PSK 1200 | 16-QAM 1200 | OFDM QPSK | OFDM 16-QAM |
+|---|---|---|---|---|---|---|---|---|---|
+| T → T (vlastní reproduktor a mikrofon) | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| T → V (iPhone vysílá, A52s poslouchá) | 2/3 | 0/3 | 3/3 | 0/3 | 3/3 | 3/3 | 0/3 | 3/3 | 3/3 |
+
+Naměřené úrovně tónů (dB, nejvyšší úroveň):
+
+| Hz | 500 | 1000 | 1500 | 2000 | 3000 | 4000 | 6000 | 8000 | špička |
+|---|---|---|---|---|---|---|---|---|---|
+| T (vlastní mikrofon) | −30 | −15 | −18 | −16 | −10 | −8 | −16 | −21 | −1 |
+| V (poslech iPhonu) | −30 | −30 | −29 | −21 | −12 | −8 | −5 | −5 | −5 |
+
+Poznámky: reproduktor iPhonu 8 Plus je pod asi 2 kHz o 20 až 25 dB slabší než nad 3 kHz. Režimy AFSK pracují s tóny 1200 až 2400 Hz a právě ty na A52s selhaly, režimy s nosnou kolem 3 kHz a OFDM prošly. 16-QAM 1200 selhal pravděpodobně pro nízký odstup signálu od šumu. Směr V → T a další vzdálenosti, hlasitosti a polohy telefonů zatím nezměřeny.
