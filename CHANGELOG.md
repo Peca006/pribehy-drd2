@@ -1,5 +1,10 @@
 # Změny
 
+## 0.6.6 (4. 12. 2026)
+
+- **Předání družiny dál:** hráč, který družinu dostal od Průvodce, ji může v Sdílet předat dalšímu hráči („Předat družinu dál“): pošle se členové, poznámky a schválené zápisy tak, jak je má, bez jeho návrhů. Příjemce si je uloží jako svou kopii, doplní chybějící a novější zápisy a starší kopie nepřepíše novější údaje. Průvodce kopii od hráče nepřijímá (družinu vede on). Návrhy zápisů pro Průvodce se posílají jako dřív.
+- **Test WebRTC, úsporná pozvánka:** pozvánka i odpověď přenášejí jen proměnlivé části (přihlašovací údaje ICE, otisk certifikátu a použitelné adresy kandidátů, bez TCP a bez IPv6, je-li lepší adresa), zbytek se složí zpět ze šablony. Kód má asi 130–200 znaků místo stovek, takže se vejde do jediného QR s většími čtverečky a zvukem se vysílá kratší dobu. Co se do úsporného tvaru nevejde, jde jako dřív celé. QR pozvánky už nemá odkaz do aplikace (kratší kód).
+
 ## 0.6.5 (2. 12. 2026)
 
 - **Test WebRTC:** zařízení B má dvě tlačítka, „Připojit QR“ (jen kamera) a „Připojit AG“ (jen poslech zvuku). Kamera a mikrofon naráz zhoršovaly příjem zvuku na iPhonu, který pak pozvánku od Androidu nerozpoznal.

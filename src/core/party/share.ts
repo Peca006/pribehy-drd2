@@ -39,7 +39,9 @@ export interface PartyBundle {
   /** kdo balíček posílá */
   from: PartyRole
   author: string
-  party: { id: string; name: string; notes: string; members: SharedMember[] }
+  party: { id: string; name: string; notes: string; members: SharedMember[]; updated?: string }
+  /** hráč předává dál kopii družiny (schválené zápisy), ne své návrhy; Průvodcova pravda se tím nemění */
+  relay?: true
   journal: SharedEntry[]
   /** ID zamítnutých návrhů (jen od Průvodce) */
   rejected: string[]
@@ -62,20 +64,30 @@ const toShared = (e: JournalEntry): SharedEntry => ({
  * Průvodce: družina se schválenými zápisy (jen nové nebo změněné po `since`, když je zadáno).
  * Hráč: jen jeho návrhy zápisů čekající na schválení.
  */
-export function buildPartyBundle(party: Party, author: string, since?: string | null): PartyBundle {
+export function buildPartyBundle(
+  party: Party,
+  author: string,
+  since?: string | null,
+  relay = false,
+): PartyBundle {
   const gm = roleOf(party) === 'pruvodce'
+  const copy = !gm && relay
   const entries = party.journal
-    .filter((e) => (gm ? approved(e) && (!since || stamp(e) > since) : e.status === 'navrh'))
+    .filter((e) =>
+      gm ? approved(e) && (!since || stamp(e) > since) : copy ? approved(e) : e.status === 'navrh',
+    )
     .map(toShared)
   return {
     v: PARTY_SHARE_VERSION,
     type: 'druzina',
     from: gm ? 'pruvodce' : 'hrac',
     author,
+    ...(copy ? { relay: true as const } : {}),
     party: {
       id: party.id,
       name: party.name,
-      notes: gm ? party.notes : '',
+      notes: gm || copy ? party.notes : '',
+      ...(copy ? { updated: party.updated } : {}),
       members: party.members.map((m) => ({
         id: m.id,
         name: m.name,
@@ -83,7 +95,7 @@ export function buildPartyBundle(party: Party, author: string, since?: string | 
       })),
     },
     journal: entries,
-    rejected: gm ? [...(party.rejected ?? [])] : [],
+    rejected: gm || copy ? [...(party.rejected ?? [])] : [],
   }
 }
 
@@ -160,12 +172,14 @@ export function sanitizePartyBundle(raw: unknown): { bundle?: PartyBundle; error
       v: PARTY_SHARE_VERSION,
       type: 'druzina',
       from: r.from === 'hrac' ? 'hrac' : 'pruvodce',
+      ...(r.from === 'hrac' && r.relay === true ? { relay: true as const } : {}),
       author: str(r.author, 60) ?? '',
       party: {
         id,
         name: str(p.name, 200)?.trim() || 'Družina',
         notes: str(p.notes, 20000) ?? '',
         members,
+        ...(iso(p.updated) ? { updated: iso(p.updated) } : {}),
       },
       journal,
       rejected,
@@ -217,6 +231,55 @@ const members = (b: PartyBundle): Member[] =>
   }))
 
 const empty = (): MergeReport => ({ added: [], updated: [], ignored: 0, created: false })
+
+/** Kopie družiny od hráče: doplní chybějící a novější zápisy, nic Průvodcova nepřepíše starším. */
+function mergeRelay(local: Party | undefined, b: PartyBundle, report: MergeReport): MergeResult {
+  if (local && roleOf(local) === 'pruvodce')
+    return { report, error: 'Tuto družinu vedete vy, kopii od hráče přijímat nemusíte.' }
+  const newer = !local || (b.party.updated ?? '') > local.updated
+  const base: Party = local ?? {
+    id: b.party.id,
+    role: 'hrac',
+    name: b.party.name,
+    notes: '',
+    members: [],
+    journal: [],
+    updated: new Date().toISOString(),
+  }
+  report.created = !local
+  const journal = [...base.journal]
+  for (const e of b.journal) {
+    const i = journal.findIndex((x) => x.id === e.id)
+    if (i < 0) {
+      journal.push(fromShared(e, undefined))
+      report.added.push(e)
+    } else if (journal[i].status || stamp(journal[i]) < (e.edited ?? e.at)) {
+      // schválení vlastního návrhu nebo novější znění
+      const contentChanged =
+        !journal[i].status && (journal[i].text !== e.text || journal[i].title !== e.title)
+      journal[i] = {
+        ...fromShared(e, undefined, journal[i]),
+        ...(contentChanged || journal[i].changed ? { changed: true } : {}),
+      }
+      report.updated.push(e)
+    } else report.ignored++
+  }
+  for (const rid of b.rejected) {
+    const i = journal.findIndex((x) => x.id === rid && x.status === 'navrh')
+    if (i >= 0) journal[i] = { ...journal[i], status: 'zamitnuto' }
+  }
+  journal.sort((x, y) => y.at.localeCompare(x.at))
+  const rejected = [...new Set([...(base.rejected ?? []), ...b.rejected])]
+  return {
+    report,
+    party: {
+      ...base,
+      ...(newer ? { name: b.party.name, notes: b.party.notes, members: members(b) } : {}),
+      journal,
+      rejected,
+    },
+  }
+}
 
 /** Co by se stalo po přijetí balíčku; `party` je výsledek (nic se neukládá), `error` brání přijetí. */
 export function mergeIncoming(local: Party | undefined, b: PartyBundle): MergeResult {
@@ -276,6 +339,8 @@ export function mergeIncoming(local: Party | undefined, b: PartyBundle): MergeRe
       },
     }
   }
+
+  if (b.relay) return mergeRelay(local, b, report)
 
   // od hráče: návrhy zápisů pro Průvodce
   if (!local)

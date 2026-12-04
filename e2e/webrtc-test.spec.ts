@@ -21,11 +21,14 @@ test('Test WebRTC: spojení dvou oken vloženým kódem, ping a zpráva; poznám
   await expect(a.page.getByRole('button', { name: 'Ukončit' })).toBeVisible()
   const offer = await a.page.getByLabel('Kód nabídky').inputValue()
   expect(offer.startsWith('DRD2:')).toBe(true)
+  // úsporná pozvánka: jediný malý QR místo celého SDP
+  expect(offer.length).toBeLessThan(300)
 
   await b.page.getByRole('button', { name: 'B: Připojit QR' }).click()
   await b.page.getByLabel('Kód od druhého zařízení').fill(offer)
   await b.page.getByRole('button', { name: 'Vytvořit odpověď' }).click()
   const answer = await b.page.getByLabel('Kód odpovědi').inputValue()
+  expect(answer.length).toBeLessThan(300)
 
   await a.page.getByLabel('Kód od druhého zařízení').fill(answer)
   await a.page.getByRole('button', { name: 'Spojit' }).click()
