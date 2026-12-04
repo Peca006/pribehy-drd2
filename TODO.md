@@ -2,7 +2,7 @@
 
 Značky: ✅ hotovo (jen stručná připomínka), 🚧 rozpracované, bez značky = otevřené. Podrobnosti hotových věcí jsou v `CHANGELOG.md`.
 
-## Otevřené úkoly (stav k verzi 0.6.6, 4. 12. 2026)
+## Otevřené úkoly (stav k verzi 0.6.7, 4. 12. 2026)
 
 ### Další práce
 
@@ -26,7 +26,7 @@ Značky: ✅ hotovo (jen stručná připomínka), 🚧 rozpracované, bez značk
   Kód, soubor, QR (s odkazem do aplikace, zhuštění historie), zvuk, příjem sdíleného souboru a zásilky obsahu (0.6.1) jsou hotové.
   Test WebRTC (Dílna) umí spojení QR / zvukem, hvězdu a úsporné SDP (0.6.6); přenos obsahu WebRTC zatím ne (etapa 2).
   Zkoušky na telefonech: `ITINERAR-TESTU.md` (sezení 6. 12. 2026), výsledky zapsat do `PLAN-WEBRTC.md`.
-- ✅ **Hlasování o zkušenostech mezi zařízeními (nevydáno).** Hráč pošle hlas Průvodci jako zásilku `hlas` (kód, QR, zvuk, soubor), Průvodce ho přijme v Importu, součty a přebytek (strop 2 body na hráče, SRD) v Novém sezení. Zbývá zkouška na telefonech a přenos přes WebRTC (etapa 4).
+- ✅ **Hlasování o zkušenostech mezi zařízeními (0.6.7).** Hráč pošle hlas Průvodci jako zásilku `hlas` (kód, QR, zvuk, soubor), Průvodce ho přijme v Importu, součty a přebytek (strop 2 body na hráče, SRD) v Novém sezení. Zbývá zkouška na telefonech a přenos přes WebRTC (etapa 4).
 - **Identita zařízení a slučování postav.** Dostatečně dlouhá `id` objektů a `deviceId`, sloučení téže postavy z více zařízení (`PLAN-WEBRTC.md`, upřesnění 4. 12. 2026).
 - **Sdílení vypravěč → družina.** Průvodce posílá po sezení opakovaně od zvoleného bodu žurnálu (hotovo), dnes souborem
   zprávou či e-mailem. Hromadné odeslání všem jednou akcí (multi-cast) až s WebRTC. Zbývá sdílení členů s postavami
@@ -64,7 +64,7 @@ Značky: ✅ hotovo (jen stručná připomínka), 🚧 rozpracované, bez značk
 
 1. **Zkoušky přenosů na sezení 6. 12.** (`ITINERAR-TESTU.md`), zápis výsledků do `PLAN-WEBRTC.md` a do tabulky Test WebRTC.
 2. **Hlasování o zkušenostech mezi zařízeními** (zásilka hráč → Průvodce → hráči, jakýmkoli kanálem).
-3. ✅ **Přenos dobrodružství a výprav přes QR a zvuk** (nevydáno; zbývá zkouška na telefonech).
+3. ✅ **Přenos dobrodružství a výprav přes QR a zvuk** (0.6.7; zbývá zkouška na telefonech).
 4. **Etapa 2 WebRTC** (společný Transport a zásilky přes WebRTC), pak „odeslat všem“ (etapa 5).
 5. **Identita zařízení a slučování postav** (až bude spojení ověřené).
 6. Souběžně, bez vazby na přenosy: **vedení hry, etapy 5 a 6** (jiná session, nesahat bez domluvy), **pomocníci postavy** (`PLAN-POMOCNICI.md`, čeká na odsouhlasení).
