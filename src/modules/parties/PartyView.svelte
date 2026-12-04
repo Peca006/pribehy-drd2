@@ -198,6 +198,7 @@
       >{/if}
     {#if gm}<a class="btn" href={'#/druziny/' + party.id + '/konflikt'}>Konflikt</a>{/if}
     {#if gm}<a class="btn" href={'#/druziny/' + party.id + '/hra'}>Hra (časomíra)</a>{/if}
+    {#if !gm}<a class="btn" href={'#/druziny/' + party.id + '/hlas'}>Hlas o zkušenostech</a>{/if}
     <a class="btn" href={'#/druziny/' + party.id + '/sdilet'}>Sdílet…</a>
   </p>
   {#if !gm && party.notes}

@@ -1,5 +1,9 @@
 # Změny
 
+## Nevydáno
+
+- **Hlas o zkušenostech:** hráč v družině vybere, kdo je, komu dává bod a za co (hraní role, spolupráce, rozvíjení příběhu, jiný důvod) a pošle Průvodci malý kód (QR, zvuk, soubor, text). Průvodce hlas přijme v Importu; ukáže se jen, od koho přišel, ne komu míří. V Novém sezení se tajné odměny zapnou samy, hlasy se po odkrytí sečtou podle SRD (nejvýš 2 body odměny na hráče) a přebytek rozdá Průvodce hráčům, kteří ještě nemají 2 body. Došlé hlasy se po uložení sezení smažou.
+
 ## 0.6.6 (4. 12. 2026)
 
 - **Předání družiny dál:** hráč, který družinu dostal od Průvodce, ji může v Sdílet předat dalšímu hráči („Předat družinu dál“): pošle se členové, poznámky a schválené zápisy tak, jak je má, bez jeho návrhů. Příjemce si je uloží jako svou kopii, doplní chybějící a novější zápisy a starší kopie nepřepíše novější údaje. Průvodce kopii od hráče nepřijímá (družinu vede on). Návrhy zápisů pro Průvodce se posílají jako dřív.

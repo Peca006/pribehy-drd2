@@ -26,8 +26,7 @@ Značky: ✅ hotovo (jen stručná připomínka), 🚧 rozpracované, bez značk
   Kód, soubor, QR (s odkazem do aplikace, zhuštění historie), zvuk, příjem sdíleného souboru a zásilky obsahu (0.6.1) jsou hotové.
   Test WebRTC (Dílna) umí spojení QR / zvukem, hvězdu a úsporné SDP (0.6.6); přenos obsahu WebRTC zatím ne (etapa 2).
   Zkoušky na telefonech: `ITINERAR-TESTU.md` (sezení 6. 12. 2026), výsledky zapsat do `PLAN-WEBRTC.md`.
-- **Hlasování o zkušenostech mezi zařízeními.** Dnes jen na jednom zařízení předávaném z ruky do ruky (Nové sezení → Tajné odměny).
-  Hráč → Průvodce → hráči jako zásilka (kód, QR, zvuk, soubor; později WebRTC), `PLAN-WEBRTC.md` etapa 4. Pravidlo SRD: odměna nejvýš 2 body na hráče.
+- ✅ **Hlasování o zkušenostech mezi zařízeními (nevydáno).** Hráč pošle hlas Průvodci jako zásilku `hlas` (kód, QR, zvuk, soubor), Průvodce ho přijme v Importu, součty a přebytek (strop 2 body na hráče, SRD) v Novém sezení. Zbývá zkouška na telefonech a přenos přes WebRTC (etapa 4).
 - **Identita zařízení a slučování postav.** Dostatečně dlouhá `id` objektů a `deviceId`, sloučení téže postavy z více zařízení (`PLAN-WEBRTC.md`, upřesnění 4. 12. 2026).
 - **Sdílení vypravěč → družina.** Průvodce posílá po sezení opakovaně od zvoleného bodu žurnálu (hotovo), dnes souborem
   zprávou či e-mailem. Hromadné odeslání všem jednou akcí (multi-cast) až s WebRTC. Zbývá sdílení členů s postavami

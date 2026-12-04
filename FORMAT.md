@@ -44,7 +44,7 @@ Postava je **deník změn**, ne objekt: `{ id, events: ChangeEvent[] }`. Stav vz
 
 ### Družina (`parties`)
 
-`{ id, role?, name, notes, members[], journal[], rejected?, baseXp?, lastSent?, updated }`. Zápis žurnálu: `{ id, at, edited?, by, title,
+`{ id, role?, name, notes, members[], journal[], rejected?, baseXp?, lastSent?, me?, votes?, updated }`. `me` (hráč) je ID člena, kterým hráč je; `votes` (Průvodce) jsou došlé hlasy o bonusových zkušenostech podle ID hlasujícího `{ to, why, at }`, po uložení sezení se smažou. Zápis žurnálu: `{ id, at, edited?, by, title,
 text, status?, session?, changed? }`; `status` je `navrh` nebo `zamitnuto`, chybí = schválený. `changed` je jen místní značka.
 
 ### Dobrodružství, výprava a vedení (`adventures`, `expeditions`, `runs`)
@@ -94,7 +94,7 @@ nebo holý JSON. Soubor se ve Sdílet pojmenuje podle jména (`postava-brokan.dr
 srozumitelnou hláškou. Ilustrace postavy nese jen soubor (`images`, base64, nejvýše 12), kód, QR ani zvuk nikdy.
 
 Typy: `revize` (revize postavy, volitelně zhuštěná historie `compact` a použité předpisy `recipes`), `odpoved` (odpověď vypravěče),
-`druzina`, `predpisy`.
+`druzina`, `predpisy`, `hlas` (hlas hráče o bonusových zkušenostech `{ party, from, to, why, at }`, `why` je `role`, `spoluprace`, `pribeh` nebo `jiny`; novější hlas téhož hráče nahradí starší). Družinu `druzina` od hráče lze poslat i jako kopii (`relay: true`, schválené zápisy bez návrhů).
 
 ## Zásilky obsahu (výprava, dobrodružství, cizí postavy)
 

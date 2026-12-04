@@ -31,6 +31,7 @@
   import { takeShared } from '../../core/sharedInbox'
   import { takeHandoff } from '../../core/exchange/handoff'
   import { mergeIncoming, type MergeResult } from '../../core/party/share'
+  import { receiveVote, type VoteReceipt } from '../../core/party/votes'
   import { getParty, saveParty } from '../../core/party/store'
   import { go } from '../../core/router.svelte'
   import { settings } from '../../core/settings.svelte'
@@ -59,6 +60,13 @@
   let replyBundle = $state.raw<ReviewBundle | undefined>(undefined)
   let showReplyQr = $state(false)
   let partyMerge = $state.raw<MergeResult | undefined>(undefined)
+  let voteReceipt = $state.raw<VoteReceipt | undefined>(undefined)
+  let voteSaved = $state(false)
+  async function acceptVote() {
+    if (!voteReceipt?.party) return
+    await saveParty(voteReceipt.party)
+    voteSaved = true
+  }
   async function acceptParty() {
     if (!bundle || bundle.type !== 'druzina' || !partyMerge?.party) return
     await saveParty(partyMerge.party)
@@ -80,6 +88,8 @@
     bundle = undefined
     analysis = undefined
     partyMerge = undefined
+    voteReceipt = undefined
+    voteSaved = false
     errors = []
     if (!text.trim()) return
     const r = await decodeBundle(text)
@@ -89,6 +99,10 @@
     if (!bundle) return
     if (bundle.type === 'druzina') {
       partyMerge = mergeIncoming(await getParty(bundle.party.id), bundle)
+      return
+    }
+    if (bundle.type === 'hlas') {
+      voteReceipt = receiveVote(await getParty(bundle.party), bundle)
       return
     }
     if (bundle.type === 'predpisy') return // zobrazí se nabídka přidání do Grimoáru
@@ -428,6 +442,23 @@
         (bundle.from === 'hrac' || bundle.relay)}
       onclick={acceptParty}>Přijmout</button
     >
+  {/if}
+{/if}
+
+{#if bundle?.type === 'hlas' && voteReceipt}
+  <h2>Hlas o zkušenostech</h2>
+  {#if voteReceipt.error}
+    <p class="error" role="alert">{voteReceipt.error}</p>
+  {:else if voteSaved}
+    <p role="status">Hlas od {voteReceipt.voter} je přijatý. Součty odkryješ v Novém sezení.</p>
+  {:else if voteReceipt.ignored}
+    <p class="muted">Hlas od {voteReceipt.voter} už máš a tento je starší, nic se nezmění.</p>
+  {:else}
+    <p>
+      Hlas od <strong>{voteReceipt.voter}</strong>{voteReceipt.replaces ? ' (nahradí jeho dřívější hlas)' : ''}.
+      Komu míří, se neukazuje; uvidíš jen součty v Novém sezení.
+    </p>
+    <button class="primary" onclick={acceptVote}>Přijmout hlas</button>
   {/if}
 {/if}
 
