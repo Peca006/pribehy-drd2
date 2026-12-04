@@ -64,7 +64,7 @@ Značky: ✅ hotovo (jen stručná připomínka), 🚧 rozpracované, bez značk
 
 1. **Zkoušky přenosů na sezení 6. 12.** (`ITINERAR-TESTU.md`), zápis výsledků do `PLAN-WEBRTC.md` a do tabulky Test WebRTC.
 2. **Hlasování o zkušenostech mezi zařízeními** (zásilka hráč → Průvodce → hráči, jakýmkoli kanálem).
-3. **Přenos dobrodružství a výprav přes QR a zvuk** (dnes jen soubor a text).
+3. ✅ **Přenos dobrodružství a výprav přes QR a zvuk** (nevydáno; zbývá zkouška na telefonech).
 4. **Etapa 2 WebRTC** (společný Transport a zásilky přes WebRTC), pak „odeslat všem“ (etapa 5).
 5. **Identita zařízení a slučování postav** (až bude spojení ověřené).
 6. Souběžně, bez vazby na přenosy: **vedení hry, etapy 5 a 6** (jiná session, nesahat bez domluvy), **pomocníci postavy** (`PLAN-POMOCNICI.md`, čeká na odsouhlasení).

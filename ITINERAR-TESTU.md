@@ -28,7 +28,7 @@ Než začneš: u všech otevři aplikaci a nainstaluj ji na plochu (PWA), pokud 
 | Ilustrace, záloha | jen soubor | jen soubor |
 | WebRTC | jen stránka Test WebRTC (spojení, ping, zprávy), obsah se zatím nepřenáší | – |
 
-**Zatím nejde:** dobrodružství a výpravy přes QR nebo zvuk; hlasování o bonusové zkušenosti mezi zařízeními (je jen na jednom zařízení, které se předává z ruky do ruky); přenos obsahu přes WebRTC.
+**Zatím nejde:** přenos obsahu přes WebRTC. Nově po 0.6.6 (nevydáno): dobrodružství, výpravy a zprávy přes QR a zvuk, hlas o zkušenostech (zásilka hráč → Průvodce).
 
 ## A. Postava: hráč → vypravěč
 
@@ -84,7 +84,7 @@ Ověř: příjemce vidí „Kopii družiny předává hráč…“; návrhy záp
 | E1 | QR nebo text | H1 → V (návrh zápisu) | ☐ | ☐ | |
 | E2 | Schválení a zamítnutí u vypravěče, pak družina zpět | V → H1 | ☐ | ☐ | |
 
-## F. Dobrodružství, výprava, zpráva (QR ani zvuk nejdou)
+## F. Dobrodružství, výprava, zpráva (QR a zvuk nově po 0.6.6)
 
 Vypravěč: Výpravy → Sdílet dobrodružství. Hráč: Dílna → Přijmout obsah.
 
@@ -93,6 +93,8 @@ Vypravěč: Výpravy → Sdílet dobrodružství. Hráč: Dílna → Přijmout o
 | F1 | Soubor | V → H1 | ☐ | ☐ | |
 | F2 | Text | V → H2 | ☐ | ☐ | |
 | F3 | Zpráva (kód nebo soubor) | V → H1 | ☐ | ☐ | |
+| F4 | QR (Sdílet → Ukázat QR, příjem: Přijmout obsah → Naskenovat QR) | V → H1 | ☐ | ☐ | |
+| F5 | Zvuk (Vysílat zvukem, příjem: Přijmout zvukem) | V → H2 | ☐ | ☐ | |
 
 ## G. WebRTC: nové úsporné spojení (Dílna → Test WebRTC)
 
