@@ -5,10 +5,11 @@
   import { qrPath } from './qrImage'
 
   // Zobrazí kód jako QR; dlouhý kód se rozdělí na několik QR, která se střídají (čtečka je složí).
-  let { code }: { code: string } = $props()
+  let { code, link = true }: { code: string; link?: boolean } = $props()
 
   // odkaz do aplikace: systémová čtečka fotoaparátu QR otevře přímo v aplikaci (jinak jen ukáže text)
-  let asLink = $state(true)
+  let chosen = $state<boolean | undefined>(undefined)
+  const asLink = $derived(chosen ?? link)
   const parts = $derived(splitForQr(code).map((p) => (asLink ? toLink(p) : p)))
   let index = $state(0)
   let paused = $state(false)
@@ -32,7 +33,7 @@
     <path d={svg.d} fill="#000" />
   </svg>
   <label class="link">
-    <input type="checkbox" bind:checked={asLink} />
+    <input type="checkbox" checked={asLink} onchange={(e) => (chosen = e.currentTarget.checked)} />
     QR obsahuje odkaz do aplikace (systémová čtečka ho otevře přímo)
   </label>
   {#if parts.length > 1}

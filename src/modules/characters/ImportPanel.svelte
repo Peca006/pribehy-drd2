@@ -389,7 +389,9 @@
 {#if bundle?.type === 'druzina' && partyMerge}
   <h2>Družina {bundle.party.name}</h2>
   <p>
-    {bundle.from === 'pruvodce'
+    {bundle.relay
+      ? `Kopii družiny předává hráč${bundle.author && bundle.author !== 'hráč' ? ' ' + bundle.author : ''}.`
+      : bundle.from === 'pruvodce'
       ? `Družinu posílá Průvodce${bundle.author && bundle.author !== 'hráč' ? ' ' + bundle.author : ''}.`
       : `Návrhy zápisů od hráče${bundle.author && bundle.author !== 'hráč' ? ' ' + bundle.author : ''} (Průvodce je schválí nebo zamítne).`}
   </p>
@@ -423,7 +425,7 @@
       disabled={!partyMerge.report.created &&
         !partyMerge.report.added.length &&
         !partyMerge.report.updated.length &&
-        bundle.from === 'hrac'}
+        (bundle.from === 'hrac' || bundle.relay)}
       onclick={acceptParty}>Přijmout</button
     >
   {/if}
