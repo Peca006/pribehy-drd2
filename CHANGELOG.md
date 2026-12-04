@@ -2,7 +2,7 @@
 
 ## Nevydáno
 
-- **Hlas o zkušenostech:** hráč v družině vybere, kdo je, komu dává bod a za co (hraní role, spolupráce, rozvíjení příběhu, jiný důvod) a pošle Průvodci malý kód (QR, zvuk, soubor, text). Průvodce hlas přijme v Importu; ukáže se jen, od koho přišel, ne komu míří. V Novém sezení se tajné odměny zapnou samy, hlasy se po odkrytí sečtou podle SRD (nejvýš 2 body odměny na hráče) a přebytek rozdá Průvodce hráčům, kteří ještě nemají 2 body. Došlé hlasy se po uložení sezení smažou.
+- **Hlas o zkušenostech:** hráč v družině vybere, kdo je, komu dává bod a za co (hraní role, spolupráce, rozvíjení příběhu, jiný důvod) a pošle Průvodci malý kód (QR, zvuk, soubor, text). Průvodce hlas přijme v Importu; ukáže se jen, od koho přišel, ne komu míří. V Novém sezení se tajné odměny zapnou samy, hlasy se po odkrytí sečtou podle SRD (nejvýš 2 body odměny na hráče) a přebytek rozdá Průvodce hráčům, kteří ještě nemají 2 body. Došlé hlasy se po uložení sezení smažou. Hráče aplikace pozná podle postavy v zařízení nebo jména v nastavení (jinak upozorní na nenastavené jméno). Tlačítko „Boost“ nastaví členovi odměnu ručně (0 až 2 body), např. hráči bez zařízení po veřejném hlasování u stolu.
 
 ## 0.6.6 (4. 12. 2026)
 

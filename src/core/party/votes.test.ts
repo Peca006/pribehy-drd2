@@ -7,6 +7,7 @@ import {
   receiveVote,
   sanitizeVoteBundle,
   summarizeVotes,
+  withBoost,
   withExtra,
   withoutVotes,
 } from './votes'
@@ -139,5 +140,13 @@ describe('kdo je hráč v družině', () => {
   it('výchozí „hráč“ ani neznámé jméno nic neuhodnou', () => {
     expect(guessMe(party(), new Set(), 'hráč')).toEqual({ candidates: [] })
     expect(guessMe(party(), new Set(), 'Pavel')).toEqual({ candidates: [] })
+  })
+})
+
+describe('boost Průvodce', () => {
+  it('nastaví odměnu ručně v rozsahu 0 až 2 a přebije hlasy', () => {
+    const s = summarizeVotes(members, all, { a: { to: 'b', why: 'role' } })
+    expect(withBoost(s.reward, { b: 0, c: 2, d: 5, a: -3 })).toEqual({ b: 0, c: 2, d: 2, a: 0 })
+    expect(withBoost(s.reward, { c: undefined })).toEqual({ b: 1 })
   })
 })

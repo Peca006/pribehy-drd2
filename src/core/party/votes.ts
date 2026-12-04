@@ -170,3 +170,17 @@ export function withExtra(summary: VoteSummary, extra: Record<string, number>): 
   }
   return out
 }
+
+/**
+ * Boost: Průvodce nastaví členovi odměnu ručně (0 až 2 body), nezávisle na hlasech a přebytku. Hodí se pro hráče bez
+ * zařízení (papírový deník), jejichž body se určí veřejným hlasováním u stolu.
+ */
+export function withBoost(
+  reward: Record<string, number>,
+  boost: Record<string, number | undefined>,
+): Record<string, number> {
+  const out = { ...reward }
+  for (const [id, n] of Object.entries(boost))
+    if (n !== undefined) out[id] = Math.max(0, Math.min(XP_REWARD_MAX, Math.floor(n)))
+  return out
+}

@@ -69,6 +69,11 @@ test('hráči pošlou hlas Průvodci, strop 2 body a rozdání přebytku', async
   await gm.page.getByLabel('Přidat z přebytku Arwen').click()
   await expect(gm.page.getByText('+5', { exact: true })).toBeVisible()
   await expect(gm.page.getByLabel('Přidat z přebytku Celeborn')).toBeDisabled()
+  // boost: Celeborn (třeba bez zařízení) dostane ručně 2 body
+  await gm.page.getByLabel('Boost Celeborn', { exact: true }).click()
+  await gm.page.getByLabel('Přidat boost Celeborn').click()
+  await gm.page.getByLabel('Přidat boost Celeborn').click()
+  await expect(gm.page.getByText('+6', { exact: true })).toHaveCount(2)
   await gm.page.getByRole('button', { name: 'Zapsat do žurnálu' }).click()
 
   // po uložení sezení jsou došlé hlasy pryč

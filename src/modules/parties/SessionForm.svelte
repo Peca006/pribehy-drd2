@@ -22,6 +22,7 @@
     reasonLabel,
     summarizeVotes,
     VOTE_REASONS,
+    withBoost,
     withExtra,
     withoutVotes,
   } from '../../core/party/votes'
@@ -44,6 +45,8 @@
   let whys = $state<Record<string, VoteReason>>({})
   // přebytek hlasů nad 2 body na hráče, který rozděluje Průvodce
   let extra = $state<Record<string, number>>({})
+  // boost: ruční odměna člena (např. hráč bez zařízení, veřejné hlasování u stolu), přebíjí hlasy
+  let boost = $state<Record<string, number | undefined>>({})
   // hlasy došlé od hráčů zařízením (kdo hlasoval, se zobrazí jen jako „přijato“)
   let received = $state<Record<string, boolean>>({})
   let voting = $state('')
@@ -87,7 +90,7 @@
       ? summarizeVotes(party.members, present, voteMap)
       : { reward: {}, excess: 0, reasons: {} },
   )
-  const effectiveReward = $derived(secret ? withExtra(summary, extra) : reward)
+  const effectiveReward = $derived(secret ? withBoost(withExtra(summary, extra), boost) : reward)
   const extraGiven = $derived(Object.values(extra).reduce((a, b) => a + b, 0))
   const award = $derived(
     party ? sessionAward(party.members, present, effectiveReward, base) : { xp: {}, problems: [] },
@@ -242,7 +245,26 @@
               </span>
             {/if}
           </span>
-          {#if summary.excess > 0}
+          <span class="stepper">
+            {#if boost[m.id] === undefined}
+              <button
+                onclick={() => (boost[m.id] = withExtra(summary, extra)[m.id] ?? 0)}
+                aria-label={`Boost ${m.name}`}>Boost</button
+              >
+            {:else}
+              <button
+                onclick={() => (boost[m.id] = Math.max(0, (boost[m.id] ?? 0) - 1))}
+                aria-label={`Ubrat boost ${m.name}`}>−</button
+              >
+              <output>{boost[m.id]}</output>
+              <button
+                onclick={() => (boost[m.id] = Math.min(XP_REWARD_MAX, (boost[m.id] ?? 0) + 1))}
+                aria-label={`Přidat boost ${m.name}`}>+</button
+              >
+              <button onclick={() => (boost[m.id] = undefined)} aria-label={`Zrušit boost ${m.name}`}>✕</button>
+            {/if}
+          </span>
+          {#if summary.excess > 0 && boost[m.id] === undefined}
             <span class="stepper">
               <button
                 onclick={() => (extra[m.id] = Math.max(0, (extra[m.id] ?? 0) - 1))}
@@ -259,6 +281,10 @@
           {/if}
         </div>
       {/each}
+      <p class="muted">
+        Boost nastaví odměnu člena ručně (0 až {XP_REWARD_MAX}), třeba hráči bez zařízení po
+        veřejném hlasování.
+      </p>
       {#if summary.excess > 0}
         <p class="muted">
           Přebývá {summary.excess} {summary.excess === 1 ? 'bod' : 'body'} nad strop {XP_REWARD_MAX}.
