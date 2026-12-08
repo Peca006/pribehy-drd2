@@ -1,6 +1,6 @@
 # Audit a plán úprav UI
 
-Stav: **návrh k diskusi** (verze 0.6.7, 8. 12. 2026). Po odsouhlasení se z dokumentu stane závazný plán a hotové etapy se
+Stav: **návrh, odsouhlasený po částech** (všechny otevřené otázky uzavřeny 8. 12. 2026; závazné etapy U0 a U1) (verze 0.6.7, 8. 12. 2026). Po odsouhlasení se z dokumentu stane závazný plán a hotové etapy se
 budou odškrtávat (stejně jako u ostatních `PLAN-*.md`).
 
 ## 1. Jak byl audit dělán a co nepokrývá
@@ -361,7 +361,8 @@ potřebuje základ z U1.
 5. ~~**Odpočinek.**~~ **Upřesněno:** tlačítko „Obnovit“ je kvalitní odpočinek (správně, Jizvy nehojí), běžný se dělá ručně
    −/+. Návrh doplňku v 6.3a: dialog „Odpočinek“ se zadáním celkového počtu a rozdělením s kontrolou, a „Mezi výpravami“
    s nabídkou zahojení Jizev. K potvrzení.
-6. **Rozsah:** všechny etapy, nebo začít jen U0 a U1 a U3 posoudit na prototypu?
+6. ~~**Rozsah.**~~ **Rozhodnuto (8. 12. 2026):** postupně po etapách. Závazné jsou U0 a U1; další etapa se potvrdí po dokončení
+   předchozí. U3 (detail postavy) a U7 (Dovednosti) se nejdřív ověří prototypem.
 
 ## 9. Co jsem nestihl ověřit
 
