@@ -1,5 +1,7 @@
 <script lang="ts">
-  import HelpHeading from '../../ui/HelpHeading.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
+  import Actions from '../../ui/Actions.svelte'
+  import Chips from '../../ui/Chips.svelte'
   import { onMount } from 'svelte'
   import { characterOf } from '../../core/character/model'
   import { encodeBundle } from '../../core/character/share'
@@ -83,20 +85,20 @@
   }
 </script>
 
-<HelpHeading title="Grimoár" topic="grimoar" level={1} />
+<PageHeader title="Grimoár" help="grimoar" />
 <div class="panel">
   <p class="muted">
     Kouzla, lektvary, nástrahy a výrobky uložené pro příště. U postavy se na ně odkazuje, úprava se projeví u všech
     postav, které je mají. Grimoár používat nemusíte: kouzlo jde seslat i ad hoc a lektvar či nástrahu zapsat přímo u
     postavy.
   </p>
-  <p class="actions">
+  <Actions>
     <button onclick={() => (creating = !creating)} aria-expanded={creating}>Nový…</button>
     {#if recipes().length}<button onclick={() => share(recipes(), 'celý Grimoár')}>Sdílet vše</button>{/if}
     <a class="btn" href="#/postavy/import">Importovat…</a>
-  </p>
+  </Actions>
   {#if creating}
-    <p class="actions" role="group" aria-label="Druh nového předpisu">
+    <div class="kinds" role="group" aria-label="Druh nového předpisu">
       {#each RECIPE_KINDS as k}
         <button
           onclick={() => {
@@ -105,17 +107,17 @@
           }}>{RECIPE_KIND_LABELS[k]}</button
         >
       {/each}
-    </p>
+    </div>
   {/if}
 
-  <div class="chips" role="group" aria-label="Filtr podle druhu">
-    <button class:primary={kind === ''} onclick={() => (kind = '')}>Vše ({recipes().length})</button>
-    {#each RECIPE_KINDS as k}
-      <button class:primary={kind === k} onclick={() => (kind = kind === k ? '' : k)}>
-        {RECIPE_KIND_LABELS[k]} ({count(k)})
-      </button>
-    {/each}
-  </div>
+  <Chips
+    label="Filtr podle druhu"
+    bind:value={kind}
+    options={[
+      { value: '', label: `Vše (${recipes().length})` },
+      ...RECIPE_KINDS.map((k) => ({ value: k, label: `${RECIPE_KIND_LABELS[k]} (${count(k)})` })),
+    ]}
+  />
   {#if recipes().length > 5}
     <input type="search" bind:value={query} placeholder="Hledat podle názvu" aria-label="Hledat v Grimoáru" />
   {/if}
@@ -161,8 +163,7 @@
 {/if}
 
 <style>
-  .actions,
-  .chips {
+  .kinds {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;

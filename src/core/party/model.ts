@@ -105,7 +105,7 @@ export interface Award {
 
 /**
  * Body zkušeností za sezení: účast + odměna (nejvýš 2 na hráče). Každý hráč smí udělit jeden bod a Průvodce
- * jeden, takže odměn může být nejvýš počet přítomných hráčů + 1; víc je jen upozornění (vypravěč rozhodne).
+ * jeden, takže odměn může být nejvýš počet přítomných hráčů + 1; víc je jen upozornění (Průvodce rozhodne).
  */
 export function sessionAward(
   members: Member[],

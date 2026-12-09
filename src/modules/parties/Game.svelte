@@ -213,7 +213,7 @@
 {#if !loaded}
   <p class="muted">Načítání…</p>
 {:else if !party}
-  <p class="muted">Družina nenalezena. <a href="#/druziny">Zpět na seznam</a></p>
+  <p class="muted">Družina nenalezena. <a href="#/druziny">Zpět</a></p>
 {:else if !gm}
   <h1>Hra</h1>
   <p class="muted">Časomíru sezení má jen Průvodce, který družinu vede.</p>

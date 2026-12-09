@@ -1,3 +1,21 @@
+/* Škála písma, mezer a velikosti ovládacích prvků (U1). Výchozí „Standardní“ odpovídá dosavadním velikostem; Háv
+   i volba hustoty ji mohou přepsat jako každý jiný token. */
+:root {
+  --drd-fs-xs: 0.75rem;
+  --drd-fs-sm: 0.875rem;
+  --drd-fs-md: 1rem;
+  --drd-fs-lg: 1.25rem;
+  --drd-fs-xl: 1.75rem;
+  --drd-space-1: 0.25rem;
+  --drd-space-2: 0.5rem;
+  --drd-space-3: 0.75rem;
+  --drd-space-4: 1rem;
+  --drd-space-5: 1.5rem;
+  --drd-space-6: 2rem;
+  /* minimální výška a šířka tlačítek, polí a řádků `summary` */
+  --drd-tap: 40px;
+}
+
 *,
 *::before,
 *::after {
@@ -53,7 +71,7 @@ button,
     var(--drd-button-bi-width, 1) / 0 var(--drd-button-bi-repeat, stretch);
   border-radius: var(--drd-radius);
   padding: 0.3rem 0.7rem;
-  min-height: 40px;
+  min-height: var(--drd-tap);
   cursor: pointer;
   text-decoration: none;
   /* tvar z Hávu (seříznuté rohy); ohnisko se při ořezu přesune dovnitř, jinak by zmizelo */
@@ -67,6 +85,26 @@ button.primary,
 .btn.primary {
   border-color: var(--drd-accent);
   color: var(--drd-accent);
+}
+/* varianty tlačítka: výchozí, primary (zvýrazněné), quiet (bez rámečku), danger (trvalé smazání), icon (čtvercové) */
+button.quiet,
+.btn.quiet {
+  background: transparent;
+  background-image: none;
+  border-color: transparent;
+  border-image: none;
+  clip-path: none;
+}
+button.danger,
+.btn.danger {
+  border-color: var(--drd-danger);
+  color: var(--drd-danger);
+}
+button.icon,
+.btn.icon {
+  min-width: var(--drd-tap);
+  padding-inline: 0.3rem;
+  text-align: center;
 }
 button:disabled {
   opacity: 0.45;

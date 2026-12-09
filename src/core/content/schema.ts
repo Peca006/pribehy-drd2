@@ -206,7 +206,7 @@ export interface CreatureSection {
   text: Markdown
 }
 
-/** Bytost z Bestiáře – i vlastní bytost vypravěče (ta má `source: 'user'`). */
+/** Bytost z Bestiáře – i vlastní bytost Průvodce (ta má `source: 'user'`). */
 export interface Creature {
   id: ContentId
   name: string
@@ -226,7 +226,7 @@ export interface Creature {
   description: Markdown
   /** Jak jedná, Jak bojuje, Jakou roli má v příběhu, Snový svět, … */
   sections: CreatureSection[]
-  /** `user` = vlastní bytost vypravěče; jinak ID balíčku */
+  /** `user` = vlastní bytost Průvodce; jinak ID balíčku */
   source?: string
   /** ID bytosti z balíčku, ze které vlastní bytost vznikla (původ kopie) */
   copiedFrom?: string

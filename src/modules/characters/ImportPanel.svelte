@@ -42,7 +42,7 @@
   import { describeChange, pathLabel } from './describe'
 
   // Import kódu nebo souboru od jiného zařízení: revize od hráče (přijmout / zamítnout) a odpověď
-  // vypravěče (stav revizí, vrácení zamítnutých změn).
+  // Průvodce (stav revizí, vrácení zamítnutých změn).
   // `part`: kód nebo díl kódu z adresy (QR s odkazem otevřený systémovou čtečkou)
   let { part }: { part?: string } = $props()
   let text = $state('')
@@ -236,13 +236,13 @@
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator
   async function shareReply() {
     try {
-      await navigator.share({ title: 'Odpověď vypravěče', text: reply })
+      await navigator.share({ title: 'Odpověď Průvodce', text: reply })
     } catch {
       /* zrušeno */
     }
   }
 
-  // --- odpověď vypravěče u hráče ---
+  // --- odpověď Průvodce u hráče ---
   const mine = $derived(log ? groupRevisions(log.events) : [])
   const label = (rid: string) => mine.find((r) => r.id === rid)?.note || rid
   async function applyResponse() {
@@ -261,7 +261,7 @@
 <nav><a class="btn" href="#/postavy"><Arrow dir="left" /> Postavy</a></nav>
 <HelpHeading level={1} title="Import" topic="import" />
 <p class="muted">
-  Vložte kód (začíná <code>DRD2:</code>) nebo vyberte soubor od hráče nebo vypravěče. Před uložením
+  Vložte kód (začíná <code>DRD2:</code>) nebo vyberte soubor od hráče nebo Průvodce. Před uložením
   uvidíte, co se změní.
 </p>
 <label class="btn">
@@ -463,7 +463,7 @@
 {/if}
 
 {#if bundle?.type === 'odpoved'}
-  <h2>Odpověď vypravěče: {bundle.name || bundle.char}</h2>
+  <h2>Odpověď Průvodce: {bundle.name || bundle.char}</h2>
   {#if !log}
     <p class="error" role="alert">Tato postava v zařízení není.</p>
   {:else}

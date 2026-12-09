@@ -1,5 +1,5 @@
 // Kontrola postavy proti pravidlům: upozorní na pravděpodobné chyby a překlepy (neznámé ID, počet schopností
-// na úrovni povolání, chybějící jméno, …). Upozornění nic neblokují: vypravěč může udělit výjimku.
+// na úrovni povolání, chybějící jméno, …). Upozornění nic neblokují: Průvodce může udělit výjimku.
 import type { Ability, CreationRules, Profession, Race } from '../content/schema'
 import { ATTRIBUTES, type Character } from './model'
 import { UNIT_LABEL, UNIT_ORDER } from './cash'

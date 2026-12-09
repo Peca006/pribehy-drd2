@@ -181,7 +181,7 @@
 {#if !loaded}
   <p class="muted">Načítání…</p>
 {:else if !party}
-  <p class="muted">Družina nenalezena. <a href="#/druziny">Zpět na seznam</a></p>
+  <p class="muted">Družina nenalezena. <a href="#/druziny">Zpět</a></p>
 {:else}
   {#if gm}
     <input class="title" bind:value={party.name} onblur={save} aria-label="Název družiny" />

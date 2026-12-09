@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BackButton from '../../ui/BackButton.svelte'
   import HelpHeading from '../../ui/HelpHeading.svelte'
   import { ask } from '../../core/confirm.svelte'
   import { onMount } from 'svelte'
@@ -27,11 +28,10 @@
   import { getParty, saveParty } from '../../core/party/store'
   import { go } from '../../core/router.svelte'
   import { settings } from '../../core/settings.svelte'
-  import Arrow from '../../ui/Arrow.svelte'
   import ParticipantDialog from './ParticipantDialog.svelte'
 
-  // Tracker konfliktu pro vypravěče: nejdřív příprava (iniciativy a pořadí), pak průběh kol. Podrobnosti (hody bytostí,
-  // Ohrožení, Jizvy) jsou v dialogu účastníka. Hrdinové si své hody řeší sami, vypravěč je jen označuje.
+  // Tracker konfliktu pro Průvodce: nejdřív příprava (iniciativy a pořadí), pak průběh kol. Podrobnosti (hody bytostí,
+  // Ohrožení, Jizvy) jsou v dialogu účastníka. Hrdinové si své hody řeší sami, Průvodce je jen označuje.
   let { id }: { id: string } = $props()
 
   let party = $state<Party | undefined>(undefined)
@@ -103,7 +103,7 @@
 </script>
 
 <nav>
-  <a class="btn" href={'#/druziny/' + id}><Arrow dir="left" /> Zpět</a>
+  <BackButton fallback={'#/druziny/' + id} />
 </nav>
 <HelpHeading level={1} title="Konflikt" topic="kolo" />
 

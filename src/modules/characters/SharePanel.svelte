@@ -1,6 +1,6 @@
 <script lang="ts">
+  import BackButton from '../../ui/BackButton.svelte'
   import HelpHeading from '../../ui/HelpHeading.svelte'
-  import Arrow from '../../ui/Arrow.svelte'
   import { onMount } from 'svelte'
   import { characterOf, type CharacterLog } from '../../core/character/model'
   import { loadReviews, markSent, type Reviews } from '../../core/character/reviews'
@@ -18,7 +18,7 @@
   import QrView from '../../ui/QrView.svelte'
   import AudioSend from '../../ui/audiogram/AudioSend.svelte'
 
-  // Sdílení revizí postavy (hráč → vypravěč): kód k vložení, soubor nebo systémové sdílení
+  // Sdílení revizí postavy (hráč → Průvodce): kód k vložení, soubor nebo systémové sdílení
   // (AirDrop, Quick Share, zprávy). Odeslané revize se označí a příště se posílají jen novější.
   let { id }: { id: string } = $props()
 
@@ -123,15 +123,15 @@
   }
 </script>
 
-<nav><a class="btn" href={'#/postavy/' + id}><Arrow dir="left" /> Zpět</a></nav>
+<nav><BackButton fallback={'#/postavy/' + id} /></nav>
 
 {#if !log}
-  <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět na seznam</a></p>
+  <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>
 {:else}
   <HelpHeading level={1} title={`Sdílet postavu ${name}`} topic="sdileni-postavy" />
   <p class="muted">
-    Vypravěč dostane změny jako revize, uvidí rozdíl a může je přijmout nebo zamítnout. Kód nebo
-    soubor pošlete jakkoli (zpráva, e-mail, AirDrop, Quick Share) a vypravěč ho vloží v části
+    Průvodce dostane změny jako revize, uvidí rozdíl a může je přijmout nebo zamítnout. Kód nebo
+    soubor pošlete jakkoli (zpráva, e-mail, AirDrop, Quick Share) a Průvodce ho vloží v části
     <em>Postavy → Import</em>.
   </p>
 

@@ -315,7 +315,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
   {#if c.notes}<h2>Poznámky</h2>
     <p class="notes">{c.notes}</p>{/if}
 
-  {#if reviews.note}<p class="panel">Vypravěč: „{reviews.note}“</p>{/if}
+  {#if reviews.note}<p class="panel">Průvodce: „{reviews.note}“</p>{/if}
 
   <CheckList character={c} />
 
@@ -328,7 +328,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     <button onclick={remove}>Smazat…</button>
   </details>
 {:else if params[0]}
-  <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět na seznam</a></p>
+  <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>
 {:else}
   <h1>Postavy</h1>
   <p class="actions">

@@ -7,7 +7,7 @@
   import AudioSend from '../../ui/audiogram/AudioSend.svelte'
 
   // Odeslání zásilky obsahu (výprava, dobrodružství, cizí postavy): soubor, zkopírovaný kód, Sdílet.
-  // Příjemce ji otevře v Přijmout obsah (Dílna). Obsah je tajný jen vůči hráčům, posílá se jinému vypravěči.
+  // Příjemce ji otevře v Přijmout obsah (Dílna). Obsah je tajný jen vůči hráčům, posílá se jinému Průvodci.
   let {
     build,
     kind,

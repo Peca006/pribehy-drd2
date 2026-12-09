@@ -1,4 +1,4 @@
-// Pomůcka vypravěče pro konflikt: účastníci (hrdinové z družiny a bytosti), iniciativa, kola, Ohrožení, Výhody a u bytostí
+// Pomůcka Průvodce pro konflikt: účastníci (hrdinové z družiny a bytosti), iniciativa, kola, Ohrožení, Výhody a u bytostí
 // Sudba a Jizvy proti hranicím vlastností. Stav konfliktu se drží jen v tomto zařízení (u družiny), konec ho smaže.
 import { ATTRIBUTES } from '../character/model'
 import type { Attribute, Creature } from '../content/schema'
@@ -35,7 +35,7 @@ export interface Conflict {
   participants: Participant[]
   /** příprava (iniciativy) skončila, probíhají kola */
   started?: boolean
-  /** společná Sudba bytostí (jedna zásoba pro celou stranu vypravěče) a nejvyšší Sudba, kterou přinesla jedna bytost */
+  /** společná Sudba bytostí (jedna zásoba pro celou stranu Průvodce) a nejvyšší Sudba, kterou přinesla jedna bytost */
   fate?: number
   fateTop?: number
 }
@@ -98,7 +98,7 @@ export function ordered(c: Conflict): Participant[] {
 
 /**
  * Přidá účastníka. Bytost přispěje do společné Sudby: ta s nejvyšší Sudbou celou, každá další jedním bodem
- * (stejně posily, které přijdou později). Hodnotu si vypravěč může kdykoli přepsat.
+ * (stejně posily, které přijdou později). Hodnotu si Průvodce může kdykoli přepsat.
  */
 export function addParticipant(c: Conflict, p: Participant): Conflict {
   let { fate = 0, fateTop = 0 } = c

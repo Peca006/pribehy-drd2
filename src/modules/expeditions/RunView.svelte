@@ -244,7 +244,7 @@
 </nav>
 
 {#if !run}
-  {#if loaded}<p class="muted">Vedení nenalezeno. <a href="#/vypravy">Zpět na přehled</a></p>{/if}
+  {#if loaded}<p class="muted">Vedení nenalezeno. <a href="#/vypravy">Zpět</a></p>{/if}
 {:else if !exp}
   <p class="muted">Výprava, kterou toto vedení používalo, už neexistuje.</p>
   <p><button onclick={removeRun}>Smazat vedení</button></p>
