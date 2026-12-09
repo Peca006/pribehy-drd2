@@ -298,9 +298,19 @@ Ověřeno myší na počítači: Jizva se zasadí klepnutím kamkoli do bloku, i
 - **Volba počtu řádků (zařízení): 3 / 2.** Při 2 řádcích jsou políčka **o něco větší**, ale celý blok je **nižší** než při
   3 řádcích (stejná plocha, jiný poměr stran), což se hodí zejména pro **připnutou hlavičku Zdrojů** v detailu postavy (6.3),
   kde záleží na každém pixelu výšky. Součet políček je pořád maximum vlastnosti.
-- Stavy políčka zůstávají tři (plné, prázdné, zjizvené); prázdné a zjizvené musí být **zřetelně odlišené i bez barvy**
-  (tvar nebo výplň) a vyčerpané políčko se má kreslit jako prázdné políčko stejné velikosti, ne jako malý obrys v rohu
-  (dnes u Jarika 5 z 6 vypadá šestá pozice jako malý čtvereček, což se dá snadno přehlédnout). K ověření v prototypu.
+- **Vzhled stavů políčka (upřesnění uživatele):**
+  - **plné** = dostupný Zdroj,
+  - **vyčerpané** = prázdný obrys políčka, nebo políčko proškrtnuté jedním červeným šrámem „/“,
+  - **zjizvené** = políčko proškrtnuté dvěma červenými šrámy křížem „X“ (neobnovitelné, dokud se Jizva nezahojí),
+  - **dočasné z Jizvy** (nyní `bonusbox`, platí jen do konce akce) = čtvrtý stav, který kód už rozlišuje.
+  Stavy se tím liší **tvarem značky, ne jen barvou** (přístupné i pro barvoslepé).
+- **Vlastní vyobrazení v Hávu (volitelné, později):** krejčí Hávu může dodat **vlastní obrázek políčka pro každý ze čtyř
+  stavů a pro každý Zdroj zvlášť** (až 3 × 4 = 12 obrázků; Tělo, Duše a Vliv se v různých pomůckách kreslí různě, například
+  Síla jako rudý čtverec, Duše jako modrý kruh, Vliv jako zelený pětiúhelník). Co chybí, doplní výchozí vzhled. Vyžaduje nové
+  role Hávu (dnes jen `background`, `panel`, `button`, `tab`, `divider`, `dialog`, `header`) včetně ověření obrázků, editoru
+  ve Švadleně, formátu Hávu a testů, takže je to **samostatná etapa po U3**, ne součást přepracování bloku.
+- **Výchozí tvar podle Zdroje (návrh k potvrzení):** i bez Hávu mít Tělo, Duši a Vliv **různý tvar** (např. čtverec, kruh,
+  pětiúhelník), nejen jinou barvu. Řádky se pak poznají i při rychlém pohledu a bez rozlišení barev.
 - Celý blok je jedna klepací plocha pro zasazení Jizvy (dnes 29×44 px); při 2 řádcích a širokém bloku se plocha zvětší,
   nezmenší.
 
