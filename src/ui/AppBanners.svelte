@@ -1,6 +1,13 @@
 <script lang="ts">
   import { outdatedPacks } from '../core/content/builds'
-  import { canDownload, download, downloads, loadCatalog, pending, sizeMb } from '../core/content/downloads.svelte'
+  import {
+    canDownload,
+    download,
+    downloads,
+    loadCatalog,
+    pending,
+    sizeMb,
+  } from '../core/content/downloads.svelte'
   import { packState } from '../core/content/packState'
   import { library } from '../core/library.svelte'
   import { applyUpdate, install, pwa } from '../core/pwa.svelte'
@@ -41,9 +48,14 @@
       ),
     })),
   )
-  const updatable = $derived(library.loaded ? states.filter((s) => s.state === 'update').map((s) => s.entry) : [])
+  const updatable = $derived(
+    library.loaded ? states.filter((s) => s.state === 'update').map((s) => s.entry) : [],
+  )
   const first = $derived(
-    library.loaded && canDownload() && states.length > 0 && states.every((s) => s.state === 'missing'),
+    library.loaded &&
+      canDownload() &&
+      states.length > 0 &&
+      states.every((s) => s.state === 'missing'),
   )
   const todo = $derived(pending())
 
@@ -67,14 +79,19 @@
   <div class="bar" role="status">
     <span>Je dostupná nová verze aplikace. Rozepsané úpravy zůstanou uložené.</span>
     <button class="primary" disabled={busy} onclick={update}>Obnovit</button>
-    <button onclick={() => (pwa.updateDismissed = true)} aria-label="Skrýt">Později</button>
+    <button
+      class="x"
+      onclick={() => (pwa.updateDismissed = true)}
+      aria-label="Skrýt"
+      title="Později">✕</button
+    >
   </div>
 {:else if kind === 'packs-outdated'}
   <div class="bar" role="status">
-    <span>
-      {outdated.length === 1 ? 'Balíček' : 'Balíčky'}
-      {outdated.map((p) => `„${p.manifest.name}“`).join(', ')}
-      {outdated.length === 1 ? 'je' : 'jsou'} ve starší podobě, než aplikace potřebuje.
+    <span title={outdated.map((p) => p.manifest.name).join(', ')}>
+      {outdated.length === 1
+        ? 'Balíček pravidel je zastaralý.'
+        : `Balíčky pravidel jsou zastaralé (${outdated.length}).`}
     </span>
     {#if canDownload()}
       <button class="primary" disabled={downloads.busy} onclick={() => download()}>
@@ -83,15 +100,21 @@
     {:else}
       <a class="btn primary" href="#/knihovna/dilna">Dílna</a>
     {/if}
-    <button onclick={() => (hideOutdated = true)} aria-label="Skrýt">Později</button>
+    <button class="x" onclick={() => (hideOutdated = true)} aria-label="Skrýt" title="Později"
+      >✕</button
+    >
   </div>
 {:else if kind === 'packs-update'}
   <div class="bar" role="status">
-    <span>Je dostupná novější verze balíčků: {updatable.map((e) => `„${e.name}“`).join(', ')}.</span>
+    <span title={updatable.map((e) => e.name).join(', ')}>
+      Je dostupná novější verze balíčků ({updatable.length}).
+    </span>
     <button class="primary" disabled={downloads.busy} onclick={() => download()}>
       {downloads.busy ? `Stahuji… ${downloads.percent} %` : 'Aktualizovat'}
     </button>
-    <button onclick={() => (hideUpdate = true)} aria-label="Skrýt">Později</button>
+    <button class="x" onclick={() => (hideUpdate = true)} aria-label="Skrýt" title="Později"
+      >✕</button
+    >
   </div>
 {:else if kind === 'packs-first'}
   <div class="bar" role="status">
@@ -101,13 +124,15 @@
     <button class="primary" disabled={downloads.busy} onclick={() => download()}>
       {downloads.busy ? `Stahuji… ${downloads.percent} %` : 'Stáhnout'}
     </button>
-    <button onclick={later} aria-label="Skrýt">Později</button>
+    <button class="x" onclick={later} aria-label="Skrýt" title="Později">✕</button>
   </div>
 {:else if kind === 'install'}
   <div class="bar" role="status">
     <span>Aplikaci lze nainstalovat na plochu a používat jako běžnou aplikaci, i offline.</span>
     <button class="primary" onclick={install}>Nainstalovat</button>
-    <button onclick={() => (hideInstall = true)} aria-label="Skrýt">✕</button>
+    <button class="x" onclick={() => (hideInstall = true)} aria-label="Skrýt" title="Skrýt"
+      >✕</button
+    >
   </div>
 {/if}
 
@@ -121,8 +146,20 @@
     background: var(--drd-surface);
     border-top: 2px solid var(--drd-accent);
   }
+  /* jeden řádek: krátký text, hlavní akce a ✕ (celý text a názvy balíčků jsou v nápovědě při najetí a v Dílně) */
+  .bar {
+    flex-wrap: nowrap;
+    padding-block: 0.4rem;
+  }
   .bar span {
-    flex: 1 1 12rem;
-    font-size: 0.9rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+  .bar .x {
+    flex: none;
+    min-width: 40px;
+    padding-inline: 0.5rem;
   }
 </style>

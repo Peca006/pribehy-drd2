@@ -49,13 +49,16 @@
   let sortBy = $state<'abc' | 'kind'>('abc')
   const ENV_LETTERS = 'bcdefgh'
   const envOf = (c: Creature) => [...(c.glyphs ?? '')].filter((g) => ENV_LETTERS.includes(g))
-  const toggleEnv = (e: string) => (envs = envs.includes(e) ? envs.filter((x) => x !== e) : [...envs, e])
+  const toggleEnv = (e: string) =>
+    (envs = envs.includes(e) ? envs.filter((x) => x !== e) : [...envs, e])
   // odkaz z kapitoly druhu (#/bestiar/druh/ID) nastaví filtr druhu
   $effect(() => {
     if (params[0] === 'druh') kind = params[1] ?? ''
   })
   const creature = $derived(
-    params[0] && params[0] !== 'uprav' && params[0] !== 'druh' ? findCreature(params[0]) : undefined,
+    params[0] && params[0] !== 'uprav' && params[0] !== 'druh'
+      ? findCreature(params[0])
+      : undefined,
   )
   const editing = $derived(params[0] === 'uprav' ? findCreature(params[1] ?? '') : undefined)
 
@@ -149,8 +152,8 @@
       <strong>Bytosti z knihy nejsou nainstalované.</strong>
       <p class="muted">
         Data Bestiáře jsou v obsahovém balíčku. <GetPacks label="Stáhnout Bestiář" />
-        Bestiář můžete používat i s vlastními bytostmi – vytvořte si je, nebo je importujte od
-        jiných vypravěčů.
+        Bestiář můžete používat i s vlastními bytostmi – vytvořte si je, nebo je importujte od jiných
+        vypravěčů.
       </p>
     </div>
   {/if}
@@ -177,28 +180,34 @@
       aria-pressed={envs.includes('none')}
       title="Bez uvedeného prostředí"
       aria-label="Bez uvedeného prostředí"
-      onclick={() => toggleEnv('none')}
-    ></button>
+      onclick={() => toggleEnv('none')}>∅</button
+    >
     {#if envs.length}<button onclick={() => (envs = [])}>Zrušit filtr</button>{/if}
   </div>
-  <p>
-    <label
-      >Řazení
-      <select bind:value={sortBy}>
-        <option value="abc">abecedně</option>
-        <option value="kind">podle druhů</option>
-      </select></label
-    >
-  </p>
+  <!-- ikony nemají popisky, proto se vybrané prostředí vypíše (na dotykovém displeji není nápověda při najetí) -->
+  {#if envs.length}
+    <p class="muted" role="status">
+      Prostředí: {envs
+        .map((e) => (e === 'none' ? 'bez uvedeného prostředí' : ENVIRONMENTS[e]))
+        .join(', ')}
+    </p>
+  {/if}
   <p class="actions">
     <a class="btn primary" href="#/bestiar/nova">Nová</a>
     <a class="btn" href="#/bestiar/vymena">Import / export</a>
   </p>
-  <p class="muted">
-    {list.length} bytostí{bestiary.user.length
-      ? ` (z toho vlastních: ${bestiary.user.length})`
-      : ''}
-  </p>
+  <!-- počet a řazení v jednom řádku (dřív řazení zabíralo samostatný blok s popiskem nad celou šířkou) -->
+  <div class="countrow">
+    <span class="muted">
+      {list.length} bytostí{bestiary.user.length
+        ? ` (z toho vlastních: ${bestiary.user.length})`
+        : ''}
+    </span>
+    <select bind:value={sortBy} aria-label="Řazení">
+      <option value="abc">abecedně</option>
+      <option value="kind">druhově</option>
+    </select>
+  </div>
   {#each groups as g}
     {#if g.title}<h2>{g.title} <span class="muted">({g.items.length})</span></h2>{/if}
     <ul class="list">
@@ -232,6 +241,17 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     margin: 1rem 0;
+  }
+  .countrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0.5rem 0;
+  }
+  .countrow select {
+    width: auto;
+    min-height: 40px;
   }
   .chips {
     display: flex;

@@ -1,5 +1,15 @@
 # Změny
 
+## Nevydáno
+
+- **Vyhledávací pole:** pole „Hledat“ (Příručka, Bestiář, Sluj) mají stejný vzhled i výšku jako ostatní pole a čitelný zástupný text (dřív 21 px vysoká nativní pole s kontrastem asi 2,3 : 1).
+- **Potvrzovací dialog:** zavře se (jako Zrušit) při přechodu na jinou stránku, takže nezůstane viset nad cizí obrazovkou.
+- **Pruh s upozorněním na balíčky:** jeden řádek (krátký text, Aktualizovat a ✕; názvy balíčků jsou v nápovědě při najetí a v Dílně) místo čtvrtiny obrazovky telefonu.
+- **Bestiář:** vybrané prostředí se vypíše pod filtrem, poslední tlačítko „bez uvedeného prostředí“ už není prázdné (∅); řazení (abecedně / druhově) je v jednom řádku s počtem bytostí místo samostatného bloku.
+- **Pole bez atributu `type`:** mají stejný vzhled jako ostatní pole (například jméno podpisu v Dílně bylo malé nativní pole).
+- **Výběr souboru, zaškrtávátka, rozbalovací řádky:** tlačítko výběru souboru ve stylu aplikace, zaškrtávátka v barvě zvýraznění, řádky `summary` vyšší (≈ 37 px místo 24 px) pro snazší klepnutí.
+- **Pod kapotou:** plán úprav UI `PLAN-UI.md` (etapa U0).
+
 ## 0.6.7 (4. 12. 2026)
 
 - **Výpravy, dobrodružství, cizí postavy, zprávy a bytosti přes QR a zvuk:** ve Sdílet přibyly „Ukázat QR“ a „Vysílat zvukem“ (s velikostí kódu, počtem QR a odhadem času zvukem), v Dílna → Přijmout obsah „Přijmout zvukem“. Velký obsah je lepší poslat souborem nebo textem; aplikace na to upozorní.
