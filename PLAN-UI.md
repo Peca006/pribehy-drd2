@@ -153,7 +153,7 @@ Nové v `app.css` a `src/ui/`:
   Kompaktní / Standardní / Velké / Podle Hávu**. Kompaktní má menší prvky a mezery pro ty, kdo mají jemnější motoriku
   i zrak a chtějí víc obsahu na obrazovce; Velké pro ty, kdo potřebují větší cíle. Platí pro zařízení, Háv může nabídnout
   výchozí hodnotu, volba uživatele ji přepíše (stejný vzor jako `settings.navPosition`). Tokeny vznikají v U1; přepínač je v
-  Nastavení (Sluj, U2); do té doby jde jen o výchozí „Standardní“ (dnešní velikosti, bez změny vzhledu).
+  Nastavení (Sluj, U2), vedle něj volba „Řádky políček Zdrojů: 3 / 2“ (6.3b); do té doby jde jen o výchozí „Standardní“ (dnešní velikosti, bez změny vzhledu).
 - **`PageHeader`** (nadpis h1 + volitelně „?“ + jedna hlavní akce vpravo + volitelně Zpět). Nahradí ruční kombinace
   `<nav>` + `<h1>` + tlačítka. Jediné místo pro „Nová“.
 - **`Section`** (h2 se stejnou mezerou, volitelně „?“ a akcí vpravo, volitelně sbalitelná). Zastoupí volné `<div>` s tučným
