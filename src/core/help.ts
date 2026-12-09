@@ -278,7 +278,7 @@ export const TOPICS_PARTY: Card[] = [
     steps: [
       'Postava: každou příchozí revizi přijmeš, nebo zamítneš; ukáže se i kontrola postavy po přijetí.',
       'Změněno na obou stranách: u každého pole zvolíš „Příchozí“, nebo „Ponechat moje“ (zapíše se revize „Ponecháno moje“).',
-      'Družina, předpisy do Grimoáru a odpověď vypravěče se zpracují stejně, s náhledem a potvrzením.',
+      'Družina, předpisy do Grimoáru a odpověď Průvodce se zpracují stejně, s náhledem a potvrzením.',
     ],
   },
 ]
@@ -311,7 +311,7 @@ export const TOPICS_APP: Card[] = [
     id: 'bestiar',
     title: 'Bestiář',
     kind: 'navod',
-    text: 'Bytosti pro vypravěče: z balíčku jen ke čtení a vlastní bytosti s editorem.',
+    text: 'Bytosti pro Průvodce: z balíčku jen ke čtení a vlastní bytosti s editorem.',
     steps: [
       'Filtr podle druhu a podle prostředí (ikony, lze vybrat víc; prázdný čtvereček = bez uvedeného prostředí). Řadit jde abecedně nebo podle druhů.',
       'Vlastní bytosti jdou vytvořit, upravit a vyexportovat do souboru; vlastní obrázky jsou jen v zařízení.',

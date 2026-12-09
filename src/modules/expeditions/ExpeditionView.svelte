@@ -86,7 +86,7 @@
 </nav>
 
 {#if !exp}
-  {#if loaded}<p class="muted">Výprava nenalezena. <a href="#/vypravy">Zpět na přehled</a></p>{/if}
+  {#if loaded}<p class="muted">Výprava nenalezena. <a href="#/vypravy">Zpět</a></p>{/if}
 {:else}
   <HelpHeading level={1} title="Příprava výpravy" topic="vypravy" />
   <SendContent

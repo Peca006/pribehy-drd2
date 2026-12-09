@@ -114,7 +114,7 @@
 <nav><a class="btn" href="#/vypravy"><Arrow dir="left" /> Výpravy</a></nav>
 
 {#if !adventure}
-  {#if loaded}<p class="muted">Dobrodružství nenalezeno. <a href="#/vypravy">Zpět na přehled</a></p>{/if}
+  {#if loaded}<p class="muted">Dobrodružství nenalezeno. <a href="#/vypravy">Zpět</a></p>{/if}
 {:else}
   <HelpHeading level={1} title="Dobrodružství" topic="vypravy" />
   <SendContent

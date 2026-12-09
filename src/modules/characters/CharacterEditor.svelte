@@ -1,6 +1,6 @@
 <script lang="ts">
+  import BackButton from '../../ui/BackButton.svelte'
   import { ask } from '../../core/confirm.svelte'
-  import Arrow from '../../ui/Arrow.svelte'
   import { onMount } from 'svelte'
   import {
     clearCharacterDraft,
@@ -133,10 +133,10 @@
   }
 </script>
 
-<nav><a class="btn" href={'#/postavy/' + id}><Arrow dir="left" /> Zpět</a></nav>
+<nav><BackButton fallback={'#/postavy/' + id} /></nav>
 
 {#if !log}
-  <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět na seznam</a></p>
+  <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>
 {:else if draft}
   <h1>Úprava postavy</h1>
   <p class="muted">

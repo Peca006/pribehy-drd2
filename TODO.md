@@ -28,7 +28,7 @@ Značky: ✅ hotovo (jen stručná připomínka), 🚧 rozpracované, bez značk
   Zkoušky na telefonech: `ITINERAR-TESTU.md` (sezení 6. 12. 2026), výsledky zapsat do `PLAN-WEBRTC.md`.
 - ✅ **Hlasování o zkušenostech mezi zařízeními (0.6.7).** Hráč pošle hlas Průvodci jako zásilku `hlas` (kód, QR, zvuk, soubor), Průvodce ho přijme v Importu, součty a přebytek (strop 2 body na hráče, SRD) v Novém sezení. Zbývá zkouška na telefonech a přenos přes WebRTC (etapa 4).
 - **Identita zařízení a slučování postav.** Dostatečně dlouhá `id` objektů a `deviceId`, sloučení téže postavy z více zařízení (`PLAN-WEBRTC.md`, upřesnění 4. 12. 2026).
-- **Sdílení vypravěč → družina.** Průvodce posílá po sezení opakovaně od zvoleného bodu žurnálu (hotovo), dnes souborem
+- **Sdílení Průvodce → družina.** Průvodce posílá po sezení opakovaně od zvoleného bodu žurnálu (hotovo), dnes souborem
   zprávou či e-mailem. Hromadné odeslání všem jednou akcí (multi-cast) až s WebRTC. Zbývá sdílení členů s postavami
   (ID postav z jiných zařízení). Více Průvodců se nedělá.
 - **Ilustrace postav (rozhodnutí).** Jen v souboru se sdílením, v celkovém exportu a později přes WebRTC. Do kódu, QR, zvuku
@@ -85,7 +85,7 @@ Značky: ✅ hotovo (jen stručná připomínka), 🚧 rozpracované, bez značk
   Postup vyhodnocení. Zdroje ze sebezasazené Jizvy. Chybí jen následky úspěchu kromě Ohrožení −1 a zápis hodů do žurnálu.
   Jádro: `core/character/roll.ts`, `play.ts`, `core/party/conflict.ts`.
 - ✅ **Sdílení postav:** deník revizí, návrh a Zveřejnit, kód / soubor / QR (díly po 500 znacích, odkaz do aplikace,
-  čtečka kamerou ověřena na telefonu), zhuštění historie pro QR, `share_target`, odpověď vypravěče s vrácením zamítnutých
+  čtečka kamerou ověřena na telefonu), zhuštění historie pro QR, `share_target`, odpověď Průvodce s vrácením zamítnutých
   změn, kontrola postavy při importu. Ruční slučování konfliktů při importu (volba „příchozí / ponechat moje“, 0.4.7).
 - ✅ **Družiny:** členové, žurnál, sezení s rozdělením zkušeností, rychlost postupu, tajné odměny, role Průvodce / hráč,
   sdílení od zvoleného zápisu, návrhy hráčů, značka „změnil Průvodce“ (0.4.7). Slučování souběžných úprav zápisu odpadá

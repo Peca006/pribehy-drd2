@@ -228,7 +228,7 @@
     <p class="muted">Zatím žádný. Nainstalované Hávy ze souboru se tu také objeví a půjdou upravit.</p>
   {/if}
 {:else if missing}
-  <p class="error" role="alert">Háv „{id}“ v tomto zařízení není. <a href="#/satnik/svadlena">Zpět na seznam</a></p>
+  <p class="error" role="alert">Háv „{id}“ v tomto zařízení není. <a href="#/satnik/svadlena">Zpět</a></p>
 {:else if draft}
   {@const d = draft}
   <div class="head">

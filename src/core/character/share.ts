@@ -1,4 +1,4 @@
-// Sdílení revizí postavy mezi zařízeními (hráč → vypravěč) bez serveru. Balíček obsahuje jen revize
+// Sdílení revizí postavy mezi zařízeními (hráč → Průvodce) bez serveru. Balíček obsahuje jen revize
 // (změněné cesty a nové hodnoty), ne celý stav; příjemce si staré hodnoty odvodí ze svého deníku.
 // Přenos: stlačený JSON v textovém kódu (`DRD2:…`) nebo soubor. Data z neznámého zdroje se vždy očistí
 // (povolené cesty, typy a délky), protože se přijímají od cizího zařízení.
@@ -70,7 +70,7 @@ export interface SharedImage {
   data: string
 }
 
-/** Odpověď vypravěče: které revize přijal a které zamítl. */
+/** Odpověď Průvodce: které revize přijal a které zamítl. */
 export interface ReviewBundle {
   v: typeof SHARE_VERSION
   type: 'odpoved'

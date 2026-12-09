@@ -9,6 +9,9 @@
 - **Bestiář:** vybrané prostředí se vypíše pod filtrem, poslední tlačítko „bez uvedeného prostředí“ už není prázdné (∅); řazení (abecedně / druhově) je v jednom řádku s počtem bytostí místo samostatného bloku.
 - **Pole bez atributu `type`:** mají stejný vzhled jako ostatní pole (například jméno podpisu v Dílně bylo malé nativní pole).
 - **Výběr souboru, zaškrtávátka, rozbalovací řádky:** tlačítko výběru souboru ve stylu aplikace, zaškrtávátka v barvě zvýraznění, řádky `summary` vyšší (≈ 37 px místo 24 px) pro snazší klepnutí.
+- **Sjednocení vzhledu a slov (etapa U1):** nové sdílené prvky (`PageHeader`, `Section`, `EmptyState`, `Field`, `Actions`, `Chips`), varianty tlačítek (`quiet`, `danger`, `icon`) a tokeny velikostí; převedeny Bestiář a Grimoár.
+- **Tlačítko Zpět** se jmenuje všude „Zpět“ a vrací tam, odkud jste přišli (dřív pět podob).
+- **Slovo „Průvodce“** je v celé aplikaci a dokumentech místo „vypravěč“; „Odstranit“ nahradilo „Smazat“ (u ukázkových dat, lektvarů a nástrah).
 - **Pod kapotou:** plán úprav UI `PLAN-UI.md` (etapa U0).
 
 ## 0.6.7 (4. 12. 2026)

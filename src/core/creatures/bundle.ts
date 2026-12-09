@@ -1,4 +1,4 @@
-// Výměna bytostí mezi vypravěči: balíček `{ format, type: 'bestiar', creatures }` v JSONu.
+// Výměna bytostí mezi Průvodci: balíček `{ format, type: 'bestiar', creatures }` v JSONu.
 // Import bere data z neznámého zdroje, proto se každá bytost „očistí“ – ponechají se jen známá pole
 // očekávaných typů a omezené délky (texty jsou mini-markdown, nikdy HTML).
 import type { Attribute, Creature, CreatureSection, CreatureStat } from '../content/schema'

@@ -18,9 +18,9 @@
     status?: Record<string, ReviewStatus>
   } = $props()
   const BADGE: Record<ReviewStatus, string> = {
-    odeslano: 'odesláno vypravěči',
-    prijato: 'přijato vypravěčem',
-    zamitnuto: 'zamítnuto vypravěčem',
+    odeslano: 'odesláno Průvodci',
+    prijato: 'přijato Průvodcem',
+    zamitnuto: 'zamítnuto Průvodcem',
   }
 
   const revisions = $derived(groupRevisions(log.events).reverse())

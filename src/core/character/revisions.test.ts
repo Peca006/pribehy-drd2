@@ -55,7 +55,7 @@ describe('revize', () => {
   it('revertEvents vrátí původní hodnoty a historii nemaže', () => {
     const log = logWith([base, 'Tvorba'], [{ cash: fromHeller(240), equipment: ['Meč'] }, 'Nákup'])
     const rev = groupRevisions(log.events)[1]
-    const undo = revertEvents(log, rev, 'Vypravěč', 'Vrácení: Nákup')
+    const undo = revertEvents(log, rev, 'Průvodce', 'Vrácení: Nákup')
     const after = characterOf({ id: 'a', events: [...log.events, ...undo] })
     expect(after.cash).toEqual(fromHeller(600))
     expect(after.equipment).toEqual([])

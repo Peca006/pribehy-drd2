@@ -1,6 +1,6 @@
 <script lang="ts">
+  import BackButton from '../../ui/BackButton.svelte'
   import HelpHeading from '../../ui/HelpHeading.svelte'
-  import Arrow from '../../ui/Arrow.svelte'
   import { onMount } from 'svelte'
   import { encodeBundle } from '../../core/character/share'
   import { shareFileName } from '../../core/shareFile'
@@ -94,10 +94,10 @@
   }
 </script>
 
-<nav><a class="btn" href={'#/druziny/' + id}><Arrow dir="left" /> Zpět</a></nav>
+<nav><BackButton fallback={'#/druziny/' + id} /></nav>
 
 {#if !party}
-  <p class="muted">Družina nenalezena. <a href="#/druziny">Zpět na seznam</a></p>
+  <p class="muted">Družina nenalezena. <a href="#/druziny">Zpět</a></p>
 {:else}
   <HelpHeading level={1} title={`Sdílet družinu ${party.name}`} topic="sdileni-druziny" />
   {#if gm}

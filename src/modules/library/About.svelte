@@ -6,7 +6,7 @@
 <h2>O aplikaci</h2>
 <div class="panel about">
   <p>
-    <strong>Příběhy v Dračím doupěti</strong> je pomocník pro hráče a vypravěče Dračího doupěte 2:
+    <strong>Příběhy v Dračím doupěti</strong> je pomocník pro hráče a Průvodce Dračího doupěte 2:
     postavy, družiny, bestiář, pravidla po ruce a sdílení bez serveru. Autor: Petr Palička.
   </p>
   <p class="muted">

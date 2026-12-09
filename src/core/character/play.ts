@@ -85,7 +85,7 @@ const THREAT_KEY = (id: string) => `drd2-char-threat:${id}`
 export const MIN_THREAT = 1
 export const MAX_THREAT = 99
 export const MAX_ADVANTAGE = 99
-/** Výchozí Ohrožení, pokud vypravěč neurčí jinak; v konfliktu platí hodnota z trackeru Ohrožení. */
+/** Výchozí Ohrožení, pokud Průvodce neurčí jinak; v konfliktu platí hodnota z trackeru Ohrožení. */
 export const DEFAULT_THREAT = 2
 
 export const clampThreat = (n: number) =>

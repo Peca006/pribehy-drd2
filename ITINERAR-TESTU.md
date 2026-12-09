@@ -1,6 +1,6 @@
 # Itinerář zkoušek přenosů (sezení v neděli 6. 12. 2026)
 
-Verze aplikace: **0.6.7**. Mezi A52s (V) a iPhonem 8 Plus (T) si vypravěč může většinu zkoušek projít sám, hráči H1 až H3 se přidají až na sezení. Vytiskni a odškrtávej. U každé zkoušky zapiš výsledek **OK** nebo **KO** a u KO krátkou poznámku (co se stalo, jaká zařízení, jaký systém).
+Verze aplikace: **0.6.7**. Mezi A52s (V) a iPhonem 8 Plus (T) si Průvodce může většinu zkoušek projít sám, hráči H1 až H3 se přidají až na sezení. Vytiskni a odškrtávej. U každé zkoušky zapiš výsledek **OK** nebo **KO** a u KO krátkou poznámku (co se stalo, jaká zařízení, jaký systém).
 
 ## Zařízení a značení
 
@@ -8,8 +8,8 @@ Zapiš, co máte k dispozici a jak je budeš v tabulkách značit.
 
 | Značka | Zařízení | Systém / prohlížeč |
 |---|---|---|
-| **V** | vypravěč (já), hlavní mobil Samsung A52s 5G | Android 14, Firefox |
-| **T** | druhý testovací mobil vypravěče, iPhone 8 Plus (rozbitý foťák, QR snímá jen s námahou) | iOS 16.7.16, Safari |
+| **V** | Průvodce (já), hlavní mobil Samsung A52s 5G | Android 14, Firefox |
+| **T** | druhý testovací mobil Průvodce, iPhone 8 Plus (rozbitý foťák, QR snímá jen s námahou) | iOS 16.7.16, Safari |
 | **H1** | hráč 1 | ____________ |
 | **H2** | hráč 2 | ____________ |
 | **H3** | hráč 3 | ____________ |
@@ -21,7 +21,7 @@ Než začneš: u všech otevři aplikaci a nainstaluj ji na plochu (PWA), pokud 
 | Obsah | Odeslání | Příjem |
 |---|---|---|
 | Postava (změny) | kód, QR, soubor, Sdílet…, zvuk | vložit kód, soubor, QR kamera, zvuk |
-| Odpověď vypravěče | kód, QR, Sdílet… | jako postava |
+| Odpověď Průvodce | kód, QR, Sdílet… | jako postava |
 | Družina | kód, QR, soubor, Sdílet…, zvuk | jako postava |
 | Dobrodružství, výprava, cizí postava, zpráva | soubor, kód, Sdílet… | soubor, vložit kód, QR kamera |
 | Bytosti | soubor, kód | soubor, vložit kód |
@@ -31,9 +31,9 @@ Než začneš: u všech otevři aplikaci a nainstaluj ji na plochu (PWA), pokud 
 
 **Zatím nejde:** přenos obsahu přes WebRTC. Nově po 0.6.6 (nevydáno): dobrodružství, výpravy a zprávy přes QR a zvuk, hlas o zkušenostech (zásilka hráč → Průvodce).
 
-## A. Postava: hráč → vypravěč
+## A. Postava: hráč → Průvodce
 
-Hráč: Postavy → postava → Sdílet…. Vypravěč: Postavy → Import.
+Hráč: Postavy → postava → Sdílet…. Průvodce: Postavy → Import.
 
 | # | Kanál | Kombinace | OK | KO | Poznámka |
 |---|---|---|---|---|---|
@@ -44,9 +44,9 @@ Hráč: Postavy → postava → Sdílet…. Vypravěč: Postavy → Import.
 | A5 | Soubor (Sdílet… / AirDrop / Messenger) | H1 → V | ☐ | ☐ | |
 | A6 | Zkopírovaný text (zpráva) | H2 → V | ☐ | ☐ | |
 
-## B. Odpověď vypravěče → hráč
+## B. Odpověď Průvodce → hráč
 
-Vypravěč po přijetí změn potvrdí rozhodnutí a pošle odpověď. Hráč ji vloží v Importu.
+Průvodce po přijetí změn potvrdí rozhodnutí a pošle odpověď. Hráč ji vloží v Importu.
 
 | # | Kanál | Kombinace | OK | KO | Poznámka |
 |---|---|---|---|---|---|
@@ -54,9 +54,9 @@ Vypravěč po přijetí změn potvrdí rozhodnutí a pošle odpověď. Hráč ji
 | B2 | QR | V → H2 | ☐ | ☐ | |
 | B3 | Zkopírovaný text | V → H1 | ☐ | ☐ | |
 
-## C. Družina: vypravěč → hráči (série QR)
+## C. Družina: Průvodce → hráči (série QR)
 
-Vypravěč: Družiny → družina → Sdílet…. Hráči: Postavy → Import → kamera.
+Průvodce: Družiny → družina → Sdílet…. Hráči: Postavy → Import → kamera.
 
 | # | Kanál | Kombinace | Počet QR | OK | KO | Poznámka |
 |---|---|---|---|---|---|---|
@@ -78,16 +78,16 @@ Hráč, který družinu dostal: Sdílet… → **Předat družinu dál**.
 
 Ověř: příjemce vidí „Kopii družiny předává hráč…“; návrhy zápisů se nepřenesou; po opakovaném přijetí je „Beze změny“.
 
-## E. Návrhy zápisů: hráč → vypravěč
+## E. Návrhy zápisů: hráč → Průvodce
 
 | # | Kanál | Kombinace | OK | KO | Poznámka |
 |---|---|---|---|---|---|
 | E1 | QR nebo text | H1 → V (návrh zápisu) | ☐ | ☐ | |
-| E2 | Schválení a zamítnutí u vypravěče, pak družina zpět | V → H1 | ☐ | ☐ | |
+| E2 | Schválení a zamítnutí u Průvodce, pak družina zpět | V → H1 | ☐ | ☐ | |
 
 ## F. Dobrodružství, výprava, zpráva (QR a zvuk nově po 0.6.6)
 
-Vypravěč: Výpravy → Sdílet dobrodružství. Hráč: Dílna → Přijmout obsah.
+Průvodce: Výpravy → Sdílet dobrodružství. Hráč: Dílna → Přijmout obsah.
 
 | # | Kanál | Kombinace | OK | KO | Poznámka |
 |---|---|---|---|---|---|
@@ -99,7 +99,7 @@ Vypravěč: Výpravy → Sdílet dobrodružství. Hráč: Dílna → Přijmout o
 
 ## G. WebRTC: nové úsporné spojení (Dílna → Test WebRTC)
 
-A = vypravěč (tlačítka „Vytvořit QR“ / „Vytvořit AG“), B = hráč („Připojit QR“ / „Připojit AG“).
+A = Průvodce (tlačítka „Vytvořit QR“ / „Vytvořit AG“), B = hráč („Připojit QR“ / „Připojit AG“).
 Zapiš, jak velký byl QR (kolik dílů) a jestli šel naskenovat na první pokus.
 
 | # | Postup | Kombinace (A → B) | Dílů QR | OK | KO | Poznámka |

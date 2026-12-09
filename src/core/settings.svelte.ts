@@ -9,7 +9,7 @@ const KEY = 'drd2-settings'
 interface Settings {
   /** kolik odkazů z pojmů se v textu ponechá */
   termLinks: LinkMode
-  /** jméno, kterým se podepisují změny postav (hráč nebo vypravěč) */
+  /** jméno, kterým se podepisují změny postav (hráč nebo Průvodce) */
   author: string
   /** zvolený vzhled: `system`, výchozí skin, nebo `id` nainstalovaného Hávu */
   skin: string

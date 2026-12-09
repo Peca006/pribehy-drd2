@@ -1,4 +1,4 @@
-// Stav revizí postavy z pohledu hráče: odesláno vypravěči / přijato / zamítnuto (podle jeho odpovědi).
+// Stav revizí postavy z pohledu hráče: odesláno Průvodci / přijato / zamítnuto (podle jeho odpovědi).
 // Ukládá se jen v tomto zařízení; samotný deník se tím nemění.
 export type ReviewStatus = 'odeslano' | 'prijato' | 'zamitnuto'
 
@@ -9,7 +9,7 @@ export interface Reviews {
   /** poslední revize, která už byla odeslána (příští export začne za ní) */
   sentUpTo?: string
   status: Record<string, ReviewStatus>
-  /** poznámka z poslední odpovědi vypravěče */
+  /** poznámka z poslední odpovědi Průvodce */
   note?: string
 }
 
@@ -47,7 +47,7 @@ export function markSent(id: string, revisionIds: string[]) {
   save(id, r)
 }
 
-/** Zapíše odpověď vypravěče. */
+/** Zapíše odpověď Průvodce. */
 export function recordResponse(id: string, accepted: string[], rejected: string[], note: string) {
   const r = loadReviews(id)
   for (const rid of accepted) r.status[rid] = 'prijato'

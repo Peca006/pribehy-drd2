@@ -35,9 +35,9 @@ test('ukázkové dobrodružství je v ukázkových datech a inspirace ukáže p�
   // ukázková výprava jde smazat i s ostatními ukázkovými daty
   await page.goto('/#/knihovna/dilna')
   await page.getByText('Ukázková data', { exact: true }).click()
-  await page.getByRole('button', { name: 'Odstranit', exact: true }).click()
-  await page.getByRole('button', { name: 'Odstranit', exact: true }).last().click() // potvrzení
-  await expect(page.getByText('Ukázková data jsou odstraněná')).toBeVisible()
+  await page.getByRole('button', { name: 'Smazat', exact: true }).click()
+  await page.getByRole('button', { name: 'Smazat', exact: true }).last().click() // potvrzení
+  await expect(page.getByText('Ukázková data jsou smazaná')).toBeVisible()
   await page.goto('/#/vypravy')
   await expect(page.getByRole('link', { name: /Ukázka: Zbloudilý karavan/ })).toHaveCount(0)
 })

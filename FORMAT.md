@@ -80,7 +80,7 @@ Menší stav, který není součástí deníku postavy. Čtení je vždy obrann�
 | --- | --- |
 | `drd2-settings` | jméno autora, režim odkazů v textu |
 | `drd2-char-play:<id>`, `-bonus:`, `-threat:`, `-adv:` | utracené Zdroje, bonusy, Ohrožení, Výhody postavy |
-| `drd2-char-reviews:<id>` | stav odeslaných revizí a odpovědí vypravěče |
+| `drd2-char-reviews:<id>` | stav odeslaných revizí a odpovědí Průvodce |
 | `drd2-char-draft:<id>` | rozpracovaná úprava postavy |
 | `drd2-creator-draft` | rozpracovaná tvorba postavy (`v` = 1) |
 | `drd2-conflict:<družina>` | rozjetý konflikt družiny |
@@ -93,7 +93,7 @@ nebo holý JSON. Soubor se ve Sdílet pojmenuje podle jména (`postava-brokan.dr
 `sanitizePartyBundle`): neznámé cesty, špatné typy a přehnané délky se vyřadí. Obálka s vyšším `v`, než aplikace zná, se odmítne
 srozumitelnou hláškou. Ilustrace postavy nese jen soubor (`images`, base64, nejvýše 12), kód, QR ani zvuk nikdy.
 
-Typy: `revize` (revize postavy, volitelně zhuštěná historie `compact` a použité předpisy `recipes`), `odpoved` (odpověď vypravěče),
+Typy: `revize` (revize postavy, volitelně zhuštěná historie `compact` a použité předpisy `recipes`), `odpoved` (odpověď Průvodce),
 `druzina`, `predpisy`, `hlas` (hlas hráče o bonusových zkušenostech `{ party, from, to, why, at }`, `why` je `role`, `spoluprace`, `pribeh` nebo `jiny`; novější hlas téhož hráče nahradí starší). Družinu `druzina` od hráče lze poslat i jako kopii (`relay: true`, schválené zápisy bez návrhů).
 
 ## Zásilky obsahu (výprava, dobrodružství, cizí postavy)
@@ -103,7 +103,7 @@ Druhy (`kind`): `vyprava` (`expedition`; cizí postavy z dobrodružství jsou p�
 `dobrodruzstvi` (`adventure` a `expeditions` v pořadí dobrodružství), `cizi-postava` (`npcs`) a `zprava` (`from`, `title`, `text` do 5000 znaků; nikam se neukládá). Příjemce vše očistí
 (`sanitizeContent`: typy, délky, počty, neznámá pole se zahodí), při uložení přidělí **nová ID** (výpravy, dobrodružství, postavy,
 příhody, kořist) a překládá odkazy mezi nimi; uzlové body si ID ponechají. Stav vedení (`Run`) se nikdy nepřenáší. Pozadí a příhody jsou
-součástí zásilky: posílá je vypravěč jinému vypravěči. Rozpoznání příchozí zásilky (včetně bestiáře, Hávu a balíčků postav) dělá
+součástí zásilky: posílá je Průvodce jinému Průvodci. Rozpoznání příchozí zásilky (včetně bestiáře, Hávu a balíčků postav) dělá
 `core/exchange/detect.ts`. Obálka bude nosičem i pro WebRTC (`PLAN-WEBRTC.md`).
 
 ## Záloha všech dat

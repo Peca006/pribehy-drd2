@@ -41,7 +41,7 @@
         </li>
       {/each}
     </ul>
-    <p class="muted">Upozornění nic neblokují, vypravěč může udělit výjimku.</p>
+    <p class="muted">Upozornění nic neblokují, Průvodce může udělit výjimku.</p>
   </section>
 {/if}
 
