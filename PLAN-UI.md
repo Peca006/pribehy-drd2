@@ -372,16 +372,16 @@ Etapy jsou nezávislé větve (jedna PR = jedna etapa), pořadí odpovídá pom�
 
 | Etapa | Obsah | Odhad práce | Riziko |
 |-------|-------|-------------|--------|
-| **U0 – Rychlé opravy** | B1 (styl vyhledávání), B2 (dialog při změně trasy), B4 (jen min. výška `<summary>`), K10 (soubor, zaškrtávátko), prázdný stav ikon prostředí v Bestiáři | malá | nízké |
+| **U0 – Rychlé opravy** (hotovo 9. 12. 2026) | B1 (styl vyhledávání), B2 (dialog při změně trasy), B4 (jen min. výška `<summary>`), K10 (soubor, zaškrtávátko), prázdný stav ikon prostředí v Bestiáři | malá | nízké |
 | **U1 – Základní prvky** | Tokeny škály a hustoty (`--drd-tap`, `--drd-space-*`, výchozí Standardní), `PageHeader`, `Section`, `EmptyState`, `Field`, `Actions`, `Chips`/`Segmented`, varianty tlačítek, slovník akcí, `BackButton` všude (K5, K6); převést 2–3 jednoduché moduly jako vzor (Grimoár, Bestiář seznam) | střední | střední (zasahuje do mnoha souborů, ale mechanicky) |
 | **U2 – Navigace a Sluj** | Přejmenování záložek (K7: Postavy, Družiny, Výpravy, Knihovna), předvolby lišty Hráč / Průvodce / Obojí (migrace `settings.tabbar`, `LOCKED_TAB` → `sluj`), štítek role, rozdělení Dílny na Nastavení / Data / O aplikaci, přesměrování `#/knihovna/dilna`, pokusné funkce za volbou, jeden vstup „Přijmout“ (H4–H6), banner balíčků (B3) | střední | střední (mění adresy, nutná migrace odkazů a e2e) |
 | **U3 – Detail postavy** | Připnutá hlavička a Zdroje, přepínač částí, menu `⋯`, přesun ilustrací, Ohrožení a Výhoda k Hodu, Odpočinek běžný / kvalitní, dvousloupec na počítači (H1–H3) | velká | vyšší (nejpoužívanější obrazovka, hodně e2e testů) |
 | **U4 – Družina, Výpravy, Bestiář** | H7–H9 podle 6.4, filtry v bottom sheetu | střední | střední |
 | **U5 – Rozložení pro velké obrazovky a nízká okna** | 6.5, automatické skrytí hlavičky | malá | nízké |
-| **U7 – Dovednosti** | 6.6: seznam a filtry, přechod do Hodu s doplněnou úrovní povolání, tlačítko „Dovednost…“ u postavy, štítky v balíčku | velká | střední (nová funkce, formát balíčku, `PACK_BUILD`) |
 | **U6 – Dolaďování** | Prázdné stavy s akcemi (K9), ilustrace, animace přechodů, kontrola Hávů (Podzemí a vestavěné) po všech změnách | střední | nízké |
+| **U7 – Dovednosti** | 6.6: seznam a filtry, přechod do Hodu s doplněnou úrovní povolání, tlačítko „Dovednost…“ u postavy, štítky v balíčku | velká | střední (nová funkce, formát balíčku, `PACK_BUILD`) |
 
-Doporučené pořadí: **U0 → U1 → U2 → U3 → U4 → U5 → U6**. U0 jde vydat hned, U3 je nejvýraznější změna pro uživatele, ale
+Doporučené pořadí: **U0 → U1 → U2 → U3 → U4 → U5 → U6 → U7** (U7 po ověření prototypem). U0 jde vydat hned, U3 je nejvýraznější změna pro uživatele, ale
 potřebuje základ z U1.
 
 ### Průřezová pravidla pro každou etapu

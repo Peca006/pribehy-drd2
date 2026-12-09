@@ -87,6 +87,7 @@ h3 {
 }
 input[type='text'],
 input[type='number'],
+input[type='search'],
 textarea,
 select {
   font: inherit;
@@ -98,9 +99,49 @@ select {
   min-height: 44px;
   width: 100%;
 }
+/* zástupný text musí být čitelný (nativní šedá na tmavé ploše měla kontrast ≈ 2,3 : 1) */
+input::placeholder,
+textarea::placeholder {
+  color: var(--drd-text-muted);
+  opacity: 1;
+}
+/* výběr souboru: tlačítko ve stylu aplikace místo nativního šedého */
+input[type='file'] {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--drd-text);
+  /* šířka podle rodiče, ne podle názvu souboru (jinak roztáhne stránku do šířky) */
+  width: 100%;
+  min-width: 0;
+}
+input[type='file']::file-selector-button {
+  font: inherit;
+  color: var(--drd-text);
+  background: var(--drd-surface);
+  border: 1px solid var(--drd-border);
+  border-radius: var(--drd-radius);
+  padding: 0.3rem 0.7rem;
+  min-height: 40px;
+  margin-right: 0.6rem;
+  cursor: pointer;
+}
+/* zaškrtávátka a přepínače v barvě zvýraznění (klepnout lze na celý popisek, proto se velikost nemění) */
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--drd-accent);
+}
+/* rozbalovací řádky: klepnutelná výška, ne holých 24 px */
+summary {
+  padding-block: 0.4rem;
+  cursor: pointer;
+}
 .panel {
   /* průhlednost z Hávu (výchozí 100 %): pod panelem prosvítá pozadí stránky */
-  background-color: color-mix(in srgb, var(--drd-surface) var(--drd-panel-opacity, 100%), transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--drd-surface) var(--drd-panel-opacity, 100%),
+    transparent
+  );
   background-image: var(--drd-panel-image, none);
   background-size: var(--drd-panel-size, auto);
   background-repeat: var(--drd-panel-repeat, repeat);

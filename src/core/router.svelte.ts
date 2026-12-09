@@ -1,5 +1,6 @@
 // Jednoduchý směrovač nad `location.hash`: `#/modul/parametr/…`. Tlačítko „Zpět“ prohlížeče
 // i telefonu tak funguje samo a každé místo v aplikaci má odkaz, který lze sdílet či uložit.
+import { answer, confirmState } from './confirm.svelte'
 import {
   emptyNav,
   getScroll,
@@ -71,6 +72,8 @@ function restoreScroll(y: number) {
 let currentHash = ''
 
 function sync() {
+  // potvrzovací dialog patří k místu, kde vznikl: při přechodu jinam se zavře jako Zrušit
+  if (confirmState.pending) answer(false)
   // při změně adresy je ve stránce ještě starý obsah: uložíme její posun
   if (currentHash) setScroll(nav, currentHash, window.scrollY)
   const hash = location.hash
