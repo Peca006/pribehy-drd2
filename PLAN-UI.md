@@ -33,7 +33,7 @@ Stručně: **jádro je dobré, slabiny se opakují a jdou opravit systémově, n
    se lišta sama změní na svislý pruh vlevo. Lišta si pamatuje poslední polohu v sekci (Postava → naposledy otevřená postava).
 3. **Čtení Příručky** je dobře čitelné: rozumný řádek, jasné nadpisy, „Zpět“ a „Kapitoly“ nahoře.
 4. **Tvorba postavy jako průvodce** s kroky nahoře, počítadlem „Zbývá: 3“ a rozpracovaným konceptem.
-5. **Zdroje (Tělo, Duše, Vliv)** jsou nejlépe navržená část: − / hodnota / + / kolečka jizev, velké cíle, výrazné stavy.
+5. **Zdroje (Tělo, Duše, Vliv)** jsou nejlépe navržená část: − / hodnota / + / **blok políček**, výrazné stavy. Políčka (řádky po třech, sloupce podle počtu) ukazují najednou plná (dostupné Zdroje), prázdná (vyčerpané) a zjizvená (neobnovitelné) a jejich součet je maximum vlastnosti. Jizva se zasazuje klepnutím prstem na celý blok, nezáleží na konkrétním políčku (proto je cíl jedna plocha 29×44, ne každé políčko zvlášť). Při změnách se tato logika zachovává; ověřeno jen prstem na telefonu, myší na počítači ne.
 6. **Potvrzení destruktivních akcí** je všude (Smazat postavu? s popisem následku) a text říká, co se stane.
 7. **Nápověda „?“** u sekcí (37 souborů) rozbalí kontextovou nápovědu přímo v místě. Dobrý vzor pro učení bez opuštění stránky.
 8. **Dostupnost:** tlačítka mají `aria-label` s kontextem („Čerpat Tělo“), `aria-current` na liště, role `status`.
@@ -50,7 +50,7 @@ Značky: 🔴 chyba nebo bariéra · 🟠 výrazný problém hierarchie či konz
 | B1 | **Vyhledávací pole (`type="search"`) nemají žádný styl.** Globální CSS (`app.css`) stylizuje jen `type=text`, `number`, `textarea`, `select`. Pole v Příručce, Bestiáři a Sluji jsou 21 px vysoká, s hranou prohlížeče, vedle 44px polí jinde. Tlumený zástupný text má kontrast ≈ 2,3 : 1. | měřeno: výška 21 px, pozadí `#3b3b3b`, placeholder `#757575` |
 | B2 | **Potvrzovací dialog přežije přechod na jinou stránku.** Otevřel jsem „Obnovit ukázková data?“ v Dílně, přešel adresou na Postavy a dialog zůstal nad cizí stránkou. Je to globální stav (`confirm.svelte.ts`) bez vazby na trasu. Riziko: potvrzení akce v jiném kontextu, než ve kterém vzniklo. | pozorováno |
 | B3 | **Banner „Balíčky jsou ve starší podobě“ zabírá čtvrtinu obrazovky telefonu** (≈ 210 px z 812, nad lištou, přilepený). Při krátkém okně nebo na šířku zakryje většinu obsahu. Má dvě tlačítka pod sebou a víceřádkový text. | pozorováno |
-| B4 | **Příliš malé ovládací prvky** na telefonu: tlačítko „?“ 32×26 px; kolečka jizev 29×44; − / + u Zdrojů 38×40; řádky `<summary>` (Iniciativa, Postup vyhodnocení, rozbalovací sekce) jen 24 px vysoké. Doporučené minimum je 44×44 (WCAG 2.2: alespoň 24×24, Apple/Google 44–48). | měřeno |
+| B4 | **Hraniční ovládací prvky (zúženo 9. 12. 2026).** Původně jsem označil za chybu „?“ (32×26), políčka Zdrojů (29×44) a − / + (38×40). Podle WCAG 2.2 AA (2.5.8) stačí 24×24 px, takže všechny splňují; 44 px je doporučení platforem (AAA). Uživatel je zkoušel na telefonu bez potíží a „?“ je málo používaná funkce. **Zůstává jen** výška řádků `<summary>` (Iniciativa, Postup vyhodnocení, rozbalovací sekce) ≈ 24 px, tedy přesně na hranici. Velikost prvků jde místo toho řešit volbou uživatele (6.1, Hustota). | měřeno |
 
 ### 4.2 Hierarchie a struktura obrazovek (🟠)
 
@@ -148,6 +148,12 @@ Nové v `app.css` a `src/ui/`:
 
 - **Tokeny škály:** `--drd-fs-xs/sm/md/lg/xl` (0,75 / 0,875 / 1 / 1,25 / 1,75 rem), `--drd-space-1…6`, `--drd-tap` (44 px).
   Existující hodnoty se postupně převedou; Háv je může přepsat jako ostatní tokeny.
+- **Hustota ovládacích prvků (volba uživatele, doplněno 9. 12. 2026):** token `--drd-tap` (minimální výška a šířka
+  tlačítek, polí a řádků `<summary>`) a `--drd-space-*` se škálují jednou volbou **Velikost ovládacích prvků:
+  Kompaktní / Standardní / Velké / Podle Hávu**. Kompaktní má menší prvky a mezery pro ty, kdo mají jemnější motoriku
+  i zrak a chtějí víc obsahu na obrazovce; Velké pro ty, kdo potřebují větší cíle. Platí pro zařízení, Háv může nabídnout
+  výchozí hodnotu, volba uživatele ji přepíše (stejný vzor jako `settings.navPosition`). Tokeny vznikají v U1; přepínač je v
+  Nastavení (Sluj, U2), vedle něj volba „Řádky políček Zdrojů: 3 / 2“ (6.3b); do té doby jde jen o výchozí „Standardní“ (dnešní velikosti, bez změny vzhledu).
 - **`PageHeader`** (nadpis h1 + volitelně „?“ + jedna hlavní akce vpravo + volitelně Zpět). Nahradí ruční kombinace
   `<nav>` + `<h1>` + tlačítka. Jediné místo pro „Nová“.
 - **`Section`** (h2 se stejnou mezerou, volitelně „?“ a akcí vpravo, volitelně sbalitelná). Zastoupí volné `<div>` s tučným
@@ -281,6 +287,43 @@ výroba) se doplní později jako pole `tags`.
 **UI:** řádek seznamu = název, povolání, vlastnost, štítky; filtr jako chipy (jediný vzor, 6.1) v panelu Filtry; hledání
 v textu dovednosti; detail s plným popisem a tlačítkem „Hodit zkoušku“.
 
+### 6.3b Blok políček Zdrojů (specifikace od uživatele, 9. 12. 2026)
+
+Ověřeno myší na počítači: Jizva se zasadí klepnutím kamkoli do bloku, i do mezery mezi políčky nebo do volného rohu
+(například chybějící 6. políčko při 5 políčkách). Chování je tedy správné a zachová se. Návrh vzhledu a rozložení:
+
+- **Rezervovaný prostor minimálně 3×3 políčka** pro každou vlastnost, aby se řádky Těla, Duše a Vlivu nepřeskakovaly a
+  vlastnosti měly stejnou výšku a zarovnání bez ohledu na počet Zdrojů.
+- **Počet políček není omezen**: blok roste **do šířky** přidáváním sloupců po třech políčkách; **nejvýše 3 řádky**.
+- **Volba počtu řádků (zařízení): 3 / 2.** Při 2 řádcích jsou políčka **o něco větší**, ale celý blok je **nižší** než při
+  3 řádcích (stejná plocha, jiný poměr stran), což se hodí zejména pro **připnutou hlavičku Zdrojů** v detailu postavy (6.3),
+  kde záleží na každém pixelu výšky. Součet políček je pořád maximum vlastnosti.
+- **Vzhled stavů políčka (opraveno podle uživatele, 9. 12. 2026):** tři stavy plus „nic“:
+  - **plné** = dostupný Zdroj,
+  - **vyčerpané** = prázdný obrys políčka, nebo políčko proškrtnuté jedním červeným šrámem „/“,
+  - **zjizvené** = políčko proškrtnuté dvěma červenými šrámy křížem „X“. Jizva je trvalá, dokud se nevyléčí: léčením i na
+    výpravě (dovednosti), mimo hru samovolně časem nebo placenou službou (chrám apod.),
+  - **prázdné místo v rezervovaném bloku 3×3** není stav, jen průhledná plocha bez políčka (vlastní obrázek nepotřebuje).
+  Stavy se liší **tvarem značky, ne jen barvou** (přístupné i pro barvoslepé).
+- **Dočasné Zdroje z Jizvy (není stav políčka):** Zdroje, které si postava získá zasazením Jizvy v průběhu akce (si ji
+  udělí sama, aby akci provedla, nebo při vyčerpání po neúspěchu) a které platí **jen do konce té akce**. Nelze je získat
+  z Jizvy z prostředí ani udělené protivníkem. Dnes je kód ukazuje jako zvláštní políčka `bonusbox` vedle bloku a dialog
+  Jizvy to rozlišuje zaškrtávátkem „Zasadit si sám/sama pro Zdroje“. Rozlišení zůstává, vzhled těchto Zdrojů se má od
+  trvalých jasně lišit (např. přerušovaný obrys, jiný tvar) a může být **čtvrtým volitelným obrázkem Hávu**.
+- **Rychlost zápisu je požadavek číslo jedna:** hráči si Zdroje a Jizvy často řeší „v hlavě, na prstech nebo poznámkou na
+  papír“, proto musí zápis v aplikaci být rychlejší než papír. Dnes: klepnutí na blok → dialog Jizvy (závažnost 1, „sám“
+  předvyplněno) → Zasadit = **2 klepnutí**, a to je cíl, který se **nesmí zhoršit** (žádné další kroky, vysvětlení jen v „?“).
+  Dočasné Zdroje se při platbě utrácejí automaticky jako první a po akci mizí bez zásahu hráče (dnes je třeba „Zahodit“). **Konec akce = zavření Hodu** (rozhodnuto 9. 12. 2026): nespotřebovaný zbytek se při zavření Hodu zahodí, případně s upozorněním „Zahodilo se N dočasných Zdrojů“, aby se neztratil nepozorovaně.
+- **Vlastní vyobrazení v Hávu (volitelné, později):** krejčí Hávu může dodat **vlastní obrázek políčka pro každý stav a každý
+  Zdroj zvlášť** (3 stavy, volitelně 4. dočasný; až 3 × 4 = 12 obrázků). Tělo, Duše a Vliv se v různých pomůckách kreslí
+  různě, například Síla jako rudý čtverec, Duše jako modrý kruh, Vliv jako zelený pětiúhelník. Co chybí, doplní výchozí
+  vzhled. Vyžaduje nové role Hávu (dnes `background`, `panel`, `button`, `tab`, `divider`, `dialog`, `header`) včetně ověření
+  obrázků, editoru ve Švadleně, formátu Hávu a testů, takže je to **samostatná etapa po U3**.
+- **Výchozí tvar podle Zdroje (návrh k potvrzení):** i bez Hávu mít Tělo, Duši a Vliv **různý tvar** (např. čtverec, kruh,
+  pětiúhelník), nejen jinou barvu. Řádky se pak poznají i při rychlém pohledu a bez rozlišení barev.
+- Celý blok je jedna klepací plocha pro zasazení Jizvy (dnes 29×44 px); při 2 řádcích a širokém bloku se plocha zvětší,
+  nezmenší.
+
 ### 6.3a Odpočinek (návrh k potvrzení)
 
 Dnešní −/+ u každého Zdroje zůstanou (rychlé ruční úpravy). Přidává se jedno tlačítko **Odpočinek** vedle Zdrojů, které
@@ -329,8 +372,8 @@ Etapy jsou nezávislé větve (jedna PR = jedna etapa), pořadí odpovídá pom�
 
 | Etapa | Obsah | Odhad práce | Riziko |
 |-------|-------|-------------|--------|
-| **U0 – Rychlé opravy** | B1 (styl vyhledávání), B2 (dialog při změně trasy), B4 (velikosti cílů, `<summary>` min. výška), K10 (soubor, zaškrtávátko), prázdný stav ikon prostředí v Bestiáři | malá | nízké |
-| **U1 – Základní prvky** | Tokeny škály, `PageHeader`, `Section`, `EmptyState`, `Field`, `Actions`, `Chips`/`Segmented`, varianty tlačítek, slovník akcí, `BackButton` všude (K5, K6); převést 2–3 jednoduché moduly jako vzor (Grimoár, Bestiář seznam) | střední | střední (zasahuje do mnoha souborů, ale mechanicky) |
+| **U0 – Rychlé opravy** | B1 (styl vyhledávání), B2 (dialog při změně trasy), B4 (jen min. výška `<summary>`), K10 (soubor, zaškrtávátko), prázdný stav ikon prostředí v Bestiáři | malá | nízké |
+| **U1 – Základní prvky** | Tokeny škály a hustoty (`--drd-tap`, `--drd-space-*`, výchozí Standardní), `PageHeader`, `Section`, `EmptyState`, `Field`, `Actions`, `Chips`/`Segmented`, varianty tlačítek, slovník akcí, `BackButton` všude (K5, K6); převést 2–3 jednoduché moduly jako vzor (Grimoár, Bestiář seznam) | střední | střední (zasahuje do mnoha souborů, ale mechanicky) |
 | **U2 – Navigace a Sluj** | Přejmenování záložek (K7: Postavy, Družiny, Výpravy, Knihovna), předvolby lišty Hráč / Průvodce / Obojí (migrace `settings.tabbar`, `LOCKED_TAB` → `sluj`), štítek role, rozdělení Dílny na Nastavení / Data / O aplikaci, přesměrování `#/knihovna/dilna`, pokusné funkce za volbou, jeden vstup „Přijmout“ (H4–H6), banner balíčků (B3) | střední | střední (mění adresy, nutná migrace odkazů a e2e) |
 | **U3 – Detail postavy** | Připnutá hlavička a Zdroje, přepínač částí, menu `⋯`, přesun ilustrací, Ohrožení a Výhoda k Hodu, Odpočinek běžný / kvalitní, dvousloupec na počítači (H1–H3) | velká | vyšší (nejpoužívanější obrazovka, hodně e2e testů) |
 | **U4 – Družina, Výpravy, Bestiář** | H7–H9 podle 6.4, filtry v bottom sheetu | střední | střední |
