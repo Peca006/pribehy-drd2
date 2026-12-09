@@ -157,7 +157,7 @@
 
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
-<p><a class="btn" href="#/satnik/svadlena"><span aria-hidden="true">🪡</span> Švadlena</a></p>
+<p><a class="btn" href="#/satnik/svadlena"><span aria-hidden="true">🧵</span> Švadlena</a></p>
 
 <h2>Háv</h2>
 <ul class="list">

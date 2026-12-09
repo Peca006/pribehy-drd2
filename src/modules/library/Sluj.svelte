@@ -13,9 +13,9 @@
 
   const TILES = $derived([
     { href: '#/sluj/nastaveni', icon: '⚙️', name: 'Nastavení', note: 'Jméno, odkazy, velikost prvků, lišta' },
-    { href: '#/sluj/data', icon: '💾', name: 'Data', note: 'Balíčky pravidel, záloha, ukázková data' },
-    { href: '#/satnik', icon: '🧥', name: 'Šatník', note: 'Vzhled aplikace (Hávy)' },
-    { href: '#/satnik/svadlena', icon: '🪡', name: 'Švadlena', note: 'Vlastní Háv: úprava barev a obrázků' },
+    { href: '#/sluj/data', icon: '📦', name: 'Data', note: 'Balíčky pravidel, záloha, ukázková data' },
+    { href: '#/satnik', icon: '👗', name: 'Šatník', note: 'Vzhled aplikace (Hávy)' },
+    { href: '#/satnik/svadlena', icon: '🧵', name: 'Švadlena', note: 'Vlastní Háv: úprava barev a obrázků' },
     { href: '#/prijmout', icon: '📥', name: 'Přijmout obsah', note: 'Kód, QR, soubor nebo zvuk od jiného zařízení' },
     { href: '#/sluj/napoveda', icon: '❓', name: 'Nápověda', note: 'Úvod a všechna témata' },
     { href: '#/sluj/o-aplikaci', icon: 'ℹ️', name: 'O aplikaci', note: 'Verze, instalace, autor a zdroje' },
