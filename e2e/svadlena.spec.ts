@@ -8,7 +8,7 @@ test('Švadlena: vytvoření kopie, úprava barvy, odmítnutí špatné hodnoty 
   page,
 }) => {
   await page.addInitScript(() => localStorage.setItem('drd2.packPromptDismissed', '1'))
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj')
   await page.getByRole('link', { name: 'Švadlena' }).click()
   await expect(page.getByRole('heading', { name: 'Švadlena', level: 1 })).toBeVisible()
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import HelpHeading from '../../ui/HelpHeading.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   // Rejstřík pojmů: začátky knih, pak abecední seznam; u pojmů s více místy další odkazy v závorce.
   import Arrow from '../../ui/Arrow.svelte'
   import GetPacks from '../../ui/GetPacks.svelte'
@@ -13,7 +13,7 @@
 <nav>
   <a class="btn" href="#/ctenar"><Arrow dir="left" /> Kapitoly</a>
 </nav>
-<HelpHeading level={1} title="Rejstřík" topic="rejstrik" />
+<PageHeader title="Rejstřík" help="rejstrik" />
 
 {#if rejstrik.starts.length}
   <h2 class="letter">Začátky knih</h2>

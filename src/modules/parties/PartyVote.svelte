@@ -1,6 +1,6 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import BackButton from '../../ui/BackButton.svelte'
-  import HelpHeading from '../../ui/HelpHeading.svelte'
   import { onMount } from 'svelte'
   import { encodeBundle } from '../../core/character/share'
   import { shareFileName } from '../../core/shareFile'
@@ -102,7 +102,7 @@
     Průvodce svůj hlas zadává rovnou v novém sezení. Hlasy hráčů přijímá v Postavy → Import.
   </p>
 {:else}
-  <HelpHeading level={1} title={`Hlas o zkušenostech: ${party.name}`} topic="hlasovani" />
+  <PageHeader title={`Hlas o zkušenostech: ${party.name}`} help="hlasovani" />
   <p class="muted">
     Po sezení můžeš dát jeden bod zkušeností jinému hráči za hraní role, spolupráci nebo rozvíjení
     příběhu. Pošli ho Průvodci; ten hlasy sečte a nikomu neukáže, kdo koho vybral.
@@ -123,7 +123,7 @@
   {:else if !me && nameMissing}
     <p class="muted" role="status">
       Nemáš nastavené jméno hráče, takže tě aplikace nepozná sama. Vyplň ho v
-      <a href="#/knihovna/dilna">Nastavení</a> (stejně jako ho používají ostatní v družině) nebo vyber sebe ručně.
+      <a href="#/sluj/nastaveni">Nastavení</a> (stejně jako ho používají ostatní v družině) nebo vyber sebe ručně.
     </p>
   {/if}
   {#if me}

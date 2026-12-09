@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // Nápověda „?“ u pomůcek: panel pod prvkem, přepínání, odkaz do SRD bez balíčku, nápověda v dialogu.
 
 test('nápověda u přehledu postavy a v dialogu', async ({ page }) => {
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).last().click() // potvrzení
@@ -43,7 +43,7 @@ test('nápověda u přehledu postavy a v dialogu', async ({ page }) => {
 })
 
 test('nápověda u importu a žurnálu družiny', async ({ page }) => {
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).last().click() // potvrzení
@@ -59,9 +59,9 @@ test('nápověda u importu a žurnálu družiny', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Nápověda: Žurnál družiny' })).toContainText('Průvodce')
 })
 
-test('stránka Nápověda z Dílny: úvod, hledání a téma', async ({ page }) => {
-  await page.goto('/#/knihovna/dilna')
-  await page.getByRole('link', { name: 'Nápověda', exact: true }).click()
+test('stránka Nápověda ze Sluje: úvod, hledání a téma', async ({ page }) => {
+  await page.goto('/#/sluj')
+  await page.getByRole('link', { name: /^Nápověda/ }).click()
   await expect(page.getByRole('heading', { name: 'Nápověda', exact: true })).toBeVisible()
   await expect(page.getByText('funguje i bez připojení')).toBeVisible()
 

@@ -1,6 +1,6 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import BackButton from '../../ui/BackButton.svelte'
-  import HelpHeading from '../../ui/HelpHeading.svelte'
   import { onMount } from 'svelte'
   import {
     advanceByAttribute,
@@ -107,7 +107,7 @@
     Načítání… Postava nebo pravidla nejsou k dispozici. <a href="#/postavy">Zpět</a>
   </p>
 {:else}
-  <HelpHeading level={1} title={`Postup postavy ${start.name}`} topic="postup" />
+  <PageHeader title={`Postup postavy ${start.name}`} help="postup" />
   <p>
     Body zkušeností: <strong>{start.xp}</strong>
     <span class="muted"> (jedno zlepšení stojí {XP_PER_ADVANCEMENT})</span>

@@ -1,17 +1,14 @@
 <script lang="ts">
-  import Dilna from './Dilna.svelte'
-  import HelpPage from './HelpPage.svelte'
-  import Sluj from './Sluj.svelte'
+  import KnihovnaHub from './KnihovnaHub.svelte'
 
-  // Sluj (`#/knihovna`): rozcestník ke čtení a hledání. `#/knihovna/dilna` je Dílna (nastavení a data),
-  // `#/knihovna/napoveda` stránka Nápověda. Technické `id` modulu zůstává `knihovna` (adresy, uložená lišta, ikony Hávů).
+  // Knihovna (`#/knihovna`): rozcestník ke čtení a hledání (Příručka, Bestiář, Grimoár). Staré adresy `#/knihovna/dilna`
+  // a `#/knihovna/napoveda` (z doby, kdy Sluj byla Dílnou) se přesměrují do nové Sluje.
   let { params = [] }: { params?: string[] } = $props()
+  const MOVED: Record<string, string> = { dilna: '#/sluj/nastaveni', napoveda: '#/sluj/napoveda' }
+  const target = $derived(MOVED[params[0] ?? ''])
+  $effect(() => {
+    if (target) location.replace(target)
+  })
 </script>
 
-{#if params[0] === 'napoveda'}
-  <HelpPage />
-{:else if params[0] === 'dilna'}
-  <Dilna />
-{:else}
-  <Sluj />
-{/if}
+{#if !target}<KnihovnaHub />{/if}

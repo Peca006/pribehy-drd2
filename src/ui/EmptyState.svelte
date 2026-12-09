@@ -5,7 +5,7 @@
   let { children, action }: { children: Snippet; action?: Snippet } = $props()
 </script>
 
-<div class="empty" role="status">
+<div class="empty">
   <p class="muted">{@render children()}</p>
   {#if action}<p>{@render action()}</p>{/if}
 </div>

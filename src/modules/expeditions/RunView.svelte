@@ -1,8 +1,8 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { onMount } from 'svelte'
   import { ask } from '../../core/confirm.svelte'
   import Arrow from '../../ui/Arrow.svelte'
-  import HelpHeading from '../../ui/HelpHeading.svelte'
   import { byGroup, castOf, resolveCast } from '../../core/expedition/cast'
   import type { Expedition, Npc, Outcome, Run, RunStatus } from '../../core/expedition/model'
   import {
@@ -249,7 +249,7 @@
   <p class="muted">Výprava, kterou toto vedení používalo, už neexistuje.</p>
   <p><button onclick={removeRun}>Smazat vedení</button></p>
 {:else}
-  <HelpHeading level={1} title="Při hře" topic="vedeni" />
+  <PageHeader title="Při hře" help="vedeni" />
   <div onchange={save} role="group" aria-label="Údaje vedení">
     <label>Název <input bind:value={run.name} /></label>
   </div>

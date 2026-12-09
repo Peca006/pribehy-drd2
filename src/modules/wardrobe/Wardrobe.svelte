@@ -1,4 +1,6 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { onMount } from 'svelte'
   import { ask } from '../../core/confirm.svelte'
   import { setSkin, settings } from '../../core/settings.svelte'
@@ -145,8 +147,8 @@
   }
 </script>
 
-<nav><BackButton fallback="#/knihovna/dilna" /></nav>
-<h1>Šatník</h1>
+<nav><BackButton fallback="#/sluj" /></nav>
+<PageHeader title="Šatník" />
 <p class="muted">
   Vzhled aplikace se jmenuje <strong>Háv</strong>. Háv je soubor <code>{SKIN_EXTENSION}</code>,
   který změní barvy, písmo a tvar prvků a může přidat obrázky (pozadí, rámečky panelů a tlačítek,
@@ -155,7 +157,7 @@
 
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
-<p><a class="btn" href="#/satnik/svadlena"><span aria-hidden="true">🪡</span> Švadlena</a></p>
+<p><a class="btn" href="#/satnik/svadlena"><span aria-hidden="true">🧵</span> Švadlena</a></p>
 
 <h2>Háv</h2>
 <ul class="list">
@@ -219,7 +221,7 @@
   {/each}
 </ul>
 {#if loaded && !skins.length}
-  <p class="muted">Zatím nemáte nainstalovaný žádný vlastní Háv.</p>
+  <EmptyState>Zatím nemáte nainstalovaný žádný vlastní Háv.</EmptyState>
 {/if}
 
 <h2>Přidat Háv ze souboru</h2>

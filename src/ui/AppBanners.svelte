@@ -97,7 +97,7 @@
         {downloads.busy ? `Stahuji… ${downloads.percent} %` : 'Aktualizovat'}
       </button>
     {:else}
-      <a class="btn primary" href="#/knihovna/dilna">Dílna</a>
+      <a class="btn primary" href="#/sluj/data">Data</a>
     {/if}
     <button class="x" onclick={() => (hideOutdated = true)} title="Skrýt upozornění">Skrýt</button
     >

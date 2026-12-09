@@ -1,6 +1,6 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import BackButton from '../../ui/BackButton.svelte'
-  import HelpHeading from '../../ui/HelpHeading.svelte'
   import { onMount } from 'svelte'
   import { appendEvents, getLog } from '../../core/character/store'
   import { characterOf, eventsFor } from '../../core/character/model'
@@ -144,7 +144,7 @@
   <p class="muted">Sezení zapisuje a zkušenosti rozděluje Průvodce družiny.</p>
   <p><BackButton fallback={'#/druziny/' + id} /></p>
 {:else}
-  <HelpHeading level={1} title="Nové sezení" topic="sezeni" />
+  <PageHeader title="Nové sezení" help="sezeni" />
   <label>Název <input bind:value={title} /></label>
   <label>Datum <input type="date" bind:value={date} /></label>
 

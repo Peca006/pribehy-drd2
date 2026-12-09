@@ -283,7 +283,7 @@ export const TOPICS_PARTY: Card[] = [
   },
 ]
 
-/** Témata k Příručce, Bestiáři a části Dílny. */
+/** Témata k Příručce, Bestiáři a části Sluje. */
 export const TOPICS_APP: Card[] = [
   {
     id: 'prirucka',
@@ -293,7 +293,7 @@ export const TOPICS_APP: Card[] = [
     steps: [
       'Hledání (od dvou znaků) prochází kapitoly, bytosti i pojmy.',
       'Kapitoly jsou ve sbalitelných částech; předchozí a další kapitola platí v rámci knihy.',
-      'Pojmy v textu jsou odkazy; kolik jich se ukáže, nastavíš v Dílně (Odkazy v textu).',
+      'Pojmy v textu jsou odkazy; kolik jich se ukáže, nastavíš ve Sluji → Nastavení (Odkazy v textu).',
       'Bez balíčku nabídne aplikace Stáhnout, případně odkaz do SRD.',
     ],
   },
@@ -395,7 +395,7 @@ export const TOPICS_APP: Card[] = [
     kind: 'navod',
     text: 'Všechna data jsou jen v tomto zařízení. Záloha je uloží do jednoho souboru .json, ze kterého je lze vrátit i na jiném telefonu.',
     steps: [
-      'Sluj → Dílna → Záloha a obnova dat → „Stáhnout zálohu“. V souboru jsou postavy, družiny, bytosti, předpisy, rozpracované úpravy a (volitelně) ilustrace.',
+      'Sluj → Data → Záloha a obnova dat → „Stáhnout zálohu“. V souboru jsou postavy, družiny, bytosti, předpisy, rozpracované úpravy a (volitelně) ilustrace.',
       'Soubor si pošlete mimo telefon (e-mail sobě, cloud). Smazání dat prohlížeče nebo odinstalace aplikace záznamy odstraní.',
       'Obnova: vyberte soubor. „Doplnit“ přidá jen chybějící, „Přepsat“ nahradí záznamy se stejným ID zálohou.',
       'Balíčky pravidel se nezálohují, stáhnou se znovu. Záloha z novější verze aplikace se nenačte: nejdřív obnovte aplikaci.',
@@ -414,14 +414,14 @@ export const TOPICS_APP: Card[] = [
   },
   {
     id: 'navigace',
-    title: 'Spodní lišta, Sluj a Dílna',
+    title: 'Spodní lišta, Knihovna a Sluj',
     kind: 'navod',
     text: 'Dole je lišta se sekcemi aplikace. Na úzkém telefonu se její střed posouvá do stran.',
     steps: [
-      'Výchozí lišta: Postava, Družina, Výpravy a Sluj. Sluj je rozcestník: Příručka, Bestiář, Grimoár a hledání v pravidlech.',
-      'Dílna (ve Sluji) je nastavení a data: jméno, odkazy v textu, balíčky, záloha, Šatník, nápověda a O aplikaci.',
-      'Poloha lišty (dole, nahoře, svislý pruh vlevo nebo vpravo) se řídí vzhledem (Podzemí má na šířku svislý pruh vlevo); v Dílně → Spodní lišta ji můžeš nastavit sám.',
-      'Dílna → Spodní lišta: pořadí záložek, přidání Příručky, Bestiáře nebo Grimoáru do lišty („V liště“), jejich skrytí („Jen ve Sluji“) a přišpendlení jedné záložky vlevo a jedné vpravo. Platí jen v tomto zařízení.',
+      'Výchozí lišta: Postava, Družina, Výpravy, Knihovna a Sluj. Knihovna je rozcestník ke čtení: Příručka, Bestiář, Grimoár a hledání v pravidlech.',
+      'Sluj je nastavení a data: Nastavení (jméno, odkazy v textu, velikost prvků, lišta), Data (balíčky, záloha, ukázková data), Šatník, Přijmout obsah, Nápověda a O aplikaci. Zkouška zvuku a WebRTC se ukážou po zapnutí „Zobrazit pokusné funkce“.',
+      'Poloha lišty (dole, nahoře, svislý pruh vlevo nebo vpravo) se řídí vzhledem (Podzemí má na šířku svislý pruh vlevo); ve Sluji → Nastavení → Spodní lišta ji můžeš nastavit sám.',
+      'Sluj → Nastavení → Spodní lišta: pořadí záložek, přidání Příručky, Bestiáře nebo Grimoáru do lišty („V liště“), jejich skrytí („Skrytá v liště“) a přišpendlení jedné záložky vlevo a jedné vpravo. Platí jen v tomto zařízení.',
     ],
   },
   {

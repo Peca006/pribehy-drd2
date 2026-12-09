@@ -1,80 +1,56 @@
 <script lang="ts">
-  import { chapters, professionBooks } from '../../core/library.svelte'
-  import { getModule } from '../../core/modules'
-  import { go, markRestore, tabHref } from '../../core/router.svelte'
-  import { appearance } from '../../core/skin/appearance.svelte'
-  import { readerSearch } from '../reader/state.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
+  import { settings } from '../../core/settings.svelte'
+  import Data from './Data.svelte'
+  import HelpPage from './HelpPage.svelte'
+  import Nastaveni from './Nastaveni.svelte'
+  import OAplikaci from './OAplikaci.svelte'
+  import Pokusne from './Pokusne.svelte'
 
-  // Sluj: rozcestník. Vyhledávání otevře Příručku s hledaným textem, dlaždice vedou do Příručky, Bestiáře a Grimoáru
-  // (i když je uživatel má na liště) a Dílna je nastavení a data.
-  const TILES = [
-    { id: 'ctenar', note: 'Pravidla a kapitoly' },
-    { id: 'bestiar', note: 'Bytosti a nestvůry' },
-    { id: 'grimoar', note: 'Kouzla, lektvary, nástrahy a výrobky' },
-  ]
-  const tiles = $derived(
-    TILES.flatMap((t) => {
-      const m = getModule(t.id)
-      return m ? [{ ...t, title: m.title, icon: m.icon }] : []
-    }),
-  )
+  // Sluj (`#/sluj`): rozcestník nástrojů. Podstránky: `nastaveni`, `data`, `o-aplikaci`, `napoveda`, `pokusne` (jen když je
+  // zapnuté „Zobrazit pokusné funkce“). Šatník a Přijmout obsah jsou samostatné moduly, odsud jen odkazy.
+  let { params = [] }: { params?: string[] } = $props()
 
-  // bez nainstalovaných knih není co hledat, pole se neukáže
-  const searchable = $derived(chapters().length > 0 || professionBooks().length > 0)
-
-  let query = $state('')
-  function submit(e: SubmitEvent) {
-    e.preventDefault()
-    readerSearch.query = query.trim()
-    go('ctenar')
-  }
+  const TILES = $derived([
+    { href: '#/sluj/nastaveni', icon: '⚙️', name: 'Nastavení', note: 'Jméno, odkazy, velikost prvků, lišta' },
+    { href: '#/sluj/data', icon: '📦', name: 'Data', note: 'Balíčky pravidel, záloha, ukázková data' },
+    { href: '#/satnik', icon: '👗', name: 'Šatník', note: 'Vzhled aplikace (Hávy)' },
+    { href: '#/satnik/svadlena', icon: '🧵', name: 'Švadlena', note: 'Vlastní Háv: úprava barev a obrázků' },
+    { href: '#/prijmout', icon: '📥', name: 'Přijmout obsah', note: 'Kód, QR, soubor nebo zvuk od jiného zařízení' },
+    { href: '#/sluj/napoveda', icon: '❓', name: 'Nápověda', note: 'Úvod a všechna témata' },
+    { href: '#/sluj/o-aplikaci', icon: 'ℹ️', name: 'O aplikaci', note: 'Verze, instalace, autor a zdroje' },
+    ...(settings.experimental
+      ? [{ href: '#/sluj/pokusne', icon: '🧪', name: 'Pokusné', note: 'Zkouška zvuku a WebRTC' }]
+      : []),
+  ])
 </script>
 
-<h1>Sluj</h1>
-
-{#if searchable}
-  <form class="search" role="search" onsubmit={submit}>
-    <input
-      type="search"
-      bind:value={query}
-      placeholder="Hledat v pravidlech, bytostech a pojmech"
-      aria-label="Hledat v pravidlech, bytostech a pojmech"
-    />
-    <button class="primary" disabled={query.trim().length < 2}>Hledat</button>
-  </form>
+{#if params[0] === 'nastaveni'}
+  <Nastaveni />
+{:else if params[0] === 'data'}
+  <Data />
+{:else if params[0] === 'o-aplikaci'}
+  <OAplikaci />
+{:else if params[0] === 'napoveda'}
+  <HelpPage />
+{:else if params[0] === 'pokusne' && settings.experimental}
+  <Pokusne />
+{:else}
+  <PageHeader title="Sluj" />
+  <ul class="tiles">
+    {#each TILES as t (t.href)}
+      <li>
+        <a class="panel tile" href={t.href}>
+          <span class="icon" aria-hidden="true">{t.icon}</span>
+          <span class="name">{t.name}</span>
+          <span class="muted">{t.note}</span>
+        </a>
+      </li>
+    {/each}
+  </ul>
 {/if}
 
-<ul class="tiles">
-  {#each tiles as t (t.id)}
-    <li>
-      <a class="panel tile" href={tabHref(t.id, 'knihovna')} onclick={() => markRestore()}>
-        {#if appearance.icons[t.id]}
-          <img class="icon-img" src={appearance.icons[t.id]} alt="" aria-hidden="true" />
-        {:else}
-          <span class="icon" aria-hidden="true">{t.icon}</span>
-        {/if}
-        <span class="name">{t.title}</span>
-        <span class="muted">{t.note}</span>
-      </a>
-    </li>
-  {/each}
-</ul>
-
-<p>
-  <a class="btn" href="#/knihovna/dilna"><span aria-hidden="true">⚗️</span> Dílna</a>
-  <span class="muted">Nastavení, balíčky, záloha, Šatník, nápověda a O aplikaci.</span>
-</p>
-
 <style>
-  .search {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
-  .search input {
-    flex: 1;
-    min-width: 0;
-  }
   .tiles {
     list-style: none;
     margin: 0 0 1rem;
@@ -91,13 +67,9 @@
     text-decoration: none;
     color: inherit;
   }
-  .tile .icon,
-  .tile .icon-img {
+  .tile .icon {
     grid-row: 1 / span 2;
     font-size: 1.6rem;
-    width: 2.25rem;
-    height: 2.25rem;
-    object-fit: contain;
     text-align: center;
   }
   .name {

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { onMount } from 'svelte'
   import { emptyParty, type Party } from '../../core/party/model'
   import { listParties, saveParty } from '../../core/party/store'
@@ -40,7 +42,7 @@
 {:else if params[0]}
   <PartyView id={params[0]} />
 {:else}
-  <h1>Družiny</h1>
+  <PageHeader title="Družiny" />
   <p class="muted">
     Družina sdružuje postavy hráčů, vede žurnál dobrodružství a rozděluje zkušenosti za sezení.
   </p>
@@ -53,7 +55,7 @@
       >
     </a>
   {:else}
-    <p class="muted">Zatím žádná družina.</p>
+    <EmptyState>Zatím žádná družina.</EmptyState>
   {/each}
   <div class="new">
     <input

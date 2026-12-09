@@ -4,7 +4,7 @@
 export interface TabbarConfig {
   /** pořadí `id` modulů; co v něm chybí, se řadí za něj podle výchozího pořadí modulů */
   order: string[]
-  /** skryté záložky (jsou dál dostupné ze Sluje) */
+  /** skryté záložky (jsou dál dostupné z Knihovny a ze Sluje) */
   hidden: string[]
   /** přišpendlená záložka vlevo; prázdné = žádná */
   left: string
@@ -15,14 +15,14 @@ export interface TabbarConfig {
 export type Placement = 'scroll' | 'left' | 'right' | 'hidden'
 
 /** Záložka, kterou nejde skrýt: vede k nastavení, takže by si uživatel lištu nemohl vrátit. */
-export const LOCKED_TAB = 'knihovna'
+export const LOCKED_TAB = 'sluj'
 
-/** Čtecí sekce, které jsou ve výchozím stavu jen ve Sluji (v liště je může mít každý, kdo chce). */
-const SLUJ_TABS = ['ctenar', 'bestiar', 'grimoar']
+/** Čtecí sekce, které jsou ve výchozím stavu jen v Knihovně (v liště je může mít každý, kdo chce). */
+export const READING_TABS = ['ctenar', 'bestiar', 'grimoar']
 
 export const defaultTabbar = (): TabbarConfig => ({
   order: [],
-  hidden: [...SLUJ_TABS],
+  hidden: [...READING_TABS],
   left: 'postavy',
   right: LOCKED_TAB,
 })
@@ -135,4 +135,31 @@ export const isDefaultTabbar = (cfg: TabbarConfig): boolean => {
     cfg.hidden.length === d.hidden.length &&
     d.hidden.every((i) => cfg.hidden.includes(i))
   )
+}
+
+/** Předvolby lišty podle role u stolu. „Obojí“ je výchozí lišta (hráč i Průvodce). */
+export type Role = 'both' | 'player' | 'guide'
+export const ROLE_LABELS: Record<Role, string> = {
+  both: 'Obojí (hráč i Průvodce)',
+  player: 'Hráč',
+  guide: 'Průvodce',
+}
+
+/** Lišta pro danou roli: hráč nemá Družiny ani Výpravy, Průvodce má přišpendlené Družiny (tam se hra vede). */
+export function tabbarForRole(role: Role): TabbarConfig {
+  if (role === 'player')
+    return normalize({
+      order: [],
+      hidden: ['druziny', 'vypravy', 'knihovna', 'bestiar'],
+      left: 'postavy',
+      right: LOCKED_TAB,
+    })
+  if (role === 'guide')
+    return normalize({
+      order: [],
+      hidden: ['postavy', 'knihovna'],
+      left: 'druziny',
+      right: LOCKED_TAB,
+    })
+  return defaultTabbar()
 }

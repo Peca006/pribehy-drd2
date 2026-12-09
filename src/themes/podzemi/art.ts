@@ -170,8 +170,11 @@ const GLYPHS: Record<string, Glyph> = {
   bestiar: (c) =>
     `<rect x="12" y="16" width="8" height="7" fill="${c}"/><rect x="9" y="12" width="3" height="3" fill="${c}"/><rect x="13" y="9" width="3" height="4" fill="${c}"/><rect x="17" y="9" width="3" height="4" fill="${c}"/><rect x="21" y="12" width="3" height="3" fill="${c}"/>`,
   grimoar: (c) => `<path d="M14 8H18V13L23 22H9L14 13Z" fill="${c}"/>`,
-  // Sluj: vchod do jeskyně (oblouk s tmavým otvorem)
+  // Knihovna: tři knihy vedle sebe
   knihovna: (c) =>
+    `<rect x="7" y="10" width="5" height="13" fill="${c}"/><rect x="13.5" y="8" width="5" height="15" fill="${c}" fill-opacity="0.85"/><rect x="20" y="11" width="5" height="12" fill="${c}"/>`,
+  // Sluj: vchod do jeskyně (oblouk s tmavým otvorem)
+  sluj: (c) =>
     `<path fill-rule="evenodd" d="M8 24V15C8 10.5 11.5 7.5 16 7.5S24 10.5 24 15V24ZM12.5 24V17C12.5 14.8 14 13.5 16 13.5S19.5 14.8 19.5 17V24Z" fill="${c}"/>`,
 }
 
@@ -183,7 +186,8 @@ const GEMS: Record<string, { light: string; dark: string; glyph: string }> = {
   ctenar: { light: '#f0a928', dark: '#8a5200', glyph: '#fff7dc' }, // topaz
   bestiar: { light: '#a65fe0', dark: '#4a1a78', glyph: '#fff1d6' }, // ametyst
   grimoar: { light: '#d4547a', dark: '#6b1535', glyph: '#fff1d6' }, // granát
-  knihovna: { light: '#b9c2cf', dark: '#566070', glyph: '#1d2430' }, // stříbro
+  knihovna: { light: '#3fb5c7', dark: '#0d4f5a', glyph: '#e6fbff' }, // tyrkys
+  sluj: { light: '#b9c2cf', dark: '#566070', glyph: '#1d2430' }, // stříbro
 }
 
 /** Ikona záložky: osmiboký drahokam s fasetami a piktogramem. */

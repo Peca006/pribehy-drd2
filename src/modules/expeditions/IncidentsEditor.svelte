@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
   import { onMount } from 'svelte'
   import {
     addCast,
@@ -182,7 +183,7 @@
       </p>
     </details>
   {:else}
-    <p class="muted">Zatím žádná příhoda.</p>
+    <EmptyState>Zatím žádná příhoda.</EmptyState>
   {/each}
   <p><button onclick={() => add(d.key)} aria-label={`Přidat příhodu: ${d.title}`}>Přidat příhodu</button></p>
 {/each}

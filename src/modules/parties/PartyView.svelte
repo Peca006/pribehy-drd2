@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
   import HelpHeading from '../../ui/HelpHeading.svelte'
   import PartyRuns from '../expeditions/PartyRuns.svelte'
   import { ask } from '../../core/confirm.svelte'
@@ -308,7 +309,7 @@
       {/if}
     </article>
   {:else}
-    <p class="muted">Žurnál je zatím prázdný.</p>
+    <EmptyState>Žurnál je zatím prázdný.</EmptyState>
   {/each}
 
   <h2>Členové</h2>
@@ -324,7 +325,7 @@
         >{/if}
     </div>
   {:else}
-    <p class="muted">Družina zatím nemá členy.</p>
+    <EmptyState>Družina zatím nemá členy.</EmptyState>
   {/each}
   {#if gm}
     <details class="panel fold">

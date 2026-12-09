@@ -78,7 +78,7 @@ const backup = (withSittings: boolean) => ({
 for (const novy of [true, false]) {
   test(`obnova do prázdného zařízení: záloha ${novy ? 'se sezeními' : 'z doby před sezeními'}`, async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('drd2.packPromptDismissed', '1'))
-    await page.goto('/#/knihovna/dilna')
+    await page.goto('/#/sluj/data')
     await expect(page.getByRole('navigation', { name: 'Hlavní navigace' })).toBeVisible()
 
     await page.getByLabel('Obnovit ze zálohy').setInputFiles({

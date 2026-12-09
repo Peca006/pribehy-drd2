@@ -7,7 +7,7 @@
   import AudioSend from '../../ui/audiogram/AudioSend.svelte'
 
   // Odeslání zásilky obsahu (výprava, dobrodružství, cizí postavy): soubor, zkopírovaný kód, Sdílet.
-  // Příjemce ji otevře v Přijmout obsah (Dílna). Obsah je tajný jen vůči hráčům, posílá se jinému Průvodci.
+  // Příjemce ji otevře v Přijmout obsah (Sluj). Obsah je tajný jen vůči hráčům, posílá se jinému Průvodci.
   let {
     build,
     kind,
@@ -80,7 +80,7 @@
 <details class="send">
   <summary>{label}</summary>
   <p class="muted">
-    Soubor či kód otevře příjemce v Dílně → Přijmout obsah. U výprav se posílají i tajná pozadí a příhody;
+    Soubor či kód otevře příjemce ve Sluji → Přijmout obsah. U výprav se posílají i tajná pozadí a příhody;
     rozehraná vedení ne.
   </p>
   <p class="actions">
@@ -99,7 +99,7 @@
       {#if qrCount > 8 || audioSeconds > 90}
         Obsah je velký, spolehlivější je soubor nebo text.
       {/if}
-      Příjemce kód přijme v Dílna → Přijmout obsah (kamera nebo zvuk).
+      Příjemce kód přijme ve Sluji → Přijmout obsah (kamera nebo zvuk).
     </p>
   {/if}
   {#if showQr && preview}<QrView code={preview} link={false} />{/if}
