@@ -57,7 +57,7 @@ function renameKnihovna(raw: unknown): unknown {
 }
 
 function load(): Settings {
-  const s: Settings = { termLinks: 'first', author: 'hráč', skin: DEFAULT_SKIN, tabbar: defaultTabbar(), navPosition: 'skin', header: 'skin', density: 'skin', experimental: false, role: 'both' }
+  const s: Settings = { termLinks: 'first', author: 'hráč', skin: DEFAULT_SKIN, tabbar: defaultTabbar(), navPosition: 'skin', header: 'skin', density: 'standard', experimental: false, role: 'both' }
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}')
     if (isLinkMode(raw.termLinks)) s.termLinks = raw.termLinks
@@ -140,7 +140,7 @@ export function setHeader(h: 'skin' | 'off') {
 }
 
 export function setDensity(d: Density) {
-  settings.density = isDensity(d) ? d : 'skin'
+  settings.density = isDensity(d) ? d : 'standard'
   save()
 }
 

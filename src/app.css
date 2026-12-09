@@ -1,4 +1,4 @@
-/* Škála písma, mezer a velikosti ovládacích prvků (U1). Výchozí „Standardní“ odpovídá dosavadním velikostem; Háv
+/* Škála písma, mezer a velikosti ovládacích prvků (U1). Výchozí hodnoty odpovídají volbě „Standardní“; Háv
    i volba hustoty ji mohou přepsat jako každý jiný token. */
 :root {
   --drd-fs-xs: 0.75rem;
@@ -6,14 +6,23 @@
   --drd-fs-md: 1rem;
   --drd-fs-lg: 1.25rem;
   --drd-fs-xl: 1.75rem;
-  --drd-space-1: 0.25rem;
-  --drd-space-2: 0.5rem;
-  --drd-space-3: 0.75rem;
-  --drd-space-4: 1rem;
-  --drd-space-5: 1.5rem;
-  --drd-space-6: 2rem;
-  /* minimální výška a šířka tlačítek, polí a řádků `summary` */
-  --drd-tap: 40px;
+  /* základ mezer a ovládacích prvků (tento základ může přepsat Háv); uživatelská hustota ho násobí činitelem --drd-scale */
+  --drd-scale: 1;
+  --drd-space-base-1: 0.1875rem;
+  --drd-space-base-2: 0.375rem;
+  --drd-space-base-3: 0.5625rem;
+  --drd-space-base-4: 0.75rem;
+  --drd-space-base-5: 1.125rem;
+  --drd-space-base-6: 1.5rem;
+  --drd-tap-base: 32px;
+  --drd-space-1: calc(var(--drd-space-base-1) * var(--drd-scale));
+  --drd-space-2: calc(var(--drd-space-base-2) * var(--drd-scale));
+  --drd-space-3: calc(var(--drd-space-base-3) * var(--drd-scale));
+  --drd-space-4: calc(var(--drd-space-base-4) * var(--drd-scale));
+  --drd-space-5: calc(var(--drd-space-base-5) * var(--drd-scale));
+  --drd-space-6: calc(var(--drd-space-base-6) * var(--drd-scale));
+  /* minimální výška a šířka tlačítek, polí a řádků `summary`; ořez drží cíl klepnutí použitelný (WCAG 2.2: nejméně 24 px) */
+  --drd-tap: clamp(24px, calc(var(--drd-tap-base) * var(--drd-scale)), 56px);
 }
 
 *,

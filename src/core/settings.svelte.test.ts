@@ -87,14 +87,14 @@ describe('poloha lišty', () => {
 describe('velikost ovládacích prvků', () => {
   beforeEach(() => localStorage.clear())
 
-  it('výchozí je „podle Hávu“ a platná volba se uloží i načte', async () => {
-    expect((await load()).density).toBe('skin')
+  it('výchozí je „standardní (dle Hávu)“ a platná volba se uloží i načte', async () => {
+    expect((await load()).density).toBe('standard')
     store({ density: 'large' })
     expect((await load()).density).toBe('large')
   })
 
   it('neplatná uložená hodnota se ignoruje', async () => {
     store({ density: 'obrovské' })
-    expect((await load()).density).toBe('skin')
+    expect((await load()).density).toBe('standard')
   })
 })
