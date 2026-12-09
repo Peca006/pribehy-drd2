@@ -6126,7 +6126,7 @@
    "kind": "class-advanced",
    "name": "Vědmák"
   },
-  "attribute": "soul",
+  "attribute": "influence",
   "mechanism": [
    "narrative-authority"
   ],
@@ -6139,7 +6139,7 @@
   ],
   "activationCost": [
    {
-    "resource": "soul",
+    "resource": "influence",
     "amount": 1
    }
   ],
@@ -6150,7 +6150,7 @@
     ],
     "activationCost": [
      {
-      "resource": "soul",
+      "resource": "influence",
       "amount": 1
      }
     ]
