@@ -287,6 +287,23 @@ výroba) se doplní později jako pole `tags`.
 **UI:** řádek seznamu = název, povolání, vlastnost, štítky; filtr jako chipy (jediný vzor, 6.1) v panelu Filtry; hledání
 v textu dovednosti; detail s plným popisem a tlačítkem „Hodit zkoušku“.
 
+### 6.3b Blok políček Zdrojů (specifikace od uživatele, 9. 12. 2026)
+
+Ověřeno myší na počítači: Jizva se zasadí klepnutím kamkoli do bloku, i do mezery mezi políčky nebo do volného rohu
+(například chybějící 6. políčko při 5 políčkách). Chování je tedy správné a zachová se. Návrh vzhledu a rozložení:
+
+- **Rezervovaný prostor minimálně 3×3 políčka** pro každou vlastnost, aby se řádky Těla, Duše a Vlivu nepřeskakovaly a
+  vlastnosti měly stejnou výšku a zarovnání bez ohledu na počet Zdrojů.
+- **Počet políček není omezen**: blok roste **do šířky** přidáváním sloupců po třech políčkách; **nejvýše 3 řádky**.
+- **Volba počtu řádků (zařízení): 3 / 2.** Při 2 řádcích jsou políčka **o něco větší**, ale celý blok je **nižší** než při
+  3 řádcích (stejná plocha, jiný poměr stran), což se hodí zejména pro **připnutou hlavičku Zdrojů** v detailu postavy (6.3),
+  kde záleží na každém pixelu výšky. Součet políček je pořád maximum vlastnosti.
+- Stavy políčka zůstávají tři (plné, prázdné, zjizvené); prázdné a zjizvené musí být **zřetelně odlišené i bez barvy**
+  (tvar nebo výplň) a vyčerpané políčko se má kreslit jako prázdné políčko stejné velikosti, ne jako malý obrys v rohu
+  (dnes u Jarika 5 z 6 vypadá šestá pozice jako malý čtvereček, což se dá snadno přehlédnout). K ověření v prototypu.
+- Celý blok je jedna klepací plocha pro zasazení Jizvy (dnes 29×44 px); při 2 řádcích a širokém bloku se plocha zvětší,
+  nezmenší.
+
 ### 6.3a Odpočinek (návrh k potvrzení)
 
 Dnešní −/+ u každého Zdroje zůstanou (rychlé ruční úpravy). Přidává se jedno tlačítko **Odpočinek** vedle Zdrojů, které
