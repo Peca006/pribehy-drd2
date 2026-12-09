@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   // Stránka Nápověda (z Dílny): úvod do aplikace a všechna témata z registru `core/help.ts` s hledáním.
   import Arrow from '../../ui/Arrow.svelte'
   import HelpPanel from '../../ui/HelpPanel.svelte'
@@ -15,7 +16,7 @@
 </script>
 
 <nav><a class="btn" href="#/knihovna/dilna"><Arrow dir="left" /> Dílna</a></nav>
-<h1>Nápověda</h1>
+<PageHeader title="Nápověda" />
 
 <div class="panel">
   <p>

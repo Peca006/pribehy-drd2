@@ -1,6 +1,6 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import BackButton from '../../ui/BackButton.svelte'
-  import HelpHeading from '../../ui/HelpHeading.svelte'
   import { onMount } from 'svelte'
   import { characterOf, type CharacterLog } from '../../core/character/model'
   import { loadReviews, markSent, type Reviews } from '../../core/character/reviews'
@@ -128,7 +128,7 @@
 {#if !log}
   <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>
 {:else}
-  <HelpHeading level={1} title={`Sdílet postavu ${name}`} topic="sdileni-postavy" />
+  <PageHeader title={`Sdílet postavu ${name}`} help="sdileni-postavy" />
   <p class="muted">
     Průvodce dostane změny jako revize, uvidí rozdíl a může je přijmout nebo zamítnout. Kód nebo
     soubor pošlete jakkoli (zpráva, e-mail, AirDrop, Quick Share) a Průvodce ho vloží v části

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import BackButton from '../../ui/BackButton.svelte'
   import { ask } from '../../core/confirm.svelte'
   import { onMount } from 'svelte'
@@ -138,7 +140,7 @@
 {#if !log}
   <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>
 {:else if draft}
-  <h1>Úprava postavy</h1>
+  <PageHeader title="Úprava postavy" />
   <p class="muted">
     Změny se ukládají jako návrh jen v tomto zařízení. Do historie postavy se zapíšou až po
     <strong>Zveřejnit</strong>, jako jedna revize.
@@ -318,7 +320,7 @@
       {/each}
     </ul>
   {:else}
-    <p class="muted">Zatím žádná změna proti postavě.</p>
+    <EmptyState>Zatím žádná změna proti postavě.</EmptyState>
   {/if}
   <CheckList character={draft} baseline={current} title="Kontrola upravené postavy" />
   <label>

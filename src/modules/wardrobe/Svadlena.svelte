@@ -1,6 +1,7 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { onDestroy, onMount } from 'svelte'
-  import BackButton from '../../ui/BackButton.svelte'
   import { setSkin, settings } from '../../core/settings.svelte'
   import type { AssetFile } from '../../core/skin/file'
   import { assetLimitError } from '../../core/skin/editor-assets'
@@ -187,8 +188,7 @@
   })
 </script>
 
-<nav><BackButton fallback={id ? '#/satnik/svadlena' : '#/knihovna/dilna'} /></nav>
-<h1>Švadlena</h1>
+<PageHeader title="Švadlena" back={id ? '#/satnik/svadlena' : '#/knihovna/dilna'} />
 
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
@@ -225,7 +225,7 @@
       {/each}
     </ul>
   {:else}
-    <p class="muted">Zatím žádný. Nainstalované Hávy ze souboru se tu také objeví a půjdou upravit.</p>
+    <EmptyState>Zatím žádný. Nainstalované Hávy ze souboru se tu také objeví a půjdou upravit.</EmptyState>
   {/if}
 {:else if missing}
   <p class="error" role="alert">Háv „{id}“ v tomto zařízení není. <a href="#/satnik/svadlena">Zpět</a></p>

@@ -1,8 +1,9 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { onMount } from 'svelte'
   import { ask } from '../../core/confirm.svelte'
   import Arrow from '../../ui/Arrow.svelte'
-  import HelpHeading from '../../ui/HelpHeading.svelte'
   import {
     emptyExpedition,
     expeditionsOf,
@@ -116,7 +117,7 @@
 {#if !adventure}
   {#if loaded}<p class="muted">Dobrodružství nenalezeno. <a href="#/vypravy">Zpět</a></p>{/if}
 {:else}
-  <HelpHeading level={1} title="Dobrodružství" topic="vypravy" />
+  <PageHeader title="Dobrodružství" help="vypravy" />
   <SendContent
     label="Sdílet dobrodružství s výpravami"
     kind="dobrodruzstvi"
@@ -166,7 +167,7 @@
       </span>
     </div>
   {:else}
-    <p class="muted">Zatím žádná výprava.</p>
+    <EmptyState>Zatím žádná výprava.</EmptyState>
   {/each}
   <div class="row">
     <input bind:value={newName} placeholder="Název nové výpravy" aria-label="Název nové výpravy" onkeydown={(e) => e.key === 'Enter' && create()} />

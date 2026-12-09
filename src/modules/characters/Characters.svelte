@@ -1,4 +1,6 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import HelpHeading from '../../ui/HelpHeading.svelte'
   import { ask } from '../../core/confirm.svelte'
   import Arrow from '../../ui/Arrow.svelte'
@@ -330,7 +332,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
 {:else if params[0]}
   <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>
 {:else}
-  <h1>Postavy</h1>
+  <PageHeader title="Postavy" />
   <p class="actions">
     <a class="btn primary" href="#/tvorba">Nová</a>
     <a class="btn" href="#/postavy/import">Import…</a>
@@ -346,7 +348,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
       </span>
     </a>
   {:else}
-    <p class="muted">Zatím žádná postava.</p>
+    <EmptyState>Zatím žádná postava.</EmptyState>
   {/each}
 {/if}
 

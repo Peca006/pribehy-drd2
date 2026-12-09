@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { onDestroy, onMount } from 'svelte'
   import { ask } from '../../core/confirm.svelte'
   import {
@@ -215,7 +216,7 @@
 {:else if !party}
   <p class="muted">Družina nenalezena. <a href="#/druziny">Zpět</a></p>
 {:else if !gm}
-  <h1>Hra</h1>
+  <PageHeader title="Hra" />
   <p class="muted">Časomíru sezení má jen Průvodce, který družinu vede.</p>
 {:else}
   <h1>Hra: {party.name}</h1>

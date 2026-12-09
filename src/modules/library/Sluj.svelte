@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { chapters, professionBooks } from '../../core/library.svelte'
   import { getModule } from '../../core/modules'
   import { go, markRestore, tabHref } from '../../core/router.svelte'
@@ -30,7 +31,7 @@
   }
 </script>
 
-<h1>Sluj</h1>
+<PageHeader title="Sluj" />
 
 {#if searchable}
   <form class="search" role="search" onsubmit={submit}>

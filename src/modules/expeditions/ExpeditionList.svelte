@@ -1,6 +1,7 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { onMount } from 'svelte'
-  import HelpHeading from '../../ui/HelpHeading.svelte'
   import {
     emptyAdventure,
     emptyExpedition,
@@ -44,7 +45,7 @@
   }
 </script>
 
-<HelpHeading level={1} title="Výpravy" topic="vypravy" />
+<PageHeader title="Výpravy" help="vypravy" />
 <p class="muted">
   Příprava pro Průvodce: dobrodružství sdružují výpravy, výprava má zápletku, uzlové body a příhody. Vše je jen vaše, hráčům se nic
   nesdílí.
@@ -60,7 +61,7 @@
     <span class="muted">{a.theme ? a.theme + ' · ' : ''}výprav: {expeditionsOf(a, expeditions).length}</span>
   </a>
 {:else}
-  {#if loaded}<p class="muted">Zatím žádné dobrodružství.</p>{/if}
+  {#if loaded}<EmptyState>Zatím žádné dobrodružství.</EmptyState>{/if}
 {/each}
 <div class="new">
   <input
@@ -80,7 +81,7 @@
     <span class="muted">{e.theme ? e.theme + ' · ' : ''}příhod: {e.incidents.length}</span>
   </a>
 {:else}
-  {#if loaded}<p class="muted">Zatím žádná samostatná výprava.</p>{/if}
+  {#if loaded}<EmptyState>Zatím žádná samostatná výprava.</EmptyState>{/if}
 {/each}
 <div class="new">
   <input

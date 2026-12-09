@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import Arrow from '../../ui/Arrow.svelte'
   import HelpHeading from '../../ui/HelpHeading.svelte'
   import { setAuthor, settings } from '../../core/settings.svelte'
@@ -16,7 +17,7 @@
 </script>
 
 <nav><a class="btn" href="#/knihovna"><Arrow dir="left" /> Sluj</a></nav>
-<h1>Dílna</h1>
+<PageHeader title="Dílna" />
 <p>
   <a class="btn" href="#/knihovna/napoveda"><span aria-hidden="true">❓</span> Nápověda</a>
   <a class="btn" href="#/satnik"><span aria-hidden="true">🧥</span> Šatník</a>

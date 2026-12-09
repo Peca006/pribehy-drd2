@@ -1,5 +1,5 @@
 <script lang="ts">
-  import HelpHeading from '../../ui/HelpHeading.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import Arrow from '../../ui/Arrow.svelte'
   import GetPacks from '../../ui/GetPacks.svelte'
   import {
@@ -103,7 +103,7 @@
       >{/if}
   </nav>
 {:else}
-  <HelpHeading level={1} title="Příručka" topic="prirucka" />
+  <PageHeader title="Příručka" help="prirucka" />
   {#if chapters().length || professionBooks().length}
     <input
       type="search"

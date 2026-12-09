@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
   import { onMount } from 'svelte'
   import { addNpc, groupNames } from '../../core/expedition/cast'
   import type { Npc } from '../../core/expedition/model'
@@ -75,7 +76,7 @@
     <p><button onclick={() => onremove(n)} aria-label={`Smazat cizí postavu ${n.name}`}>Smazat cizí postavu</button></p>
   </details>
 {:else}
-  <p class="muted">Zatím žádné cizí postavy.</p>
+  <EmptyState>Zatím žádné cizí postavy.</EmptyState>
 {/each}
 <div class="row">
   <input

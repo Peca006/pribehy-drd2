@@ -1,6 +1,6 @@
 <script lang="ts">
-  import BackButton from '../../ui/BackButton.svelte'
-  import HelpHeading from '../../ui/HelpHeading.svelte'
+  import EmptyState from '../../ui/EmptyState.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { ask } from '../../core/confirm.svelte'
   import { onMount } from 'svelte'
   import {
@@ -102,10 +102,7 @@
   }
 </script>
 
-<nav>
-  <BackButton fallback={'#/druziny/' + id} />
-</nav>
-<HelpHeading level={1} title="Konflikt" topic="kolo" />
+<PageHeader title="Konflikt" help="kolo" back={'#/druziny/' + id} />
 
 {#if party}
   <div class="bar">
@@ -189,7 +186,7 @@
       <span class="threat" title="Ohrožení" aria-label={`Ohrožení ${p.threat}`}>{p.threat}</span>
     </div>
   {:else}
-    <p class="muted">Zatím nikdo. Přidejte členy družiny a bytosti (z karty bytosti v Bestiáři).</p>
+    <EmptyState>Zatím nikdo. Přidejte členy družiny a bytosti (z karty bytosti v Bestiáři).</EmptyState>
   {/each}
 
   {#if started}
@@ -274,9 +271,6 @@
 {/if}
 
 <style>
-  nav {
-    margin-bottom: var(--drd-gap);
-  }
   .bar,
   .line {
     display: flex;
