@@ -21,8 +21,8 @@ test('první spuštění, stažení balíčků, postava, sdílení a import', as
   await expect(bar).toBeHidden()
 
   // 2) Příručka ukazuje kapitoly a Bestiář bytosti
-  // (Příručka i Bestiář jsou ve výchozím stavu ve Sluji)
-  const sluj = page.getByRole('navigation', { name: 'Hlavní navigace' }).getByRole('link', { name: /Sluj/ })
+  // (Příručka i Bestiář jsou ve výchozím stavu v Knihovně)
+  const sluj = page.getByRole('navigation', { name: 'Hlavní navigace' }).getByRole('link', { name: /Knihovna/ })
   await sluj.click()
   await page.locator('.tile').filter({ hasText: 'Příručka' }).click()
   await expect(page.getByRole('link', { name: 'Rasy' }).first()).toBeVisible()

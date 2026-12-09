@@ -188,7 +188,7 @@
   })
 </script>
 
-<PageHeader title="Švadlena" back={id ? '#/satnik/svadlena' : '#/knihovna/dilna'} />
+<PageHeader title="Švadlena" back={id ? '#/satnik/svadlena' : '#/sluj'} />
 
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 

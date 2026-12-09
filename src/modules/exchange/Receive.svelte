@@ -2,7 +2,6 @@
   import EmptyState from '../../ui/EmptyState.svelte'
   import PageHeader from '../../ui/PageHeader.svelte'
   import { onMount } from 'svelte'
-  import Arrow from '../../ui/Arrow.svelte'
   import QrScanner from '../../ui/QrScanner.svelte'
   import AudioReceive from '../../ui/audiogram/AudioReceive.svelte'
   import { exportBundle, newCreatureId } from '../../core/creatures/bundle'
@@ -161,8 +160,7 @@
   }
 </script>
 
-<nav><a class="btn" href="#/knihovna/dilna"><Arrow dir="left" /> Dílna</a></nav>
-<PageHeader title="Přijmout obsah" />
+<PageHeader title="Přijmout obsah" back="#/sluj" />
 <p class="muted">
   Vyberte soubor (kód <code>DRD2:</code>, balíček bytostí, Háv), vložte kód, naskenujte QR nebo přijměte zvukem. Aplikace
   pozná, co přišlo, a před uložením ukáže souhrn. Nic se nepřepisuje, vždy vznikne nová kopie.
@@ -263,9 +261,6 @@
 {/if}
 
 <style>
-  nav {
-    margin-bottom: var(--drd-gap);
-  }
   textarea {
     margin-top: 0.5rem;
     font-family: monospace;

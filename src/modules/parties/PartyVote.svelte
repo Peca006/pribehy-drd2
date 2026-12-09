@@ -123,7 +123,7 @@
   {:else if !me && nameMissing}
     <p class="muted" role="status">
       Nemáš nastavené jméno hráče, takže tě aplikace nepozná sama. Vyplň ho v
-      <a href="#/knihovna/dilna">Nastavení</a> (stejně jako ho používají ostatní v družině) nebo vyber sebe ručně.
+      <a href="#/sluj/nastaveni">Nastavení</a> (stejně jako ho používají ostatní v družině) nebo vyber sebe ručně.
     </p>
   {/if}
   {#if me}

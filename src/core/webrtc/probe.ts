@@ -1,4 +1,4 @@
-// Průzkum WebRTC (PLAN-WEBRTC.md, etapa 0): pomocné funkce zkušební stránky Dílna → Test WebRTC.
+// Průzkum WebRTC (PLAN-WEBRTC.md, etapa 0): pomocné funkce zkušební stránky Sluj → Pokusné → Test WebRTC.
 // Po rozhodnutí o signalizaci se tenhle soubor i stránka odstraní.
 
 export interface CandidateInfo {

@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test'
 
 // Spodní lišta: na úzkém telefonu se střed posouvá, jedna záložka je přišpendlená vlevo a jedna vpravo,
-// pořadí, skrytí a přišpendlení se nastavují v Dílně a přežijí načtení stránky.
+// pořadí, skrytí a přišpendlení se nastavují ve Sluji → Nastavení a přežijí načtení stránky.
 
 test.use({ viewport: { width: 360, height: 700 } })
 
@@ -11,11 +11,11 @@ test('lišta se na telefonu posouvá a jde nastavit', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Hlavní navigace' })
   await expect(nav).toBeVisible()
 
-  // výchozí: Postava vlevo, Sluj vpravo, uprostřed Družina a Výpravy; Příručka, Bestiář a Grimoár jsou jen ve Sluji
+  // výchozí: Postava vlevo, Sluj vpravo, uprostřed Družina, Výpravy a Knihovna; Příručka, Bestiář a Grimoár jsou jen v Knihovně
   const links = nav.getByRole('link')
   await expect(links.first()).toContainText('Postava')
   await expect(links.last()).toContainText('Sluj')
-  await expect(links).toHaveCount(4)
+  await expect(links).toHaveCount(5)
   await expect(nav.getByRole('link', { name: /Bestiář/ })).toHaveCount(0)
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
   expect(await overflow()).toBe(false)
@@ -23,12 +23,12 @@ test('lišta se na telefonu posouvá a jde nastavit', async ({ page }) => {
   const scrollable = () => scroller.evaluate((el) => el.scrollWidth > el.clientWidth)
   expect(await scrollable()).toBe(false)
 
-  // v Dílně se Příručka, Bestiář a Grimoár vrátí do lišty a střed se posouvá, bez posunu celé stránky
+  // v Nastavení se Příručka, Bestiář a Grimoár vrátí do lišty a střed se posouvá, bez posunu celé stránky
   await nav.getByRole('link', { name: /Sluj/ }).click()
-  await page.getByRole('link', { name: /Dílna/ }).click()
+  await page.getByRole('link', { name: /Nastavení/ }).click()
   for (const name of ['Příručka', 'Bestiář', 'Grimoár'])
     await page.getByLabel(`Umístění: ${name}`).selectOption('scroll')
-  await expect(links).toHaveCount(7)
+  await expect(links).toHaveCount(8)
   expect(await overflow()).toBe(false)
   expect(await scrollable()).toBe(true)
 
@@ -45,7 +45,7 @@ test('lišta se na telefonu posouvá a jde nastavit', async ({ page }) => {
   await expect(nav.getByRole('link', { name: /Bestiář/ })).toBeInViewport()
 
   // nastavení: Grimoár přišpendlit vlevo (Postava přejde do posuvné části), Bestiář skrýt
-  await page.goto('/#/knihovna/dilna') // záložka Sluj by otevřela naposledy viděnou stránku
+  await page.goto('/#/sluj/nastaveni') // záložka Sluj by otevřela naposledy viděnou stránku
   await page.getByLabel('Umístění: Grimoár').selectOption('left')
   await page.getByLabel('Umístění: Bestiář').selectOption('hidden')
   await expect(links.first()).toContainText('Grimoár')
@@ -67,7 +67,7 @@ test('lišta se na telefonu posouvá a jde nastavit', async ({ page }) => {
   await expect(nav.getByRole('link', { name: /Bestiář/ })).toHaveCount(0)
 
   // vrácení výchozího
-  await page.goto('/#/knihovna/dilna') // záložka Sluj by otevřela naposledy viděnou stránku
+  await page.goto('/#/sluj/nastaveni') // záložka Sluj by otevřela naposledy viděnou stránku
   await page.getByRole('button', { name: 'Vrátit výchozí' }).click()
   await expect(nav.getByRole('link').first()).toContainText('Postava')
   await expect(nav.getByRole('link', { name: /Bestiář/ })).toHaveCount(0)

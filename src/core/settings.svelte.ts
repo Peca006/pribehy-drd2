@@ -1,6 +1,6 @@
 // Nastavení aplikace (jen v tomto zařízení). Ukládá se do localStorage; když není dostupné
 // (soukromé okno, zakázaná data webu), nastavení platí do zavření stránky.
-import { defaultTabbar, isLegacyDefaultTabbar, parseTabbar, type TabbarConfig } from './tabbar'
+import { defaultTabbar, isLegacyDefaultTabbar, parseTabbar, tabbarForRole, type Role, type TabbarConfig } from './tabbar'
 import { NAV_POSITIONS, type NavPosition } from './skin/tokens'
 import { isLinkMode, type LinkMode } from './termLinks'
 import { isDensity, type Density } from './density'
@@ -22,6 +22,10 @@ interface Settings {
   header: 'skin' | 'off'
   /** velikost ovládacích prvků: `skin` = podle Hávu */
   density: Density
+  /** zobrazit pokusné funkce (zkouška zvuku, WebRTC) ve Sluji */
+  experimental: boolean
+  /** poslední zvolená předvolba lišty (hráč, Průvodce, obojí) */
+  role: Role
 }
 
 const SKIN_ID = /^[a-z0-9-]{1,40}$/
@@ -36,10 +40,24 @@ const SKIN_INTRO = 1
  * Úvod nové výchozí lišty (Příručka, Bestiář a Grimoár jen ve Sluji): kdo má lištu ještě dotčenou jen výchozími
  * hodnotami z dřívějška, dostane novou výchozí; kdo si ji upravil, zůstane u své.
  */
-const TABBAR_INTRO = 1
+const TABBAR_INTRO = 2
+
+/** Do verze s Knihovnou se záložka Sluj jmenovala `knihovna`; uložená lišta se přepíše na nové `id`. */
+function renameKnihovna(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null) return raw
+  const r = raw as Record<string, unknown>
+  const fix = (v: unknown) => (v === 'knihovna' ? 'sluj' : v)
+  return {
+    ...r,
+    order: Array.isArray(r.order) ? r.order.map(fix) : r.order,
+    hidden: Array.isArray(r.hidden) ? r.hidden.map(fix) : r.hidden,
+    left: fix(r.left),
+    right: fix(r.right),
+  }
+}
 
 function load(): Settings {
-  const s: Settings = { termLinks: 'first', author: 'hráč', skin: DEFAULT_SKIN, tabbar: defaultTabbar(), navPosition: 'skin', header: 'skin', density: 'skin' }
+  const s: Settings = { termLinks: 'first', author: 'hráč', skin: DEFAULT_SKIN, tabbar: defaultTabbar(), navPosition: 'skin', header: 'skin', density: 'skin', experimental: false, role: 'both' }
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}')
     if (isLinkMode(raw.termLinks)) s.termLinks = raw.termLinks
@@ -50,7 +68,9 @@ function load(): Settings {
     if ((NAV_POSITIONS as readonly string[]).includes(raw.navPosition)) s.navPosition = raw.navPosition
     if (raw.header === 'off') s.header = 'off'
     if (isDensity(raw.density)) s.density = raw.density
-    const bar = parseTabbar(raw.tabbar)
+    if (raw.experimental === true) s.experimental = true
+    if (raw.role === 'player' || raw.role === 'guide') s.role = raw.role
+    const bar = parseTabbar(raw.tabbarIntro === TABBAR_INTRO ? raw.tabbar : renameKnihovna(raw.tabbar))
     s.tabbar =
       raw.tabbarIntro === TABBAR_INTRO || !raw.tabbar || !isLegacyDefaultTabbar(bar)
         ? bar
@@ -77,6 +97,8 @@ function save() {
         navPosition: settings.navPosition,
         header: settings.header,
         density: settings.density,
+        experimental: settings.experimental,
+        role: settings.role,
       }),
     )
   } catch {
@@ -119,5 +141,17 @@ export function setHeader(h: 'skin' | 'off') {
 
 export function setDensity(d: Density) {
   settings.density = isDensity(d) ? d : 'skin'
+  save()
+}
+
+export function setExperimental(on: boolean) {
+  settings.experimental = on === true
+  save()
+}
+
+/** Zvolí předvolbu lišty podle role a nahradí jí dosavadní nastavení lišty. */
+export function setRole(role: Role) {
+  settings.role = role === 'player' || role === 'guide' ? role : 'both'
+  settings.tabbar = tabbarForRole(settings.role)
   save()
 }

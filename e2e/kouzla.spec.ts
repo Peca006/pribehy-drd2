@@ -6,7 +6,7 @@ import { clearRecipes } from './helpers.js'
 
 test('kouzlo ad hoc, uložení do Grimoáru a přidání našeptáváním', async ({ page }) => {
   // ukázkové postavy
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).last().click() // potvrzení
@@ -83,7 +83,7 @@ test('Grimoár v Dílně: nové kouzlo, úprava a smazání s potvrzením', asyn
 })
 
 test('sdílení postavy přenese kouzlo do Grimoáru příjemce', async ({ page }) => {
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   await page.getByRole('button', { name: 'Skrýt' }).click() // pruh s nabídkou stažení balíčků by překážel
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()

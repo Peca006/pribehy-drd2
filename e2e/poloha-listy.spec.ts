@@ -43,7 +43,7 @@ test('Podzemí: lišta dole na telefonu na výšku, vlevo na šířku a v širok
 
 test('vlastní poloha lišty přebije Háv a přežije načtení', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 })
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/nastaveni')
   await page.getByLabel('Poloha lišty').selectOption('top')
   await expect.poll(() => position(page)).toBe('top')
   expect((await box(page)).y).toBe(0)

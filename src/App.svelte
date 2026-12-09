@@ -10,7 +10,7 @@
   import { settings } from './core/settings.svelte'
   import { appearance } from './core/skin/appearance.svelte'
   import { previewChoice } from './core/skin/runtime'
-  import { LOCKED_TAB, layoutTabs } from './core/tabbar'
+  import { LOCKED_TAB, READING_TABS, layoutTabs } from './core/tabbar'
   import { DEFAULT_MODULE } from './modules'
   import AppBanners from './ui/AppBanners.svelte'
   import ConfirmDialog from './ui/ConfirmDialog.svelte'
@@ -44,12 +44,15 @@
   const Current = $derived(active?.component as any)
   const tabs = $derived(layoutTabs(allModules().filter((m) => m.nav), settings.tabbar))
 
-  // zvýrazněná záložka: aktivní sekce; sekce mimo lištu (Příručka, Bestiář a Grimoár ve výchozím stavu, Šatník) patří ke Sluji
+  // zvýrazněná záložka: aktivní sekce; sekce mimo lištu (Příručka, Bestiář a Grimoár ve výchozím stavu, Šatník) patří ke Knihovně nebo ke Sluji
   const current = $derived.by(() => {
     const id = active?.id
     if (!id) return undefined
-    const inBar = [tabs.left, ...tabs.middle, tabs.right].some((m) => m?.id === id)
-    return inBar ? id : active?.nav || id === 'satnik' ? LOCKED_TAB : undefined
+    const barIds = [tabs.left, ...tabs.middle, tabs.right].map((m) => m?.id)
+    if (barIds.includes(id)) return id
+    // čtecí sekce mimo lištu patří ke Knihovně (je-li v liště), ostatní skryté sekce a Šatník ke Sluji
+    if (READING_TABS.includes(id) && barIds.includes('knihovna')) return 'knihovna'
+    return active?.nav || id === 'satnik' || id === 'prijmout' ? LOCKED_TAB : undefined
   })
 
   // poloha lišty: podle Hávu pro aktuální viewport, nebo vlastní volba uživatele (v náhledu Hávu v Šatníku se volba ignoruje)

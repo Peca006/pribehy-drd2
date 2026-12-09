@@ -147,7 +147,7 @@
   }
 </script>
 
-<nav><BackButton fallback="#/knihovna/dilna" /></nav>
+<nav><BackButton fallback="#/sluj" /></nav>
 <PageHeader title="Šatník" />
 <p class="muted">
   Vzhled aplikace se jmenuje <strong>Háv</strong>. Háv je soubor <code>{SKIN_EXTENSION}</code>,

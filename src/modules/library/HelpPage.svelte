@@ -1,7 +1,6 @@
 <script lang="ts">
   import PageHeader from '../../ui/PageHeader.svelte'
-  // Stránka Nápověda (z Dílny): úvod do aplikace a všechna témata z registru `core/help.ts` s hledáním.
-  import Arrow from '../../ui/Arrow.svelte'
+  // Stránka Nápověda (ze Sluje): úvod do aplikace a všechna témata z registru `core/help.ts` s hledáním.
   import HelpPanel from '../../ui/HelpPanel.svelte'
   import { helpGroups, searchHelp } from '../../core/help'
 
@@ -15,8 +14,7 @@
   const searching = $derived(query.trim().length > 0)
 </script>
 
-<nav><a class="btn" href="#/knihovna/dilna"><Arrow dir="left" /> Dílna</a></nav>
-<PageHeader title="Nápověda" />
+<PageHeader title="Nápověda" back="#/sluj" />
 
 <div class="panel">
   <p>
@@ -24,7 +22,7 @@
     i nastavení zůstávají v tomto zařízení. Mezi zařízeními se přenášejí kódem, QR, souborem nebo zvukem, bez serveru.
   </p>
   <p>
-    Pravidla a Bestiář v rozsahu SRD se stahují jako balíčky (Sluj → Dílna → Obsahové balíčky). U většiny prvků je tlačítko
+    Pravidla a Bestiář v rozsahu SRD se stahují jako balíčky (Sluj → Data → Obsahové balíčky). U většiny prvků je tlačítko
     „?“ s krátkou nápovědou; tady je všechna pohromadě.
   </p>
 </div>

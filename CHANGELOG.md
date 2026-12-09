@@ -2,6 +2,9 @@
 
 ## Nevydáno
 
+- **Knihovna a Sluj (etapa U2):** dřívější Sluj (Příručka, Bestiář, Grimoár, hledání) se jmenuje **Knihovna** a **Sluj** je nově rozcestník nástrojů: Nastavení, Data (balíčky, záloha, ukázková data), Šatník, Švadlena, Přijmout obsah, Nápověda a O aplikaci. Dřívější Dílna zanikla; staré adresy `#/knihovna/dilna` a `#/knihovna/napoveda` se přesměrují. Uložená spodní lišta se převede sama (Sluj zůstává přišpendlená vpravo).
+- **Předvolba lišty** (Sluj → Nastavení → Spodní lišta): Obojí / Hráč / Průvodce. Hráč má Postavy a čtení, Průvodce přišpendlené Družiny a Výpravy; úpravy lze dál dělat ručně.
+- **Pokusné funkce** (zkouška zvuku, WebRTC) jsou skryté, dokud se v Nastavení nezapne „Zobrazit pokusné funkce“.
 - **Velikost ovládacích prvků** (Sluj → Dílna → Nastavení): Podle vzhledu / Kompaktní / Standardní / Velké; škáluje výšku tlačítek, polí a rozbalovacích řádků a mezery. Platí jen v tomto zařízení.
 - **Jednotná záhlaví a prázdné stavy:** stránky ve všech modulech používají `PageHeader` (Zpět, nadpis, „?“) a prázdné seznamy `EmptyState`; vzhled a pořadí beze změny.
 - **Skrytí upozornění** (pruh o balíčcích, instalace, Tvorba postavy) je tlačítko „Skrýt“; ✕ zůstává jen pro odebrání položky (dřív oboje vypadalo stejně).
