@@ -298,17 +298,27 @@ Ověřeno myší na počítači: Jizva se zasadí klepnutím kamkoli do bloku, i
 - **Volba počtu řádků (zařízení): 3 / 2.** Při 2 řádcích jsou políčka **o něco větší**, ale celý blok je **nižší** než při
   3 řádcích (stejná plocha, jiný poměr stran), což se hodí zejména pro **připnutou hlavičku Zdrojů** v detailu postavy (6.3),
   kde záleží na každém pixelu výšky. Součet políček je pořád maximum vlastnosti.
-- **Vzhled stavů políčka (upřesnění uživatele):**
+- **Vzhled stavů políčka (opraveno podle uživatele, 9. 12. 2026):** tři stavy plus „nic“:
   - **plné** = dostupný Zdroj,
   - **vyčerpané** = prázdný obrys políčka, nebo políčko proškrtnuté jedním červeným šrámem „/“,
-  - **zjizvené** = políčko proškrtnuté dvěma červenými šrámy křížem „X“ (neobnovitelné, dokud se Jizva nezahojí),
-  - **dočasné z Jizvy** (nyní `bonusbox`, platí jen do konce akce) = čtvrtý stav, který kód už rozlišuje.
-  Stavy se tím liší **tvarem značky, ne jen barvou** (přístupné i pro barvoslepé).
-- **Vlastní vyobrazení v Hávu (volitelné, později):** krejčí Hávu může dodat **vlastní obrázek políčka pro každý ze čtyř
-  stavů a pro každý Zdroj zvlášť** (až 3 × 4 = 12 obrázků; Tělo, Duše a Vliv se v různých pomůckách kreslí různě, například
-  Síla jako rudý čtverec, Duše jako modrý kruh, Vliv jako zelený pětiúhelník). Co chybí, doplní výchozí vzhled. Vyžaduje nové
-  role Hávu (dnes jen `background`, `panel`, `button`, `tab`, `divider`, `dialog`, `header`) včetně ověření obrázků, editoru
-  ve Švadleně, formátu Hávu a testů, takže je to **samostatná etapa po U3**, ne součást přepracování bloku.
+  - **zjizvené** = políčko proškrtnuté dvěma červenými šrámy křížem „X“. Jizva je trvalá, dokud se nevyléčí: léčením i na
+    výpravě (dovednosti), mimo hru samovolně časem nebo placenou službou (chrám apod.),
+  - **prázdné místo v rezervovaném bloku 3×3** není stav, jen průhledná plocha bez políčka (vlastní obrázek nepotřebuje).
+  Stavy se liší **tvarem značky, ne jen barvou** (přístupné i pro barvoslepé).
+- **Dočasné Zdroje z Jizvy (není stav políčka):** Zdroje, které si postava získá zasazením Jizvy v průběhu akce (si ji
+  udělí sama, aby akci provedla, nebo při vyčerpání po neúspěchu) a které platí **jen do konce té akce**. Nelze je získat
+  z Jizvy z prostředí ani udělené protivníkem. Dnes je kód ukazuje jako zvláštní políčka `bonusbox` vedle bloku a dialog
+  Jizvy to rozlišuje zaškrtávátkem „Zasadit si sám/sama pro Zdroje“. Rozlišení zůstává, vzhled těchto Zdrojů se má od
+  trvalých jasně lišit (např. přerušovaný obrys, jiný tvar) a může být **čtvrtým volitelným obrázkem Hávu**.
+- **Rychlost zápisu je požadavek číslo jedna:** hráči si Zdroje a Jizvy často řeší „v hlavě, na prstech nebo poznámkou na
+  papír“, proto musí zápis v aplikaci být rychlejší než papír. Dnes: klepnutí na blok → dialog Jizvy (závažnost 1, „sám“
+  předvyplněno) → Zasadit = **2 klepnutí**, a to je cíl, který se **nesmí zhoršit** (žádné další kroky, vysvětlení jen v „?“).
+  Dočasné Zdroje se při platbě utrácejí automaticky jako první a po akci mizí bez zásahu hráče (dnes je třeba „Zahodit“).
+- **Vlastní vyobrazení v Hávu (volitelné, později):** krejčí Hávu může dodat **vlastní obrázek políčka pro každý stav a každý
+  Zdroj zvlášť** (3 stavy, volitelně 4. dočasný; až 3 × 4 = 12 obrázků). Tělo, Duše a Vliv se v různých pomůckách kreslí
+  různě, například Síla jako rudý čtverec, Duše jako modrý kruh, Vliv jako zelený pětiúhelník. Co chybí, doplní výchozí
+  vzhled. Vyžaduje nové role Hávu (dnes `background`, `panel`, `button`, `tab`, `divider`, `dialog`, `header`) včetně ověření
+  obrázků, editoru ve Švadleně, formátu Hávu a testů, takže je to **samostatná etapa po U3**.
 - **Výchozí tvar podle Zdroje (návrh k potvrzení):** i bez Hávu mít Tělo, Duši a Vliv **různý tvar** (např. čtverec, kruh,
   pětiúhelník), nejen jinou barvu. Řádky se pak poznají i při rychlém pohledu a bez rozlišení barev.
 - Celý blok je jedna klepací plocha pro zasazení Jizvy (dnes 29×44 px); při 2 řádcích a širokém bloku se plocha zvětší,
