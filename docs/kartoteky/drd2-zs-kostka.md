@@ -2575,10 +2575,10 @@ Když postava čelí účinkům libovolného _jedu_ nebo ochromujících zvláš
 name="Zloději těl"
 rulebook="Základní příručka"
 level="pokročilá"
-attribute="Duše"
+attribute="Vliv"
 effect="Obsahová pravomoc"
 purpose="Znalosti, Nemrtví a neživí"
-activation-cost="Duše: 1"
+activation-cost="Vliv: 1"
 class-advanced="Vědmák"
 >
 
