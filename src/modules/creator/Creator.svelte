@@ -94,7 +94,7 @@
     <p class="panel resumed" role="status">
       Pokračujete v rozpracované postavě{resumed.name ? ` „${resumed.name}“` : ''} (uloženo
       {when(resumed.saved)}).
-      <button onclick={() => (resumed = undefined)} aria-label="Skrýt upozornění">✕</button>
+      <button onclick={() => (resumed = undefined)} >Skrýt</button>
     </p>
   {/if}
   <ol class="progress" aria-label="Kroky tvorby postavy">

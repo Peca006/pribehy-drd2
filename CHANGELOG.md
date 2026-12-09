@@ -2,6 +2,7 @@
 
 ## Nevydáno
 
+- **Skrytí upozornění** (pruh o balíčcích, instalace, Tvorba postavy) je tlačítko „Skrýt“; ✕ zůstává jen pro odebrání položky (dřív oboje vypadalo stejně).
 - **Vyhledávací pole:** pole „Hledat“ (Příručka, Bestiář, Sluj) mají stejný vzhled i výšku jako ostatní pole a čitelný zástupný text (dřív 21 px vysoká nativní pole s kontrastem asi 2,3 : 1).
 - **Potvrzovací dialog:** zavře se (jako Zrušit) při přechodu na jinou stránku, takže nezůstane viset nad cizí obrazovkou.
 - **Pruh s upozorněním na balíčky:** jeden řádek (krátký text, Aktualizovat a ✕; názvy balíčků jsou v nápovědě při najetí a v Dílně) místo čtvrtiny obrazovky telefonu.
