@@ -192,24 +192,22 @@
         .join(', ')}
     </p>
   {/if}
-  <p>
-    <label
-      >Řazení
-      <select bind:value={sortBy}>
-        <option value="abc">abecedně</option>
-        <option value="kind">podle druhů</option>
-      </select></label
-    >
-  </p>
   <p class="actions">
     <a class="btn primary" href="#/bestiar/nova">Nová</a>
     <a class="btn" href="#/bestiar/vymena">Import / export</a>
   </p>
-  <p class="muted">
-    {list.length} bytostí{bestiary.user.length
-      ? ` (z toho vlastních: ${bestiary.user.length})`
-      : ''}
-  </p>
+  <!-- počet a řazení v jednom řádku (dřív řazení zabíralo samostatný blok s popiskem nad celou šířkou) -->
+  <div class="countrow">
+    <span class="muted">
+      {list.length} bytostí{bestiary.user.length
+        ? ` (z toho vlastních: ${bestiary.user.length})`
+        : ''}
+    </span>
+    <select bind:value={sortBy} aria-label="Řazení">
+      <option value="abc">abecedně</option>
+      <option value="kind">druhově</option>
+    </select>
+  </div>
   {#each groups as g}
     {#if g.title}<h2>{g.title} <span class="muted">({g.items.length})</span></h2>{/if}
     <ul class="list">
@@ -243,6 +241,17 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     margin: 1rem 0;
+  }
+  .countrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0.5rem 0;
+  }
+  .countrow select {
+    width: auto;
+    min-height: 40px;
   }
   .chips {
     display: flex;

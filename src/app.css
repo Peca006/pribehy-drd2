@@ -85,6 +85,7 @@ h3 {
   color: var(--drd-danger);
   white-space: pre-line;
 }
+input:not([type]),
 input[type='text'],
 input[type='number'],
 input[type='search'],
