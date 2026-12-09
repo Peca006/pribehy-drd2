@@ -313,7 +313,7 @@ Ověřeno myší na počítači: Jizva se zasadí klepnutím kamkoli do bloku, i
 - **Rychlost zápisu je požadavek číslo jedna:** hráči si Zdroje a Jizvy často řeší „v hlavě, na prstech nebo poznámkou na
   papír“, proto musí zápis v aplikaci být rychlejší než papír. Dnes: klepnutí na blok → dialog Jizvy (závažnost 1, „sám“
   předvyplněno) → Zasadit = **2 klepnutí**, a to je cíl, který se **nesmí zhoršit** (žádné další kroky, vysvětlení jen v „?“).
-  Dočasné Zdroje se při platbě utrácejí automaticky jako první a po akci mizí bez zásahu hráče (dnes je třeba „Zahodit“).
+  Dočasné Zdroje se při platbě utrácejí automaticky jako první a po akci mizí bez zásahu hráče (dnes je třeba „Zahodit“). **Konec akce = zavření Hodu** (rozhodnuto 9. 12. 2026): nespotřebovaný zbytek se při zavření Hodu zahodí, případně s upozorněním „Zahodilo se N dočasných Zdrojů“, aby se neztratil nepozorovaně.
 - **Vlastní vyobrazení v Hávu (volitelné, později):** krejčí Hávu může dodat **vlastní obrázek políčka pro každý stav a každý
   Zdroj zvlášť** (3 stavy, volitelně 4. dočasný; až 3 × 4 = 12 obrázků). Tělo, Duše a Vliv se v různých pomůckách kreslí
   různě, například Síla jako rudý čtverec, Duše jako modrý kruh, Vliv jako zelený pětiúhelník. Co chybí, doplní výchozí
