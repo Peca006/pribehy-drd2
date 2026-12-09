@@ -2,7 +2,8 @@
   import PageHeader from '../../ui/PageHeader.svelte'
   import Arrow from '../../ui/Arrow.svelte'
   import HelpHeading from '../../ui/HelpHeading.svelte'
-  import { setAuthor, settings } from '../../core/settings.svelte'
+  import { DENSITIES, DENSITY_LABELS, type Density } from '../../core/density'
+  import { setAuthor, setDensity, settings } from '../../core/settings.svelte'
   import AudioTest from '../../ui/audiogram/AudioTest.svelte'
   import LinkModeSelect from '../../ui/LinkModeSelect.svelte'
   import WebRtcTest from '../../ui/webrtc/WebRtcTest.svelte'
@@ -36,6 +37,12 @@
     />
   </label>
   <LinkModeSelect />
+  <label>
+    <span class="muted">Velikost ovládacích prvků:</span>
+    <select value={settings.density} onchange={(e) => setDensity(e.currentTarget.value as Density)}>
+      {#each DENSITIES as d}<option value={d}>{DENSITY_LABELS[d]}</option>{/each}
+    </select>
+  </label>
 </div>
 
 <TabbarSettings />

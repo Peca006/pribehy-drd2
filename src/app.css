@@ -70,7 +70,7 @@ button,
   border-image: var(--drd-button-bi-source, none) var(--drd-button-bi-slice, 100%) /
     var(--drd-button-bi-width, 1) / 0 var(--drd-button-bi-repeat, stretch);
   border-radius: var(--drd-radius);
-  padding: 0.3rem 0.7rem;
+  padding: calc(var(--drd-space-2) * 0.6) calc(var(--drd-space-2) * 1.4);
   min-height: var(--drd-tap);
   cursor: pointer;
   text-decoration: none;
@@ -134,8 +134,8 @@ select {
   background: var(--drd-surface);
   border: 1px solid var(--drd-border);
   border-radius: var(--drd-radius);
-  padding: 0.5rem 0.75rem;
-  min-height: 44px;
+  padding: var(--drd-space-2) var(--drd-space-3);
+  min-height: calc(var(--drd-tap) + 4px);
   width: 100%;
 }
 /* zástupný text musí být čitelný (nativní šedá na tmavé ploše měla kontrast ≈ 2,3 : 1) */
@@ -159,8 +159,8 @@ input[type='file']::file-selector-button {
   background: var(--drd-surface);
   border: 1px solid var(--drd-border);
   border-radius: var(--drd-radius);
-  padding: 0.3rem 0.7rem;
-  min-height: 40px;
+  padding: calc(var(--drd-space-2) * 0.6) calc(var(--drd-space-2) * 1.4);
+  min-height: var(--drd-tap);
   margin-right: 0.6rem;
   cursor: pointer;
 }
@@ -171,7 +171,7 @@ input[type='radio'] {
 }
 /* rozbalovací řádky: klepnutelná výška, ne holých 24 px */
 summary {
-  padding-block: 0.4rem;
+  padding-block: calc((var(--drd-tap) - 1.5rem) / 2);
   cursor: pointer;
 }
 .panel {

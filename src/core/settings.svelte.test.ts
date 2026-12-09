@@ -72,3 +72,18 @@ describe('poloha lišty', () => {
     expect((await load()).navPosition).toBe('skin')
   })
 })
+
+describe('velikost ovládacích prvků', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('výchozí je „podle Hávu“ a platná volba se uloží i načte', async () => {
+    expect((await load()).density).toBe('skin')
+    store({ density: 'large' })
+    expect((await load()).density).toBe('large')
+  })
+
+  it('neplatná uložená hodnota se ignoruje', async () => {
+    store({ density: 'obrovské' })
+    expect((await load()).density).toBe('skin')
+  })
+})

@@ -3,6 +3,7 @@
 import { defaultTabbar, isLegacyDefaultTabbar, parseTabbar, type TabbarConfig } from './tabbar'
 import { NAV_POSITIONS, type NavPosition } from './skin/tokens'
 import { isLinkMode, type LinkMode } from './termLinks'
+import { isDensity, type Density } from './density'
 
 const KEY = 'drd2-settings'
 
@@ -19,6 +20,8 @@ interface Settings {
   navPosition: NavPosition | 'skin'
   /** záhlaví z Hávu: `skin` = podle Hávu, `off` = skrýt (víc místa pro obsah) */
   header: 'skin' | 'off'
+  /** velikost ovládacích prvků: `skin` = podle Hávu */
+  density: Density
 }
 
 const SKIN_ID = /^[a-z0-9-]{1,40}$/
@@ -36,7 +39,7 @@ const SKIN_INTRO = 1
 const TABBAR_INTRO = 1
 
 function load(): Settings {
-  const s: Settings = { termLinks: 'first', author: 'hráč', skin: DEFAULT_SKIN, tabbar: defaultTabbar(), navPosition: 'skin', header: 'skin' }
+  const s: Settings = { termLinks: 'first', author: 'hráč', skin: DEFAULT_SKIN, tabbar: defaultTabbar(), navPosition: 'skin', header: 'skin', density: 'skin' }
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}')
     if (isLinkMode(raw.termLinks)) s.termLinks = raw.termLinks
@@ -46,6 +49,7 @@ function load(): Settings {
       s.skin = raw.skin
     if ((NAV_POSITIONS as readonly string[]).includes(raw.navPosition)) s.navPosition = raw.navPosition
     if (raw.header === 'off') s.header = 'off'
+    if (isDensity(raw.density)) s.density = raw.density
     const bar = parseTabbar(raw.tabbar)
     s.tabbar =
       raw.tabbarIntro === TABBAR_INTRO || !raw.tabbar || !isLegacyDefaultTabbar(bar)
@@ -72,6 +76,7 @@ function save() {
         tabbarIntro: TABBAR_INTRO,
         navPosition: settings.navPosition,
         header: settings.header,
+        density: settings.density,
       }),
     )
   } catch {
@@ -109,5 +114,10 @@ export function setNavPosition(p: NavPosition | 'skin') {
 
 export function setHeader(h: 'skin' | 'off') {
   settings.header = h === 'off' ? 'off' : 'skin'
+  save()
+}
+
+export function setDensity(d: Density) {
+  settings.density = isDensity(d) ? d : 'skin'
   save()
 }

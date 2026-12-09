@@ -2,6 +2,7 @@
 
 ## Nevydáno
 
+- **Velikost ovládacích prvků** (Sluj → Dílna → Nastavení): Podle vzhledu / Kompaktní / Standardní / Velké; škáluje výšku tlačítek, polí a rozbalovacích řádků a mezery. Platí jen v tomto zařízení.
 - **Jednotná záhlaví a prázdné stavy:** stránky ve všech modulech používají `PageHeader` (Zpět, nadpis, „?“) a prázdné seznamy `EmptyState`; vzhled a pořadí beze změny.
 - **Skrytí upozornění** (pruh o balíčcích, instalace, Tvorba postavy) je tlačítko „Skrýt“; ✕ zůstává jen pro odebrání položky (dřív oboje vypadalo stejně).
 - **Vyhledávací pole:** pole „Hledat“ (Příručka, Bestiář, Sluj) mají stejný vzhled i výšku jako ostatní pole a čitelný zástupný text (dřív 21 px vysoká nativní pole s kontrastem asi 2,3 : 1).

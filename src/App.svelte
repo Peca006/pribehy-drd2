@@ -6,6 +6,7 @@
   import { initPwa } from './core/pwa.svelte'
   import { allModules, getModule } from './core/modules'
   import { markRestore, router, startRouter, tabHref, toHash } from './core/router.svelte'
+  import { densityVars } from './core/density'
   import { settings } from './core/settings.svelte'
   import { appearance } from './core/skin/appearance.svelte'
   import { previewChoice } from './core/skin/runtime'
@@ -14,6 +15,16 @@
   import AppBanners from './ui/AppBanners.svelte'
   import ConfirmDialog from './ui/ConfirmDialog.svelte'
   import Ornaments from './ui/Ornaments.svelte'
+
+  // velikost ovládacích prvků (hustota): tokeny na kořeni stránky; při změně se předchozí přepsání odstraní
+  $effect(() => {
+    const vars = densityVars(settings.density)
+    const root = document.documentElement
+    for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v)
+    return () => {
+      for (const k of Object.keys(vars)) root.style.removeProperty(k)
+    }
+  })
 
   // stránky se vykreslí až po jednorázovém převodu starých deníků (lektvary a nástrahy → předpisy) a načtení Grimoáru
   let ready = $state(false)
