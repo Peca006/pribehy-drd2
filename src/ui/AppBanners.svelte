@@ -82,8 +82,7 @@
     <button
       class="x"
       onclick={() => (pwa.updateDismissed = true)}
-      aria-label="Skrýt"
-      title="Později">✕</button
+      title="Skrýt upozornění">Skrýt</button
     >
   </div>
 {:else if kind === 'packs-outdated'}
@@ -100,8 +99,7 @@
     {:else}
       <a class="btn primary" href="#/knihovna/dilna">Dílna</a>
     {/if}
-    <button class="x" onclick={() => (hideOutdated = true)} aria-label="Skrýt" title="Později"
-      >✕</button
+    <button class="x" onclick={() => (hideOutdated = true)} title="Skrýt upozornění">Skrýt</button
     >
   </div>
 {:else if kind === 'packs-update'}
@@ -112,8 +110,7 @@
     <button class="primary" disabled={downloads.busy} onclick={() => download()}>
       {downloads.busy ? `Stahuji… ${downloads.percent} %` : 'Aktualizovat'}
     </button>
-    <button class="x" onclick={() => (hideUpdate = true)} aria-label="Skrýt" title="Později"
-      >✕</button
+    <button class="x" onclick={() => (hideUpdate = true)} title="Skrýt upozornění">Skrýt</button
     >
   </div>
 {:else if kind === 'packs-first'}
@@ -124,14 +121,13 @@
     <button class="primary" disabled={downloads.busy} onclick={() => download()}>
       {downloads.busy ? `Stahuji… ${downloads.percent} %` : 'Stáhnout'}
     </button>
-    <button class="x" onclick={later} aria-label="Skrýt" title="Později">✕</button>
+    <button class="x" onclick={later} title="Skrýt upozornění">Skrýt</button>
   </div>
 {:else if kind === 'install'}
   <div class="bar" role="status">
     <span>Aplikaci lze nainstalovat na plochu a používat jako běžnou aplikaci, i offline.</span>
     <button class="primary" onclick={install}>Nainstalovat</button>
-    <button class="x" onclick={() => (hideInstall = true)} aria-label="Skrýt" title="Skrýt"
-      >✕</button
+    <button class="x" onclick={() => (hideInstall = true)} title="Skrýt upozornění">Skrýt</button
     >
   </div>
 {/if}
@@ -146,7 +142,7 @@
     background: var(--drd-surface);
     border-top: 2px solid var(--drd-accent);
   }
-  /* jeden řádek: krátký text, hlavní akce a ✕ (celý text a názvy balíčků jsou v nápovědě při najetí a v Dílně) */
+  /* jeden řádek: krátký text, hlavní akce a Skrýt (celý text a názvy balíčků jsou v nápovědě při najetí a v Dílně) */
   .bar {
     flex-wrap: nowrap;
     padding-block: 0.4rem;
@@ -159,7 +155,6 @@
   }
   .bar .x {
     flex: none;
-    min-width: 40px;
-    padding-inline: 0.5rem;
+    padding-inline: 0.6rem;
   }
 </style>

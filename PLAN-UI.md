@@ -166,6 +166,16 @@ Nové v `app.css` a `src/ui/`:
 - **`BackButton` všude.** Popisek vždy „Zpět“, cíl přes `fallback` (K5).
 - **Slovník akcí** (zapsat do tohoto plánu a do `README`): *Smazat* = trvale z úložiště, *Odebrat* = vyjmout z
   kolekce (zůstane jinde), *Zahodit* = rozpracované, *Zrušit* = opustit dialog. Slovo *Odstranit* se nepoužívá (K6).
+- **Symboly a slova na tlačítkách (doplněno 9. 12. 2026):** symbol musí mít na všech místech jediný význam. **✕ = odebrat /
+  smazat položku** (vždy s potvrzením nebo možností vrátit); **skrytí upozornění je slovo „Skrýt“**, ne ✕ (opraveno v
+  pruhu o balíčcích, instalaci a Tvorbě postavy). Zavření dialogu je „Zrušit“ / „Zavřít“. Nový symbol se přidává až po
+  kontrole, že neznamená něco jiného jinde (grep).
+- **Úspora místa na tlačítkách:** tlačítka se používají nejčastěji, takže u nich hledáme **kratší slova** všude, kde se
+  význam neztratí (například „Zahodit rozpracované“ → „Zahodit“, „Importovat…“ → „Import“, „Zapsat do žurnálu“ →
+  „Zapsat“), a u opakovaných tlačítek v seznamech necháváme slovo jen jednou v záhlaví nebo v `aria-label`. Pravidla: 
+  nejvýš ≈ 12 znaků na telefonu, sloveso v základním tvaru, bez tří teček, nejde-li o dialog (dvojznačnost řešit
+  `title`/`aria-label`). Při převodu modulů v U1 až U3 se prochází slovník tlačítek (`grep` na `<button`) a krátí se
+  dávkově; texty se pak shodují s README a nápovědou.
 
 ### 6.2 Navigace a rozcestníky (upraveno podle diskuse 8. 12. 2026)
 
