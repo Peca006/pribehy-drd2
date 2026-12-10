@@ -231,7 +231,7 @@
     --gap: 2px;
     --btn: calc(var(--drd-tap) + 8px);
     --box: calc((var(--btn) - 2 * var(--gap)) / 3);
-    --name: 4.4rem;
+    --name: 4.6rem; /* šířka slova Ohrožení, aby byla všechna tlačítka − nad sebou */
     /* střední část: mřížka 6 × 3 políčka, nebo číslo s vyhrazeným místem pro „00/00/00“ */
     --mid: calc(6 * var(--box) + 5 * var(--gap));
   }
@@ -293,15 +293,9 @@
     column-gap: 0.75rem;
   }
   /* Výhoda a Ohrožení: číslo s místem na dvě číslice, bez sloupce pro Zdroje z Jizvy */
-  /* Výhoda má stejný sloupec názvu jako Zdroje (− nad sebou); Ohrožení se zalamuje celé na další řádek */
+  /* Výhoda i Ohrožení mají stejný sloupec názvu jako Zdroje (− nad sebou); Ohrožení se zalamuje celé na další řádek */
   .pair .row {
     grid-template-columns: var(--name) 2.4rem var(--mid) 2.4rem;
-  }
-  .pair .row:not(.first) {
-    grid-template-columns: auto 2.4rem var(--mid) 2.4rem;
-  }
-  .pair .row:not(.first) .name {
-    padding-right: 0.3rem;
   }
   .numbers .pair .row {
     --mid: 2.6ch;
