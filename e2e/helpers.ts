@@ -42,7 +42,14 @@ export async function readStore<T = unknown>(page: Page, store: string): Promise
   ) as Promise<T[]>
 }
 
+/** Spodní stavové pruhy (aktualizace, instalace) mohou překrýt záložky a zachytit klik; před přepnutím se skryjí. */
+export async function hideBanners(page: Page) {
+  const hide = page.locator('.bar .x')
+  for (let i = 0; i < 5 && (await hide.count()) > 0; i++) await hide.first().click()
+}
+
 /** Na detailu postavy přepne část (záložku): Hra, Výbava nebo Deník. */
 export async function openPart(page: Page, name: 'Hra' | 'Výbava' | 'Deník') {
+  await hideBanners(page)
   await page.getByRole('tab', { name }).click()
 }
