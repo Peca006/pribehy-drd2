@@ -12,7 +12,7 @@ describe('životnost dočasných Zdrojů z Jizvy', () => {
     let bonus = zjizv(emptyBonus(), 4)
     life = onScarBonus(life)
     // Hod (akce 1): bonus zůstává
-    ;({ life, bonus } = onActionStart(life, bonus))
+    ;(bonus = onActionStart(life, bonus).bonus)
     expect(bonus.Tělo).toBe(4)
     // po hodu: lstivě (1), mocně (1), vyčerpání při Ohrožení 2
     let r = payResources(spentAll, bonus, max, 'Tělo', 1)!
@@ -29,7 +29,7 @@ describe('životnost dočasných Zdrojů z Jizvy', () => {
     bonus = zjizv(bonus, 3)
     life = onScarBonus(life)
     expect(payResources(spentAll, bonus, max, 'Tělo', 3)).toBeDefined() // vyčerpání po neúspěchu
-    ;({ life, bonus } = onActionStart(life, bonus)) // hod 2 = nová akce
+    ;(bonus = onActionStart(life, bonus).bonus) // hod 2 = nová akce
     expect(bonus).toEqual(emptyBonus())
   })
 
@@ -38,7 +38,7 @@ describe('životnost dočasných Zdrojů z Jizvy', () => {
     let bonus = zjizv(emptyBonus(), 2)
     life = onScarBonus(life)
     ;({ life, bonus } = onActionStart(life, bonus)) // akce 1
-    ;({ life, bonus } = onActionStart(life, bonus)) // akce 2
+    ;(bonus = onActionStart(life, bonus).bonus) // akce 2
     expect(payResources(spentAll, bonus, max, 'Tělo', 1)).toBeUndefined()
   })
 
@@ -49,14 +49,14 @@ describe('životnost dočasných Zdrojů z Jizvy', () => {
     ;({ life, bonus } = onActionStart(life, bonus)) // akce 2
     bonus = zjizv(bonus, 2)
     life = onScarBonus(life)
-    ;({ life, bonus } = onActionStart(life, bonus)) // akce 3
+    ;(bonus = onActionStart(life, bonus).bonus) // akce 3
     expect(bonus).toEqual(emptyBonus())
   })
 
   it('po obnovení stránky se uložený bonus bere jako patřící první akci', () => {
     let life: BonusLife = freshLife()
     let bonus = zjizv(emptyBonus(), 2)
-    ;({ life, bonus } = onActionStart(life, bonus))
+    ;(bonus = onActionStart(life, bonus).bonus)
     expect(bonus.Tělo).toBe(2)
   })
 
