@@ -139,7 +139,6 @@
   }
   /** Nová akce: manévr se znovu neplatí a nic z předchozí akce nezůstává. */
   function newAction() {
-    onactionend()
     reset()
     setManeuverState(newActionManeuver(maneuverState()))
   }
@@ -172,6 +171,8 @@
     if (m?.when === 'pred' && !payManeuver()) return
     dice = rollDice()
     if (three) extra = rollDie()
+    // předchozí akce skončila: nespotřebované dočasné Zdroje z Jizvy propadají (až po úspěšném hodu, aby šly zaplatit manévr)
+    onactionend()
     locked = true
     lockTimer = setTimeout(() => (locked = false), LOCK_MS)
   }
