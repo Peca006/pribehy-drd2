@@ -51,5 +51,7 @@ export async function hideBanners(page: Page) {
 /** Na detailu postavy přepne část (záložku): Hra, Výbava nebo Deník. */
 export async function openPart(page: Page, name: 'Hra' | 'Výbava' | 'Deník') {
   await hideBanners(page)
-  await page.getByRole('tab', { name }).click()
+  // na širokém okně (≥ 900 px) jsou všechny části vedle sebe a záložky se nezobrazují
+  const tab = page.getByRole('tab', { name })
+  if ((await tab.count()) > 0 && (await tab.isVisible())) await tab.click()
 }
