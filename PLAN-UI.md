@@ -153,7 +153,7 @@ Nové v `app.css` a `src/ui/`:
   Kompaktní / Standardní / Velké / Podle Hávu**. Kompaktní má menší prvky a mezery pro ty, kdo mají jemnější motoriku
   i zrak a chtějí víc obsahu na obrazovce; Velké pro ty, kdo potřebují větší cíle. Platí pro zařízení, Háv může nabídnout
   výchozí hodnotu, volba uživatele ji přepíše (stejný vzor jako `settings.navPosition`). Tokeny vznikají v U1; přepínač je v
-  Nastavení (Sluj, U2), vedle něj volba „Řádky políček Zdrojů: 3 / 2“ (6.3b); do té doby jde jen o výchozí „Standardní“ (dnešní velikosti, bez změny vzhledu).
+  Nastavení (Sluj, U2), (volba „Řádky políček Zdrojů: 3 / 2“ ze 6.3b se ruší); do té doby jde jen o výchozí „Standardní“ (dnešní velikosti, bez změny vzhledu).
 - **`PageHeader`** (nadpis h1 + volitelně „?“ + jedna hlavní akce vpravo + volitelně Zpět). Nahradí ruční kombinace
   `<nav>` + `<h1>` + tlačítka. Jediné místo pro „Nová“.
 - **`Section`** (h2 se stejnou mezerou, volitelně „?“ a akcí vpravo, volitelně sbalitelná). Zastoupí volné `<div>` s tučným
@@ -299,13 +299,18 @@ v textu dovednosti; detail s plným popisem a tlačítkem „Hodit zkoušku“.
 
 ### 6.3b Blok políček Zdrojů (specifikace od uživatele, 9. 12. 2026)
 
+> **Upraveno 10. 12. 2026:** rezervovaný blok **3×3 a volba „3 / 2 řádky“ se ruší.** Nahradila je mřížka **6×3** mezi tlačítky − a +
+> (nebo číslo `zbývá/maximum/zjizvení`, vždy s místem pro „00/00/00“), plněná po řádcích zleva doprava a shora dolů, s velmi slabě
+> naznačenou roztečí volných míst; stejná mřížka platí pro Výhodu a Ohrožení (jedno číslo). Dočasné Zdroje z Jizvy se ukazují jen
+> číslem „+N“ (čárkovaná políčka `bonusbox` zrušena). Níže zůstává platné: stavy políček, rychlost zápisu, vlastní vyobrazení v Hávu.
+
 Ověřeno myší na počítači: Jizva se zasadí klepnutím kamkoli do bloku, i do mezery mezi políčky nebo do volného rohu
 (například chybějící 6. políčko při 5 políčkách). Chování je tedy správné a zachová se. Návrh vzhledu a rozložení:
 
-- **Rezervovaný prostor minimálně 3×3 políčka** pro každou vlastnost, aby se řádky Těla, Duše a Vlivu nepřeskakovaly a
+- ~~**Rezervovaný prostor minimálně 3×3 políčka**~~ (zrušeno, nahrazeno mřížkou 6×3) pro každou vlastnost, aby se řádky Těla, Duše a Vlivu nepřeskakovaly a
   vlastnosti měly stejnou výšku a zarovnání bez ohledu na počet Zdrojů.
-- **Počet políček není omezen**: blok roste **do šířky** přidáváním sloupců po třech políčkách; **nejvýše 3 řádky**.
-- **Volba počtu řádků (zařízení): 3 / 2.** Při 2 řádcích jsou políčka **o něco větší**, ale celý blok je **nižší** než při
+- ~~**Počet políček není omezen**~~ (zrušeno): blok rostl **do šířky** přidáváním sloupců po třech políčkách; **nejvýše 3 řádky**.
+- ~~**Volba počtu řádků (zařízení): 3 / 2.**~~ (zrušeno) Při 2 řádcích jsou políčka **o něco větší**, ale celý blok je **nižší** než při
   3 řádcích (stejná plocha, jiný poměr stran), což se hodí zejména pro **připnutou hlavičku Zdrojů** v detailu postavy (6.3),
   kde záleží na každém pixelu výšky. Součet políček je pořád maximum vlastnosti.
 - **Vzhled stavů políčka (opraveno podle uživatele, 9. 12. 2026):** tři stavy plus „nic“:
@@ -313,7 +318,7 @@ Ověřeno myší na počítači: Jizva se zasadí klepnutím kamkoli do bloku, i
   - **vyčerpané** = prázdný obrys políčka, nebo políčko proškrtnuté jedním červeným šrámem „/“,
   - **zjizvené** = políčko proškrtnuté dvěma červenými šrámy křížem „X“. Jizva je trvalá, dokud se nevyléčí: léčením i na
     výpravě (dovednosti), mimo hru samovolně časem nebo placenou službou (chrám apod.),
-  - **prázdné místo v rezervovaném bloku 3×3** není stav, jen průhledná plocha bez políčka (vlastní obrázek nepotřebuje).
+  - **prázdné místo v rezervované mřížce** není stav, jen průhledná plocha bez políčka (vlastní obrázek nepotřebuje).
   Stavy se liší **tvarem značky, ne jen barvou** (přístupné i pro barvoslepé).
 - **Dočasné Zdroje z Jizvy (není stav políčka):** Zdroje, které si postava získá zasazením Jizvy v průběhu akce (si ji
   udělí sama, aby akci provedla, nebo při vyčerpání po neúspěchu) a které platí **jen do konce té akce**. Nelze je získat
