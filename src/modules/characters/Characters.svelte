@@ -58,6 +58,7 @@
   import Traps from './Traps.svelte'
   import RawMaterials from './RawMaterials.svelte'
   import Roll from './Roll.svelte'
+  import { freshLife, onActionStart, onScarBonus } from '../../core/character/bonusLife'
   import ScarDialog from './ScarDialog.svelte'
   import Resources from './Resources.svelte'
   import ImportPanel from './ImportPanel.svelte'
@@ -95,6 +96,7 @@
     hasDraft = params[0] ? hasCharacterDraft(params[0]) : false
     reviews = params[0] ? loadReviews(params[0]) : { status: {} }
     bonus = params[0] ? loadBonus(params[0]) : emptyBonus()
+    bonusLife = freshLife()
     advantage = params[0] ? loadAdvantage(params[0]) : 0
     threat = params[0] ? loadThreat(params[0]) : DEFAULT_THREAT
     spent = params[0] ? loadSpent(params[0]) : { Tělo: 0, Duše: 0, Vliv: 0 }
@@ -187,6 +189,13 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     if (current) saveAdvantage(current.id, advantage)
   }
   let bonus = $state<Bonus>(emptyBonus())
+  /** kdy propadne dočasný Zdroj z Jizvy: s hodem další akce (viz `bonusLife.ts`) */
+  let bonusLife = freshLife()
+  function actionStart() {
+    const r = onActionStart(bonusLife, bonus)
+    bonusLife = r.life
+    if (r.bonus !== bonus) setBonus(r.bonus)
+  }
   const setBonus = (b: Bonus) => {
     bonus = b
     if (current) saveBonus(current.id, b)
@@ -197,7 +206,10 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     if (!current || !c) return
     current = await appendEvents(current.id, await changesFor(c, next, settings.author, `Jizva (${what})`))
     scarFor = undefined
-    if (gain) setBonus({ ...bonus, [attr]: bonus[attr] + gain })
+    if (gain) {
+      setBonus({ ...bonus, [attr]: bonus[attr] + gain })
+      bonusLife = onScarBonus(bonusLife)
+    }
     scarMsg = 'Jizva zapsána.'
   }
   async function revert(events: ChangeEvent[]) {
@@ -305,9 +317,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
         onthreat={setThreat}
         {pay}
         onscar={(a) => (scarFor = a)}
-        onactionend={() => {
-          if (bonus.Tělo + bonus.Duše + bonus.Vliv > 0) setBonus(emptyBonus())
-        }}
+        onactionstart={actionStart}
       />{/key}
 
     {#if c.scars.length}

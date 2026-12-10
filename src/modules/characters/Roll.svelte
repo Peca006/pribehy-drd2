@@ -48,7 +48,7 @@
     onthreat,
     pay,
     onscar,
-    onactionend,
+    onactionstart,
   }: {
     character: Character
     spent: Spent
@@ -61,8 +61,8 @@
     /** zaplatí Zdroje vlastnosti; vrací, zda na to postava měla */
     pay: (a: Attribute, n: number) => boolean
     onscar: (a: Attribute) => void
-    /** akce skončila (začíná nová): nespotřebované dočasné Zdroje z Jizvy propadají */
-    onactionend: () => void
+    /** začíná nová akce (hod): dočasné Zdroje z Jizvy z dřívější akce propadají */
+    onactionstart: () => void
   } = $props()
 
   type Outcome = 'vycerpano' | 'prijato' | 'bezreakce' | undefined
@@ -171,8 +171,7 @@
     if (m?.when === 'pred' && !payManeuver()) return
     dice = rollDice()
     if (three) extra = rollDie()
-    // předchozí akce skončila: nespotřebované dočasné Zdroje z Jizvy propadají (až po úspěšném hodu, aby šly zaplatit manévr)
-    onactionend()
+    onactionstart()
     locked = true
     lockTimer = setTimeout(() => (locked = false), LOCK_MS)
   }
