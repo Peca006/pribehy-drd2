@@ -83,6 +83,7 @@
   <div class="head">
     <button
       class="plain toggle"
+      class:grow={!settings.resourcesOpen}
       aria-expanded={settings.resourcesOpen}
       aria-controls="zdroje-telo"
       onclick={() => setResourcesOpen(!settings.resourcesOpen)}
@@ -95,23 +96,25 @@
             >{a} <strong>{left(a) + bonus[a]}</strong><span class="muted">/{max[a]}</span></span
           >
         {/each}
-        {#if inConflict}
-          <span class="sum conflict"
-            >Ohrožení <strong>{threat}</strong>{#if advantage > 0}
-              · Výhoda <strong>{advantage}</strong>{/if}</span
-          >
-        {/if}
+        <span class="sum" class:conflict={threat !== DEFAULT_THREAT}
+          >Ohrožení <strong>{threat}</strong></span
+        >
+        <span class="sum" class:conflict={advantage > 0}
+          >Výhoda <strong>{advantage}</strong></span
+        >
       {/if}
     </button>
-    {#if settings.resourcesOpen}
-      <HelpButton bind:open={helpOpen} label="Nápověda: Zdroje" />
-      <button
-        class="view"
-        onclick={() => setResourcesView(settings.resourcesView === 'boxes' ? 'numbers' : 'boxes')}
-        >{settings.resourcesView === 'boxes' ? 'Čísla' : 'Políčka'}</button
-      >
-    {/if}
-    <button class="rest" onclick={() => (restOpen = true)}>Odpočinek</button>
+    {#if settings.resourcesOpen}<HelpButton bind:open={helpOpen} label="Nápověda: Zdroje" />{/if}
+    <span class="tools">
+      {#if settings.resourcesOpen}
+        <button
+          onclick={() => setResourcesView(settings.resourcesView === 'boxes' ? 'numbers' : 'boxes')}
+          >{settings.resourcesView === 'boxes' ? 'Čísla' : 'Políčka'}</button
+        >
+      {/if}
+      <button onclick={() => (restOpen = true)}>Odpočinek</button>
+      <button onclick={onend} disabled={!inConflict}>Konec konfliktu</button>
+    </span>
   </div>
   {#if settings.resourcesOpen}
     <div id="zdroje-telo">
@@ -156,37 +159,34 @@
             {/if}
           </div>
         {/each}
-      </div>
-      <div class="conflict-block">
-        <span class="step">
-          <span>Ohrožení</span>
+        <div class="row">
+          <span class="name">Ohrožení</span>
           <button
             onclick={() => onthreat(threat - 1)}
             disabled={threat <= MIN_THREAT}
             aria-label="Snížit Ohrožení">−</button
           >
-          <strong class="num">{threat}</strong>
+          <strong class="count cell">{threat}</strong>
           <button
             onclick={() => onthreat(threat + 1)}
             disabled={threat >= MAX_THREAT}
             aria-label="Zvýšit Ohrožení">+</button
           >
-        </span>
-        <span class="step">
-          <span>Výhoda</span>
+        </div>
+        <div class="row">
+          <span class="name">Výhoda</span>
           <button
             onclick={() => onadvantage(advantage - 1)}
             disabled={advantage === 0}
             aria-label="Ubrat Výhodu">−</button
           >
-          <strong class="num">{advantage}</strong>
+          <strong class="count cell">{advantage}</strong>
           <button
             onclick={() => onadvantage(advantage + 1)}
             disabled={advantage >= MAX_ADVANTAGE}
             aria-label="Přidat Výhodu">+</button
           >
-        </span>
-        {#if inConflict}<button onclick={onend}>Konec konfliktu</button>{/if}
+        </div>
       </div>
     </div>
   {/if}
@@ -230,8 +230,16 @@
     flex-wrap: wrap;
     gap: 0.25rem 0.5rem;
   }
-  .toggle {
+  .toggle.grow {
     flex: 1;
+  }
+  .tools {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+  .toggle {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -239,44 +247,15 @@
     text-align: left;
     min-height: var(--drd-tap);
   }
-  .conflict-block {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 1rem;
-    margin-top: 0.4rem;
-  }
-  .step {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-  .step button {
-    min-height: var(--btn);
-    min-width: var(--btn);
-    box-sizing: border-box;
-    padding: 0.2rem;
-  }
-  .num {
-    min-width: 1.6rem;
-    text-align: center;
-  }
   .sum.conflict {
     color: var(--drd-accent);
   }
   .sum.low {
     color: var(--drd-accent);
   }
-  .rest,
-  .view {
-    margin-left: auto;
-  }
-  .view + .rest {
-    margin-left: 0;
-  }
   .row {
     display: grid;
-    grid-template-columns: 2.9rem 2.4rem 3.2rem 2.4rem calc(
+    grid-template-columns: 5.2rem 2.4rem 3.2rem 2.4rem calc(
         var(--cols) * var(--box) + (var(--cols) - 1) * var(--gap)
       );
     gap: 0.25rem;
@@ -301,6 +280,9 @@
   .count {
     font-weight: bold;
     text-align: center;
+  }
+  .cell {
+    display: block;
   }
   .boxes {
     display: grid;
