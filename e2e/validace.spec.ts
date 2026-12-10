@@ -14,6 +14,7 @@ test('úprava: povolání bez splněných podmínek je zašedlé s důvodem', as
   await ukazkovaData(page)
   await page.goto('/#/postavy')
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
+  await page.getByLabel('Akce postavy').click()
   await page.locator('a[href$="/uprav"]').click()
 
   const select = page.getByRole('combobox', { name: 'Přidat povolání' })

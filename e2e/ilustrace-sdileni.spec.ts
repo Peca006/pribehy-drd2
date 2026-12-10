@@ -9,7 +9,7 @@ const PNG = Buffer.from(
 )
 
 test('ilustrace postavy: přidání více obrázků, uložení do souboru a odebrání', async ({ page }) => {
-  await page.goto('/#/postavy/demo-brokan')
+  await page.goto('/#/postavy/demo-brokan/denik')
   const sekce = page.getByRole('region', { name: 'Ilustrace postavy' })
   await expect(sekce).toBeVisible()
   await sekce.locator('input[type=file]').setInputFiles([
@@ -41,7 +41,7 @@ test('sdílení postavy: začátek lze zvolit podle revize', async ({ page }) =>
 })
 
 test('soubor se sdílením nese ilustrace postavy, kód a QR ne', async ({ page }) => {
-  await page.goto('/#/postavy/demo-brokan')
+  await page.goto('/#/postavy/demo-brokan/denik')
   const sekce = page.getByRole('region', { name: 'Ilustrace postavy' })
   await sekce.locator('input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG })
   await expect(sekce.getByRole('img')).toHaveCount(1)

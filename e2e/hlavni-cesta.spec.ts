@@ -71,13 +71,14 @@ test('první spuštění, stažení balíčků, postava, sdílení a import', as
   await expect(roll.getByText(/vyšší hod|při shodě|rozhodne los|Los vyhrál/).first()).toBeVisible()
 
   // 5) sdílení kódem
+  await page.getByLabel('Akce postavy').click()
   await page.getByRole('link', { name: 'Sdílet…' }).click()
   const code = await page.getByLabel('Kód ke sdílení').inputValue()
   expect(code.length).toBeGreaterThan(50)
 
   // 6) smazání postavy a import téhož kódu zpět
   await page.goto(detail)
-  await page.getByText('Další', { exact: true }).click() // sbalený oddíl
+  await page.getByLabel('Akce postavy').click()
   await page.getByRole('button', { name: 'Smazat…' }).click()
   await expect(page.getByText('Smaže se i historie změn')).toBeVisible() // potvrzovací dialog
   await page.getByRole('button', { name: 'Smazat', exact: true }).click()

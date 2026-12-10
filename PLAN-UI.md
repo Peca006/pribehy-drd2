@@ -354,6 +354,8 @@ konce akce, ve které Jizva vznikla (SRD: musí se spotřebovat v dané akci), t
 že je aplikace po akci neponechává (dnes se `bonus` ukládá na zařízení a ruší se až tlačítkem Obnovit nebo spotřebou); při
 případné úpravě by se po skončení akce (zavření hodu) měl nespotřebovaný `bonus` zahodit nebo aspoň zřetelně označit.
 
+**Zbývá k Odpočinku (zapsáno 10. 12. 2026, upřesnění uživatele):** při kvalitním odpočinku (Mezi výpravami) jde zahojit i Jizvy, všechny, jen některé, nebo jen částečně (zmírnění závažnosti). Dnes dialog Jizvy jen vypisuje a odkazuje na část Hra. Navrhnout přímo v dialogu: u každé Jizvy volba Zahojit / Zmírnit / Ponechat s použitím stávajících funkcí `healScar` / `easeScar` a zápisem do deníku revizí; až po tom se obnoví Zdroje (zdatnost se po zahojení zvýší). Mimo rozsah 1. řezu Odpočinku.
+
 ### 6.4 Další obrazovky
 
 - **Družina (H7):** název jako h1 s ikonou tužky (úprava v dialogu), pod ním **Členové** jako první sekce (karty se stavem
