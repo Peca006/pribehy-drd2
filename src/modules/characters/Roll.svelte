@@ -8,8 +8,6 @@
     availableOf,
     effectiveAttributes,
     clampThreat,
-    DEFAULT_THREAT,
-    MAX_ADVANTAGE,
     MAX_THREAT,
     MIN_THREAT,
     type Bonus,
@@ -41,7 +39,6 @@
   // Vyhodnocení akce: zkouška nebo výzva. Hod (2k6 + úroveň povolání), vyčerpání, následky, Ohrožení a Výhody.
   // Kostky lze hodit tady, nebo zadat z fyzických kostek.
   let {
-    id,
     character,
     spent,
     bonus,
@@ -52,7 +49,6 @@
     pay,
     onscar,
   }: {
-    id: string
     character: Character
     spent: Spent
     bonus: Bonus

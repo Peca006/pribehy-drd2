@@ -29,8 +29,6 @@
     DEFAULT_THREAT,
     MAX_ADVANTAGE,
     clampThreat,
-    MIN_THREAT,
-    MAX_THREAT,
     loadBonus,
     loadSpent,
     payResources,
@@ -286,7 +284,6 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
 
   {#if part === 'hra'}
     {#key current.id}<Roll
-        id={current.id}
         character={c}
         {spent}
         {bonus}
