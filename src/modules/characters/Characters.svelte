@@ -305,6 +305,9 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
         onthreat={setThreat}
         {pay}
         onscar={(a) => (scarFor = a)}
+        onactionend={() => {
+          if (bonus.Tělo + bonus.Duše + bonus.Vliv > 0) setBonus(emptyBonus())
+        }}
       />{/key}
 
     {#if c.scars.length}

@@ -355,9 +355,8 @@ otevře dialog se dvěma volbami:
    je to jinde na stránce). Zdroje samotné se do deníku nezapisují (jsou stavem zařízení, `saveSpent`).
 
 Dnešní tlačítko Obnovit se tím nahradí jedním tlačítkem Odpočinek. Dočasné Zdroje z Jizvy (upřesnění uživatele): platí jen do
-konce akce, ve které Jizva vznikla (SRD: musí se spotřebovat v dané akci), takže je odpočinek nemusí řešit. Zbývá ověřit,
-že je aplikace po akci neponechává (dnes se `bonus` ukládá na zařízení a ruší se až tlačítkem Obnovit nebo spotřebou); při
-případné úpravě by se po skončení akce (zavření hodu) měl nespotřebovaný `bonus` zahodit nebo aspoň zřetelně označit.
+konce akce, ve které Jizva vznikla (SRD: musí se spotřebovat v dané akci), takže je odpočinek nemusí řešit. Rozhodnuto 10. 12. 2026:
+nespotřebovaný `bonus` se zahazuje při skončení akce, tj. když Hod začne novou akci (`onactionend` v `Roll.svelte`); Obnovit ho ruší nadále.
 
 **Zbývá k Odpočinku (zapsáno 10. 12. 2026, upřesnění uživatele):** při kvalitním odpočinku (Mezi výpravami) jde zahojit i Jizvy, všechny, jen některé, nebo jen částečně (zmírnění závažnosti). Dnes dialog Jizvy jen vypisuje a odkazuje na část Hra. Navrhnout přímo v dialogu: u každé Jizvy volba Zahojit / Zmírnit / Ponechat s použitím stávajících funkcí `healScar` / `easeScar` a zápisem do deníku revizí; až po tom se obnoví Zdroje (zdatnost se po zahojení zvýší). Mimo rozsah 1. řezu Odpočinku.
 

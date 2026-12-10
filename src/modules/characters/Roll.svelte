@@ -48,6 +48,7 @@
     onthreat,
     pay,
     onscar,
+    onactionend,
   }: {
     character: Character
     spent: Spent
@@ -60,6 +61,8 @@
     /** zaplatí Zdroje vlastnosti; vrací, zda na to postava měla */
     pay: (a: Attribute, n: number) => boolean
     onscar: (a: Attribute) => void
+    /** akce skončila (začíná nová): nespotřebované dočasné Zdroje z Jizvy propadají */
+    onactionend: () => void
   } = $props()
 
   type Outcome = 'vycerpano' | 'prijato' | 'bezreakce' | undefined
@@ -136,6 +139,7 @@
   }
   /** Nová akce: manévr se znovu neplatí a nic z předchozí akce nezůstává. */
   function newAction() {
+    onactionend()
     reset()
     setManeuverState(newActionManeuver(maneuverState()))
   }
