@@ -358,6 +358,12 @@ Dnešní tlačítko Obnovit se tím nahradí jedním tlačítkem Odpočinek. Do�
 konce akce, ve které Jizva vznikla (SRD: musí se spotřebovat v dané akci), takže je odpočinek nemusí řešit. Rozhodnuto 10. 12. 2026:
 nespotřebovaný `bonus` se zahazuje při skončení akce, tj. když Hod začne novou akci (`onactionend` v `Roll.svelte`); Obnovit ho ruší nadále.
 
+**Odloženo mimo UI (11. 12. 2026): více manévrů v akci a Zběhlost.** SRD dovoluje v akci jen jeden manévr; druhý dává Nadání nebo
+vybavení (dlouhá zbraň, nástroj, Cit pro zbraň), stejný manévr dvakrát nelze. Zběhlost dává základní manévry (přesně, mocně,
+lstivě) zdarma. Aplikace dnes umí jen jeden manévr a nezná ani jedno z toho. Dohoda s uživatelem: až bude řešeno, počítat s tím
+i Zběhlostí zdarma, ale ne přepínači v panelu Hod: parametry hodu (počet manévrů, manévry zdarma, bravura) mají vycházet z vybrané
+schopnosti postavy. Je to samostatná etapa v logice hodu, ne součást ladění UI.
+
 **Zbývá k Odpočinku (zapsáno 10. 12. 2026, upřesnění uživatele):** při kvalitním odpočinku (Mezi výpravami) jde zahojit i Jizvy, všechny, jen některé, nebo jen částečně (zmírnění závažnosti). Dnes dialog Jizvy jen vypisuje a odkazuje na část Hra. Navrhnout přímo v dialogu: u každé Jizvy volba Zahojit / Zmírnit / Ponechat s použitím stávajících funkcí `healScar` / `easeScar` a zápisem do deníku revizí; až po tom se obnoví Zdroje (zdatnost se po zahojení zvýší). Mimo rozsah 1. řezu Odpočinku.
 
 ### 6.4 Další obrazovky
