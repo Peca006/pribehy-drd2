@@ -11,6 +11,10 @@
   import type { Attribute } from '../../core/content/schema'
   import {
     adjust,
+    DEFAULT_THREAT,
+    MAX_ADVANTAGE,
+    MAX_THREAT,
+    MIN_THREAT,
     effectiveAttributes,
     emptyBonus,
     type Bonus,
@@ -24,6 +28,11 @@
     onspent,
     bonus,
     onbonus,
+    threat,
+    onthreat,
+    advantage,
+    onadvantage,
+    onend,
     onscar,
   }: {
     character: Character
@@ -31,8 +40,15 @@
     onspent: (s: Spent) => void
     bonus: Bonus
     onbonus: (b: Bonus) => void
+    /** Ohrožení a Výhoda: stav konfliktu, platí pro vyčerpání Zdrojů při hodu */
+    threat: number
+    onthreat: (n: number) => void
+    advantage: number
+    onadvantage: (n: number) => void
+    onend: () => void
     onscar: (a: Attribute) => void
   } = $props()
+  const inConflict = $derived(threat !== DEFAULT_THREAT || advantage > 0)
 
   const max = $derived(effectiveAttributes(character))
   // počet sloupců políček podle nejvyššího zdroje (po třech nad sebou), aby řádky i tlačítko Obnovit lícovaly
@@ -79,6 +95,12 @@
             >{a} <strong>{left(a) + bonus[a]}</strong><span class="muted">/{max[a]}</span></span
           >
         {/each}
+        {#if inConflict}
+          <span class="sum conflict"
+            >Ohrožení <strong>{threat}</strong>{#if advantage > 0}
+              · Výhoda <strong>{advantage}</strong>{/if}</span
+          >
+        {/if}
       {/if}
     </button>
     {#if settings.resourcesOpen}
@@ -135,6 +157,37 @@
           </div>
         {/each}
       </div>
+      <div class="conflict-block">
+        <span class="step">
+          <span>Ohrožení</span>
+          <button
+            onclick={() => onthreat(threat - 1)}
+            disabled={threat <= MIN_THREAT}
+            aria-label="Snížit Ohrožení">−</button
+          >
+          <strong class="num">{threat}</strong>
+          <button
+            onclick={() => onthreat(threat + 1)}
+            disabled={threat >= MAX_THREAT}
+            aria-label="Zvýšit Ohrožení">+</button
+          >
+        </span>
+        <span class="step">
+          <span>Výhoda</span>
+          <button
+            onclick={() => onadvantage(advantage - 1)}
+            disabled={advantage === 0}
+            aria-label="Ubrat Výhodu">−</button
+          >
+          <strong class="num">{advantage}</strong>
+          <button
+            onclick={() => onadvantage(advantage + 1)}
+            disabled={advantage >= MAX_ADVANTAGE}
+            aria-label="Přidat Výhodu">+</button
+          >
+        </span>
+        {#if inConflict}<button onclick={onend}>Konec konfliktu</button>{/if}
+      </div>
     </div>
   {/if}
   {#if ATTRIBUTES.some((a) => bonus[a] > 0)}
@@ -185,6 +238,31 @@
     gap: 0 0.6rem;
     text-align: left;
     min-height: var(--drd-tap);
+  }
+  .conflict-block {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin-top: 0.4rem;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .step button {
+    min-height: var(--btn);
+    min-width: var(--btn);
+    box-sizing: border-box;
+    padding: 0.2rem;
+  }
+  .num {
+    min-width: 1.6rem;
+    text-align: center;
+  }
+  .sum.conflict {
+    color: var(--drd-accent);
   }
   .sum.low {
     color: var(--drd-accent);

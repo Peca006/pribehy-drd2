@@ -24,7 +24,13 @@
     effectiveAttributes,
     emptyBonus,
     loadAdvantage,
+    loadThreat,
+    saveThreat,
+    DEFAULT_THREAT,
     MAX_ADVANTAGE,
+    clampThreat,
+    MIN_THREAT,
+    MAX_THREAT,
     loadBonus,
     loadSpent,
     payResources,
@@ -83,6 +89,7 @@
     reviews = params[0] ? loadReviews(params[0]) : { status: {} }
     bonus = params[0] ? loadBonus(params[0]) : emptyBonus()
     advantage = params[0] ? loadAdvantage(params[0]) : 0
+    threat = params[0] ? loadThreat(params[0]) : DEFAULT_THREAT
     spent = params[0] ? loadSpent(params[0]) : { Tělo: 0, Duše: 0, Vliv: 0 }
   }
   onMount(load)
@@ -156,6 +163,16 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     setBonus(r.bonus)
     setAdvantage(r.advantage)
     return true
+  }
+  let threat = $state(DEFAULT_THREAT)
+  const setThreat = (n: number) => {
+    threat = clampThreat(n)
+    if (current) saveThreat(current.id, threat)
+  }
+  /** Konec konfliktu: Ohrožení se vrací na výchozí a nespotřebovaná Výhoda propadá. */
+  function endConflict() {
+    setThreat(DEFAULT_THREAT)
+    setAdvantage(0)
   }
   let advantage = $state(0)
   const setAdvantage = (n: number) => {
@@ -237,6 +254,11 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
         onspent={setSpent}
         {bonus}
         onbonus={setBonus}
+        {threat}
+        onthreat={setThreat}
+        {advantage}
+        onadvantage={setAdvantage}
+        onend={endConflict}
         onscar={(a) => (scarFor = a)}
       />{/key}
   </div>
@@ -270,6 +292,8 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
         {bonus}
         {advantage}
         onadvantage={setAdvantage}
+        {threat}
+        onthreat={setThreat}
         {pay}
         onscar={(a) => (scarFor = a)}
       />{/key}

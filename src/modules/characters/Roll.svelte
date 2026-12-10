@@ -9,11 +9,9 @@
     effectiveAttributes,
     clampThreat,
     DEFAULT_THREAT,
-    loadThreat,
     MAX_ADVANTAGE,
     MAX_THREAT,
     MIN_THREAT,
-    saveThreat,
     type Bonus,
     type Spent,
   } from '../../core/character/play'
@@ -49,6 +47,8 @@
     bonus,
     advantage,
     onadvantage,
+    threat,
+    onthreat,
     pay,
     onscar,
   }: {
@@ -58,6 +58,9 @@
     bonus: Bonus
     advantage: number
     onadvantage: (n: number) => void
+    /** Ohrožení a Výhoda se ovládají u Zdrojů; tady se jen čtou a Ohrožení roste vyčerpáním */
+    threat: number
+    onthreat: (n: number) => void
     /** zaplatí Zdroje vlastnosti; vrací, zda na to postava měla */
     pay: (a: Attribute, n: number) => boolean
     onscar: (a: Attribute) => void
@@ -66,8 +69,6 @@
   type Outcome = 'vycerpano' | 'prijato' | 'bezreakce' | undefined
 
   // komponenta se pro každou postavu vytváří znovu (`{#key}` u volající stránky)
-  // svelte-ignore state_referenced_locally
-  let threat = $state(loadThreat(id))
   let kind = $state<Kind>('zkouska')
   let dice = $state<Dice>([0, 0])
   let used = $state<string[]>([])
@@ -193,10 +194,7 @@
     kind = k
     reset()
   }
-  function setThreat(n: number) {
-    threat = clampThreat(n)
-    saveThreat(id, threat)
-  }
+  const setThreat = (n: number) => onthreat(clampThreat(n))
   function exhaust() {
     if (!pay(payAttr, cost)) return
     paid = cost
@@ -216,14 +214,6 @@
     })
     queueMicrotask(() => document.getElementById('roll-panel')?.scrollIntoView({ block: 'start' }))
   })
-  /** Konec konfliktu: Ohrožení se vrací na výchozí a nespotřebovaná Výhoda propadá. */
-  function endConflict() {
-    setThreat(DEFAULT_THREAT)
-    onadvantage(0)
-    manual = false
-    dice = [0, 0]
-    reset()
-  }
   let helpOpen = $state(false)
 </script>
 
@@ -513,65 +503,6 @@
 
   <Guide />
 
-  <div class="threat">
-    <span>Ohrožení</span>
-    <button
-      onclick={() => setThreat(threat - 1)}
-      disabled={threat <= MIN_THREAT}
-      aria-label="Snížit Ohrožení">−</button
-    >
-    <input
-      class="num"
-      type="number"
-      inputmode="numeric"
-      min={MIN_THREAT}
-      max={MAX_THREAT}
-      value={threat}
-      onchange={(e) => {
-        setThreat(e.currentTarget.valueAsNumber)
-        e.currentTarget.value = String(threat)
-      }}
-      aria-label="Ohrožení"
-    />
-    <button
-      onclick={() => setThreat(threat + 1)}
-      disabled={threat >= MAX_THREAT}
-      aria-label="Zvýšit Ohrožení">+</button
-    >
-  </div>
-  <div class="threat">
-    <span>Výhoda</span>
-    <button
-      onclick={() => onadvantage(advantage - 1)}
-      disabled={advantage === 0}
-      aria-label="Ubrat Výhodu">−</button
-    >
-    <input
-      class="num"
-      type="number"
-      inputmode="numeric"
-      min="0"
-      max={MAX_ADVANTAGE}
-      value={advantage}
-      onchange={(e) => {
-        const n = e.currentTarget.valueAsNumber
-        onadvantage(Math.min(MAX_ADVANTAGE, Math.max(0, Number.isFinite(n) ? Math.floor(n) : 0)))
-        e.currentTarget.value = String(advantage)
-      }}
-      aria-label="Výhoda"
-    />
-    <button
-      onclick={() => onadvantage(advantage + 1)}
-      disabled={advantage >= MAX_ADVANTAGE}
-      aria-label="Přidat Výhodu">+</button
-    >
-  </div>
-  {#if threat !== DEFAULT_THREAT || advantage > 0}
-    <p class="muted">
-      Po skončení konfliktu vraťte Ohrožení na {DEFAULT_THREAT}, Výhoda propadá.
-      <button onclick={endConflict}>Konec konfliktu</button>
-    </p>
-  {/if}
 </section>
 
 <style>
@@ -634,17 +565,5 @@
   .count {
     min-width: 2rem;
     text-align: center;
-  }
-  .num {
-    width: 3.2rem;
-    text-align: center;
-    padding: 0.3rem 0.2rem;
-    -moz-appearance: textfield;
-    appearance: textfield;
-  }
-  .num::-webkit-inner-spin-button,
-  .num::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
   }
 </style>
