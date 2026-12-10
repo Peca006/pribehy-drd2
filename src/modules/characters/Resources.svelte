@@ -56,7 +56,7 @@
   const max = $derived(effectiveAttributes(character))
   // počet sloupců políček podle nejvyššího zdroje (po třech nad sebou), aby řádky i tlačítko Obnovit lícovaly
   const cols = $derived(
-    Math.max(1, ...ATTRIBUTES.map((a) => Math.ceil((character.attributes[a] + bonus[a]) / 3))),
+    Math.max(1, ...ATTRIBUTES.map((a) => Math.ceil(character.attributes[a] / 3))),
   )
   const left = (a: (typeof ATTRIBUTES)[number]) => Math.max(0, max[a] - spent[a])
 
@@ -97,7 +97,8 @@
       {#if !settings.resourcesOpen}
         {#each ATTRIBUTES as a}
           <span class="sum" class:low={left(a) + bonus[a] === 0}
-            >{a} <strong>{left(a) + bonus[a]}</strong><span class="muted">/{max[a]}</span></span
+            >{a} <strong>{left(a) + bonus[a]}</strong><span class="muted">/{character.attributes[a]}</span
+            >{#if character.attributes[a] > max[a]}<span class="scarn">/{character.attributes[a] - max[a]}</span>{/if}</span
           >
         {/each}
         <span class="sum" class:conflict={threat !== DEFAULT_THREAT}
@@ -142,8 +143,9 @@
             <button
               class="plain count"
               onclick={() => onscar(a)}
-              aria-label={`${a}: ${left(a)} z ${max[a]}. Zasadit jizvu`}
-              >{left(a)}<span class="muted"> / {max[a]}</span>{#if bonus[a]}<span class="bonus">
+              aria-label={`${a}: ${left(a)} z ${character.attributes[a]}${blocked > 0 ? `, zjizveno ${blocked}` : ""}. Zasadit jizvu`}
+              >{left(a)}<span class="muted">/{character.attributes[a]}</span
+              >{#if blocked > 0}<span class="scarn">/{blocked}</span>{/if}{#if bonus[a]}<span class="bonus">
                   +{bonus[a]}</span
                 >{/if}</button
             >
@@ -160,7 +162,6 @@
               >
                 {#each { length: max[a] } as _, i}<span class:used={i >= left(a)}></span>{/each}
                 {#each { length: blocked } as _}<span class="blocked"></span>{/each}
-                {#each { length: bonus[a] } as _}<span class="bonusbox"></span>{/each}
               </button>
             {/if}
           </div>
@@ -284,7 +285,7 @@
   }
   .row {
     display: grid;
-    grid-template-columns: 5.2rem 2.4rem 3.2rem 2.4rem calc(
+    grid-template-columns: 5.2rem 2.4rem 5.6rem 2.4rem calc(
         var(--cols) * var(--box) + (var(--cols) - 1) * var(--gap)
       );
     gap: 0.25rem;
@@ -292,7 +293,7 @@
     margin: 0.7rem 0;
   }
   .numbers .row {
-    grid-template-columns: auto 2.4rem 3.2rem 2.4rem;
+    grid-template-columns: auto 2.4rem 5.6rem 2.4rem;
   }
   .row button:not(.plain) {
     padding: 0.2rem;
@@ -331,12 +332,15 @@
   .bonus {
     color: var(--drd-accent);
   }
+  /* celkové zjizvení: stejná barva jako křížky v mřížce */
+  .scarn {
+    color: var(--drd-border);
+  }
+  .count {
+    white-space: nowrap;
+  }
   .bonusnote {
     color: var(--drd-accent);
-  }
-  .boxes span.bonusbox {
-    background: transparent;
-    border: 2px dashed var(--drd-accent);
   }
   .boxes span.used {
     background: transparent;
