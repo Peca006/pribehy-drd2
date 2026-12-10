@@ -2,6 +2,11 @@
   import HelpButton from '../../ui/HelpButton.svelte'
   import HelpPanel from '../../ui/HelpPanel.svelte'
   import RestDialog from './RestDialog.svelte'
+  import {
+    setResourcesOpen,
+    setResourcesView,
+    settings,
+  } from '../../core/settings.svelte'
   import { ATTRIBUTES, type Character } from '../../core/character/model'
   import type { Attribute } from '../../core/content/schema'
   import {
@@ -50,56 +55,97 @@
 </script>
 
 <section class="panel" aria-label="Zdroje">
-  <div class="inner" style:--cols={cols}>
-    <div class="head">
-      <span><strong>Zdroje</strong> <HelpButton bind:open={helpOpen} label="Nápověda: Zdroje" /></span>
-      <button onclick={() => (restOpen = true)}>Odpočinek</button>
-    </div>
-    <HelpPanel topic="zdroje" open={helpOpen} />
-    {#if restOpen}
-      <RestDialog
-        {character}
-        {spent}
-        onrest={onspent}
-        onfull={rest}
-        onclose={() => (restOpen = false)}
-      />
+  {#if restOpen}
+    <RestDialog
+      {character}
+      {spent}
+      onrest={onspent}
+      onfull={rest}
+      onclose={() => (restOpen = false)}
+    />
+  {/if}
+  <div class="head">
+    <button
+      class="plain toggle"
+      aria-expanded={settings.resourcesOpen}
+      aria-controls="zdroje-telo"
+      onclick={() => setResourcesOpen(!settings.resourcesOpen)}
+    >
+      <span class="chev" aria-hidden="true">{settings.resourcesOpen ? '▾' : '▸'}</span>
+      <strong>Zdroje</strong>
+      {#if !settings.resourcesOpen}
+        {#each ATTRIBUTES as a}
+          <span class="sum" class:low={left(a) + bonus[a] === 0}
+            >{a} <strong>{left(a) + bonus[a]}</strong><span class="muted">/{max[a]}</span></span
+          >
+        {/each}
+      {/if}
+    </button>
+    {#if settings.resourcesOpen}
+      <HelpButton bind:open={helpOpen} label="Nápověda: Zdroje" />
+      <button
+        class="view"
+        onclick={() => setResourcesView(settings.resourcesView === 'boxes' ? 'numbers' : 'boxes')}
+        >{settings.resourcesView === 'boxes' ? 'Čísla' : 'Políčka'}</button
+      >
     {/if}
-    {#each ATTRIBUTES as a}
-      {@const blocked = character.attributes[a] - max[a]}
-      <div class="row">
-        <span class="name">{a}</span>
-        <button
-          onclick={() => change(a, 1)}
-          disabled={left(a) + bonus[a] === 0}
-          aria-label={`Čerpat ${a}`}>−</button
-        >
-        <button
-          class="plain count"
-          onclick={() => onscar(a)}
-          aria-label={`${a}: ${left(a)} z ${max[a]}. Zasadit jizvu`}
-          >{left(a)}<span class="muted"> / {max[a]}</span>{#if bonus[a]}<span class="bonus">
-              +{bonus[a]}</span
-            >{/if}</button
-        >
-        <button onclick={() => change(a, -1)} disabled={spent[a] === 0} aria-label={`Obnovit ${a}`}
-          >+</button
-        >
-        <button class="plain boxes" onclick={() => onscar(a)} aria-label={`Zasadit jizvu (${a})`}>
-          {#each { length: max[a] } as _, i}<span class:used={i >= left(a)}></span>{/each}
-          {#each { length: blocked } as _}<span class="blocked"></span>{/each}
-          {#each { length: bonus[a] } as _}<span class="bonusbox"></span>{/each}
-        </button>
-      </div>
-    {/each}
+    <button class="rest" onclick={() => (restOpen = true)}>Odpočinek</button>
   </div>
+  {#if settings.resourcesOpen}
+    <div id="zdroje-telo">
+      <HelpPanel topic="zdroje" open={helpOpen} />
+      <div
+        class="inner"
+        class:numbers={settings.resourcesView === 'numbers'}
+        style:--cols={cols}
+      >
+        {#each ATTRIBUTES as a}
+          {@const blocked = character.attributes[a] - max[a]}
+          <div class="row">
+            <span class="name">{a}</span>
+            <button
+              onclick={() => change(a, 1)}
+              disabled={left(a) + bonus[a] === 0}
+              aria-label={`Čerpat ${a}`}>−</button
+            >
+            <button
+              class="plain count"
+              onclick={() => onscar(a)}
+              aria-label={`${a}: ${left(a)} z ${max[a]}. Zasadit jizvu`}
+              >{left(a)}<span class="muted"> / {max[a]}</span>{#if bonus[a]}<span class="bonus">
+                  +{bonus[a]}</span
+                >{/if}</button
+            >
+            <button
+              onclick={() => change(a, -1)}
+              disabled={spent[a] === 0}
+              aria-label={`Obnovit ${a}`}>+</button
+            >
+            {#if settings.resourcesView === 'boxes'}
+              <button
+                class="plain boxes"
+                onclick={() => onscar(a)}
+                aria-label={`Zasadit jizvu (${a})`}
+              >
+                {#each { length: max[a] } as _, i}<span class:used={i >= left(a)}></span>{/each}
+                {#each { length: blocked } as _}<span class="blocked"></span>{/each}
+                {#each { length: bonus[a] } as _}<span class="bonusbox"></span>{/each}
+              </button>
+            {/if}
+          </div>
+        {/each}
+      </div>
+    </div>
+  {/if}
   {#if ATTRIBUTES.some((a) => bonus[a] > 0)}
     <p class="bonusnote" role="status">
       Zdroje z jizvy propadnou, pokud je neutratíte v téže akci.
       <button onclick={() => onbonus(emptyBonus())}>Zahodit</button>
     </p>
   {/if}
-  {#if character.scars.length}
+  {#if !settings.resourcesOpen}
+    <!-- sbaleno: bez vysvětlivek -->
+  {:else if character.scars.length}
     <p class="muted">
       Zkřížená políčka jsou zablokovaná jizvami. Klepnutím na hodnotu nebo políčka zasadíte jizvu.
     </p>
@@ -109,27 +155,63 @@
 </section>
 
 <style>
+  /* tři políčka nad sebou dají přesně výšku tlačítka −/+ (--btn) */
+  section {
+    --gap: 2px;
+    --btn: calc(var(--drd-tap) + 8px);
+    --box: calc((var(--btn) - 2 * var(--gap)) / 3);
+  }
   .inner {
     width: fit-content;
     max-width: 100%;
   }
+  .inner.numbers {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+  }
   .head {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+  .toggle {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+    text-align: left;
+    min-height: var(--drd-tap);
+  }
+  .sum.low {
+    color: var(--drd-accent);
+  }
+  .rest,
+  .view {
+    margin-left: auto;
+  }
+  .view + .rest {
+    margin-left: 0;
   }
   .row {
     display: grid;
     grid-template-columns: 2.9rem 2.4rem 3.2rem 2.4rem calc(
-        var(--cols) * 0.8rem + (var(--cols) - 1) * 3px
+        var(--cols) * var(--box) + (var(--cols) - 1) * var(--gap)
       );
     gap: 0.25rem;
     align-items: center;
     margin: 0.7rem 0;
   }
+  .numbers .row {
+    grid-template-columns: auto 2.4rem 3.2rem 2.4rem;
+  }
   .row button:not(.plain) {
     padding: 0.2rem;
+    min-height: var(--btn);
+    box-sizing: border-box;
   }
   .plain {
     background: none;
@@ -144,16 +226,16 @@
   }
   .boxes {
     display: grid;
-    grid-template-rows: repeat(3, 0.8rem);
+    grid-template-rows: repeat(3, var(--box));
     grid-auto-flow: column;
-    grid-auto-columns: 0.8rem;
-    gap: 3px;
+    grid-auto-columns: var(--box);
+    gap: var(--gap);
     align-content: center;
     justify-content: start;
   }
   .boxes span {
-    width: 0.8rem;
-    height: 0.8rem;
+    width: var(--box);
+    height: var(--box);
     border: 1px solid var(--drd-accent);
     background: var(--drd-accent);
   }

@@ -13,6 +13,7 @@ test('běžný odpočinek rozdělí zadaný počet a kvalitní obnoví vše', as
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
 
   const res = page.getByRole('region', { name: 'Zdroje' })
+  await res.getByRole('button', { name: /Zdroje/ }).first().click() // rozbalit
   for (let i = 0; i < 4; i++) await res.getByRole('button', { name: 'Čerpat Tělo' }).click()
   const odpocinek = res.getByRole('button', { name: 'Odpočinek' })
   await odpocinek.click()

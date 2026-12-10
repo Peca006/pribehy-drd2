@@ -22,6 +22,10 @@ interface Settings {
   header: 'skin' | 'off'
   /** velikost ovládacích prvků: `skin` = podle Hávu */
   density: Density
+  /** Zdroje postavy: rozbalené (s tlačítky − / +), nebo sbalené do jednoho řádku */
+  resourcesOpen: boolean
+  /** Zdroje postavy: zlatá políčka, nebo jen čísla vedle sebe */
+  resourcesView: 'boxes' | 'numbers'
   /** zobrazit pokusné funkce (zkouška zvuku, WebRTC) ve Sluji */
   experimental: boolean
   /** poslední zvolená předvolba lišty (hráč, Průvodce, obojí) */
@@ -57,7 +61,7 @@ function renameKnihovna(raw: unknown): unknown {
 }
 
 function load(): Settings {
-  const s: Settings = { termLinks: 'first', author: 'hráč', skin: DEFAULT_SKIN, tabbar: defaultTabbar(), navPosition: 'skin', header: 'skin', density: 'standard', experimental: false, role: 'both' }
+  const s: Settings = { termLinks: 'first', author: 'hráč', skin: DEFAULT_SKIN, tabbar: defaultTabbar(), navPosition: 'skin', header: 'skin', density: 'standard', resourcesOpen: false, resourcesView: 'boxes', experimental: false, role: 'both' }
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}')
     if (isLinkMode(raw.termLinks)) s.termLinks = raw.termLinks
@@ -68,6 +72,8 @@ function load(): Settings {
     if ((NAV_POSITIONS as readonly string[]).includes(raw.navPosition)) s.navPosition = raw.navPosition
     if (raw.header === 'off') s.header = 'off'
     if (isDensity(raw.density)) s.density = raw.density
+    if (raw.resourcesOpen === true) s.resourcesOpen = true
+    if (raw.resourcesView === 'numbers') s.resourcesView = 'numbers'
     if (raw.experimental === true) s.experimental = true
     if (raw.role === 'player' || raw.role === 'guide') s.role = raw.role
     const bar = parseTabbar(raw.tabbarIntro === TABBAR_INTRO ? raw.tabbar : renameKnihovna(raw.tabbar))
@@ -97,6 +103,8 @@ function save() {
         navPosition: settings.navPosition,
         header: settings.header,
         density: settings.density,
+        resourcesOpen: settings.resourcesOpen,
+        resourcesView: settings.resourcesView,
         experimental: settings.experimental,
         role: settings.role,
       }),
@@ -141,6 +149,16 @@ export function setHeader(h: 'skin' | 'off') {
 
 export function setDensity(d: Density) {
   settings.density = isDensity(d) ? d : 'standard'
+  save()
+}
+
+export function setResourcesOpen(open: boolean) {
+  settings.resourcesOpen = open === true
+  save()
+}
+
+export function setResourcesView(v: 'boxes' | 'numbers') {
+  settings.resourcesView = v === 'numbers' ? 'numbers' : 'boxes'
   save()
 }
 

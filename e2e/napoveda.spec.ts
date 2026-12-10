@@ -14,6 +14,7 @@ test('nápověda u přehledu postavy a v dialogu', async ({ page }) => {
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
 
   // Zdroje: panel se otevře a zavře, odkaz míří do SRD (balíček v testu není)
+  await page.getByRole('region', { name: 'Zdroje' }).getByRole('button', { name: /Zdroje/ }).first().click() // rozbalit
   const zdroje = page.getByRole('button', { name: 'Nápověda: Zdroje' })
   await expect(zdroje).toHaveAttribute('aria-expanded', 'false')
   await zdroje.click()

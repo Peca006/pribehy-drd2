@@ -2,7 +2,7 @@
   import PageHeader from '../../ui/PageHeader.svelte'
   import HelpHeading from '../../ui/HelpHeading.svelte'
   import { DENSITIES, DENSITY_LABELS, type Density } from '../../core/density'
-  import { setAuthor, setDensity, setExperimental, settings } from '../../core/settings.svelte'
+  import { setAuthor, setDensity, setExperimental, setResourcesView, settings } from '../../core/settings.svelte'
   import LinkModeSelect from '../../ui/LinkModeSelect.svelte'
   import TabbarSettings from './TabbarSettings.svelte'
 
@@ -26,6 +26,16 @@
     <span class="muted">Velikost ovládacích prvků:</span>
     <select value={settings.density} onchange={(e) => setDensity(e.currentTarget.value as Density)}>
       {#each DENSITIES as d}<option value={d}>{DENSITY_LABELS[d]}</option>{/each}
+    </select>
+  </label>
+  <label>
+    <span class="muted">Zdroje postavy:</span>
+    <select
+      value={settings.resourcesView}
+      onchange={(e) => setResourcesView(e.currentTarget.value as 'boxes' | 'numbers')}
+    >
+      <option value="boxes">Zlatá políčka</option>
+      <option value="numbers">Jen čísla</option>
     </select>
   </label>
   <label class="check">
