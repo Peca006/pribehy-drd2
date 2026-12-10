@@ -46,6 +46,7 @@
   import { XP_PER_ADVANCEMENT } from '../../core/character/advance'
   import CharacterEditor from './CharacterEditor.svelte'
   import CharacterImages from './CharacterImages.svelte'
+  import Portrait from './Portrait.svelte'
   import CheckList from './CheckList.svelte'
   import HealDialog from './HealDialog.svelte'
   import History from './History.svelte'
@@ -74,6 +75,14 @@
   ] as const
   const part = $derived(PARTS.find((p) => p.id === params[1])?.id ?? 'hra')
   let menuOpen = $state(false)
+  // Na počítači (≥ 900 px) místo přepínače částí dva sloupce: Hra vlevo, Výbava a Deník vpravo
+  const mq = matchMedia('(min-width: 900px)')
+  let wide = $state(mq.matches)
+  $effect(() => {
+    const on = () => (wide = mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  })
 
   let logs = $state<CharacterLog[]>([])
   let current = $state<CharacterLog | undefined>(undefined)
@@ -219,8 +228,10 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
 {:else if params[1] === 'uprav' && params[0]}
   <CharacterEditor id={params[0]} />
 {:else if c && current}
+  <div class="detail" class:wide>
   <nav><a class="btn" href="#/postavy"><Arrow dir="left" /> Postavy</a></nav>
   <div class="title">
+    {#key current.id}<Portrait characterId={current.id} name={c.name} />{/key}
     <h1>{c.name}</h1>
     <details class="menu" bind:open={menuOpen}>
       <summary aria-label={canAdvance ? 'Akce postavy (lze vylepšit)' : 'Akce postavy'}
@@ -258,9 +269,10 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
         onadvantage={setAdvantage}
         onend={endConflict}
         onscar={(a) => (scarFor = a)}
+        onheal={rawChange}
       />{/key}
   </div>
-  <div class="tabs" role="tablist" aria-label="Části postavy">
+  <div class="tabs" role="tablist" hidden={wide} aria-label="Části postavy">
     {#each PARTS as p (p.id)}
       <a
         role="tab"
@@ -282,7 +294,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     />
   {/if}
 
-  {#if part === 'hra'}
+  {#snippet hra(current: CharacterLog)}
     {#key current.id}<Roll
         character={c}
         {spent}
@@ -362,7 +374,8 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
         <p>{c.trait.startsWith('rys:') ? c.trait.slice(4) : c.trait}</p>
       {/if}
     {/if}
-  {:else if part === 'vybava'}
+  {/snippet}
+  {#snippet vybava(current: CharacterLog)}
     <h2>Výbava</h2>
     <ul>
       {#each c.equipment as e}<li>{e}</li>{/each}
@@ -377,7 +390,8 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     {#if craftOpen}
       <CraftDialog character={c} onsave={crafted} onclose={() => (craftOpen = false)} />
     {/if}
-  {:else}
+  {/snippet}
+  {#snippet denik(current: CharacterLog)}
     {#key current.id}<CharacterImages characterId={current.id} name={c.name} />{/key}
     <p class="muted">Body zkušeností: {c.xp} (12 = jedno zlepšení)</p>
     {#if c.heroStory}<h2>Jak se stal hrdinou</h2>
@@ -393,7 +407,17 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
       <summary><strong>Historie změn</strong></summary>
       <History log={current} status={reviews.status} onrevert={revert} />
     </details>
-  {/if}
+  {/snippet}
+
+  {#if wide}
+    <div class="cols">
+      <div>{@render hra(current)}</div>
+      <div>{@render vybava(current)}{@render denik(current)}</div>
+    </div>
+  {:else if part === 'hra'}{@render hra(current)}
+  {:else if part === 'vybava'}{@render vybava(current)}
+  {:else}{@render denik(current)}{/if}
+  </div>
 {:else if params[0]}
   <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>
 {:else}
@@ -418,6 +442,22 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
 {/if}
 
 <style>
+  .detail.wide {
+    width: min(72rem, calc(100vw - 2 * var(--drd-gap)));
+    margin-inline: calc((100% - min(72rem, calc(100vw - 2 * var(--drd-gap)))) / 2);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--drd-gap) calc(2 * var(--drd-gap));
+    align-items: start;
+  }
+  .cols > div {
+    min-width: 0;
+  }
+  .tabs[hidden] {
+    display: none;
+  }
   nav {
     margin-bottom: var(--drd-gap);
   }
@@ -440,6 +480,8 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
   }
   .title h1 {
     margin: 0;
+    flex: 1;
+    min-width: 0;
   }
   .menu {
     position: relative;
