@@ -113,7 +113,7 @@
     </p>
   {:else}
     <p class="muted">
-      Kvalitní odpočinek obnoví všechny Zdroje do zdatnosti sníženě o Jizvy a zahodí dočasné Zdroje.
+      Kvalitní odpočinek obnoví všechny Zdroje do zdatnosti sníženě o Jizvy.
     </p>
     {#if character.scars.length}
       <p>Zahojilo se něco mezi výpravami?</p>
