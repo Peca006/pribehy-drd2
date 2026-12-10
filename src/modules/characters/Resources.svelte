@@ -34,6 +34,7 @@
     onadvantage,
     onend,
     onscar,
+    onheal,
   }: {
     character: Character
     spent: Spent
@@ -47,6 +48,8 @@
     onadvantage: (n: number) => void
     onend: () => void
     onscar: (a: Attribute) => void
+    /** hojení Jizev při odpočinku mezi výpravami (zápis do deníku) */
+    onheal: (next: Character, note: string) => void | Promise<void>
   } = $props()
   const inConflict = $derived(threat !== DEFAULT_THREAT || advantage > 0)
 
@@ -77,6 +80,7 @@
       {spent}
       onrest={onspent}
       onfull={rest}
+      {onheal}
       onclose={() => (restOpen = false)}
     />
   {/if}

@@ -269,6 +269,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
         onadvantage={setAdvantage}
         onend={endConflict}
         onscar={(a) => (scarFor = a)}
+        onheal={rawChange}
       />{/key}
   </div>
   <div class="tabs" role="tablist" hidden={wide} aria-label="Části postavy">
