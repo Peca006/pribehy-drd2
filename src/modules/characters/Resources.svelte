@@ -109,7 +109,8 @@
         {#each ATTRIBUTES as a}
           <span class="sum" class:low={left(a) + bonus[a] === 0}
             >{a} <strong>{left(a) + bonus[a]}</strong><span class="muted">/{character.attributes[a]}</span
-            ><span class="scarn">/{character.attributes[a] - max[a]}</span></span
+            ><span class="scarn">/{character.attributes[a] - max[a]}</span
+            >{#if bonus[a]}<span class="bonus"> +{bonus[a]}</span>{/if}</span
           >
         {/each}
         <span class="sum" class:conflict={advantage > 0}

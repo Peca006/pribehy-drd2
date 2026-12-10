@@ -20,13 +20,16 @@ export const initialManeuver = (): ManeuverState => ({ manPaid: false, manMsg: '
 /** Nová akce: manévr se znovu neplatí a nic z předchozí akce nezůstává (volba manévru a postih se zachovají). */
 export const newActionManeuver = (s: ManeuverState): ManeuverState => ({ ...s, manPaid: false, manMsg: '', extra: 0 })
 
-/** Volba nebo zrušení manévru. Zaplacený manévr se nemění; Přesně vypne postih. */
+/**
+ * Volba nebo zrušení manévru. Přesně vypne postih. Zaplacený manévr zůstane zaplacený; zvolíš-li jiný, platí se zvlášť
+ * (kolik manévrů v akci smí být, si hráči hlídají sami).
+ */
 export function pickManeuver(s: ManeuverState, id: ManeuverId): ManeuverState {
-  if (s.manPaid) return s
+  if (s.manPaid && s.man === id) return s
   const man = s.man === id ? undefined : id
   const inaccurate = man === 'presne' ? false : s.inaccurate
   const extra = man !== 'presne' && !inaccurate ? 0 : s.extra
-  return { ...s, man, inaccurate, extra, manMsg: '' }
+  return { ...s, man, manPaid: false, inaccurate, extra, manMsg: '' }
 }
 
 /** Přepnutí postihu Nepřesně: vypne Přesně a při vypnutí postihu bez Přesně zahodí třetí kostku. */
