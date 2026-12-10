@@ -237,6 +237,12 @@
   .toggle.grow {
     flex: 1;
   }
+  /* úzké okno: sbalené zůstatky mají celý řádek, tlačítka se řadí pod ně */
+  @media (max-width: 30rem) {
+    .toggle.grow {
+      flex-basis: 100%;
+    }
+  }
   .tools {
     margin-left: auto;
     display: flex;
