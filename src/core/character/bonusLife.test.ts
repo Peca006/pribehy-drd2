@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { freshLife, onActionStart, onScarBonus, type BonusLife } from './bonusLife'
+import { freshLife, onActionEnd, onActionStart, onScarBonus, type BonusLife } from './bonusLife'
 import { emptyBonus, payResources, type Bonus, type Spent } from './play'
 
 const max = { Tělo: 3, Duše: 3, Vliv: 3 }
@@ -66,5 +66,22 @@ describe('životnost dočasných Zdrojů z Jizvy', () => {
     const r2 = payResources(spentAll, zjizv(emptyBonus(), 2), max, 'Tělo', 2, 1)!
     expect(r2.advantage).toBe(0)
     expect(r2.bonus.Tělo).toBe(1)
+  })
+
+  it('Konec akce zahodí bonus hned a Jizva po něm patří příští akci', () => {
+    let life: BonusLife = freshLife()
+    let bonus = zjizv(emptyBonus(), 3)
+    life = onScarBonus(life)
+    life = onActionStart(life, bonus).life // akce 1
+    ;({ life, bonus } = onActionEnd(life))
+    expect(bonus).toEqual(emptyBonus())
+    // Jizva mezi akcemi: přežije hod akce 2 (manévr před hodem se z ní dá zaplatit)
+    bonus = zjizv(bonus, 2)
+    life = onScarBonus(life)
+    ;({ life, bonus } = onActionStart(life, bonus)) // akce 2
+    expect(bonus.Tělo).toBe(2)
+    // a propadne hodem akce 3
+    ;({ bonus } = onActionStart(life, bonus))
+    expect(bonus).toEqual(emptyBonus())
   })
 })

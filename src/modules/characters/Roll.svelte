@@ -49,6 +49,7 @@
     pay,
     onscar,
     onactionstart,
+    onactionend,
   }: {
     character: Character
     spent: Spent
@@ -63,6 +64,8 @@
     onscar: (a: Attribute) => void
     /** začíná nová akce (hod): dočasné Zdroje z Jizvy z dřívější akce propadají */
     onactionstart: () => void
+    /** hráč akci výslovně ukončil: dočasné Zdroje z Jizvy propadají */
+    onactionend: () => void
   } = $props()
 
   type Outcome = 'vycerpano' | 'prijato' | 'bezreakce' | undefined
@@ -141,6 +144,16 @@
   function newAction() {
     reset()
     setManeuverState(newActionManeuver(maneuverState()))
+  }
+  /** Konec akce: propadnou dočasné Zdroje z Jizvy a panel se vyčistí pro další akci. */
+  function endAction() {
+    onactionend()
+    newAction()
+    dice = [0, 0]
+    extra = 0
+    manual = false
+    intent = ''
+    used = []
   }
   function payManeuver(): boolean {
     const r = payManeuverStep(maneuverState(), payAttr, pay)
@@ -308,6 +321,9 @@
     <div class="rollrow">
       <button class="primary roll" onclick={roll} disabled={locked}>Hodit</button>
       {#if !showDice}<button onclick={() => (manual = true)}>Zadat z kostek</button>{/if}
+      <button onclick={endAction} title="Dočasné Zdroje z Jizvy propadnou a Hod se vyčistí pro další akci"
+        >Konec akce</button
+      >
     </div>
     <div class="dice">
       {#if showDice}

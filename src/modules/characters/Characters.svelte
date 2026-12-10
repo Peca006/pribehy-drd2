@@ -58,7 +58,7 @@
   import Traps from './Traps.svelte'
   import RawMaterials from './RawMaterials.svelte'
   import Roll from './Roll.svelte'
-  import { freshLife, onActionStart, onScarBonus } from '../../core/character/bonusLife'
+  import { freshLife, onActionEnd, onActionStart, onScarBonus } from '../../core/character/bonusLife'
   import ScarDialog from './ScarDialog.svelte'
   import Resources from './Resources.svelte'
   import ImportPanel from './ImportPanel.svelte'
@@ -191,6 +191,11 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
   let bonus = $state<Bonus>(emptyBonus())
   /** kdy propadne dočasný Zdroj z Jizvy: s hodem další akce (viz `bonusLife.ts`) */
   let bonusLife = freshLife()
+  function actionEnd() {
+    const r = onActionEnd(bonusLife)
+    bonusLife = r.life
+    setBonus(r.bonus)
+  }
   function actionStart() {
     const r = onActionStart(bonusLife, bonus)
     bonusLife = r.life
@@ -318,6 +323,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
         {pay}
         onscar={(a) => (scarFor = a)}
         onactionstart={actionStart}
+        onactionend={actionEnd}
       />{/key}
 
     {#if c.scars.length}
