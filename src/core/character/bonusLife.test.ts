@@ -54,7 +54,7 @@ describe('životnost dočasných Zdrojů z Jizvy', () => {
   })
 
   it('po obnovení stránky se uložený bonus bere jako patřící první akci', () => {
-    let life: BonusLife = freshLife()
+    const life: BonusLife = freshLife()
     let bonus = zjizv(emptyBonus(), 2)
     ;(bonus = onActionStart(life, bonus).bonus)
     expect(bonus.Tělo).toBe(2)
