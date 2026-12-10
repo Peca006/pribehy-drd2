@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openPart } from './helpers.js'
 
 // Nápověda „?“ u pomůcek: panel pod prvkem, přepínání, odkaz do SRD bez balíčku, nápověda v dialogu.
 
@@ -25,17 +26,19 @@ test('nápověda u přehledu postavy a v dialogu', async ({ page }) => {
   await zdroje.click()
   await expect(panel).toBeHidden()
 
-  // Hotovost, Suroviny a Hod mají každé svůj panel
-  for (const [tlacitko, text] of [
-    ['Nápověda: Hotovost', 'Dukáty, groše a haléře'],
-    ['Nápověda: Suroviny', 'Druhá „měna“'],
-    ['Nápověda: Hod', 'Hod 2k6'],
+  // Hotovost a Suroviny jsou ve Výbavě, Hod ve Hře; každé má svůj panel
+  for (const [cast, tlacitko, text] of [
+    ['Výbava', 'Nápověda: Hotovost', 'Dukáty, groše a haléře'],
+    ['Výbava', 'Nápověda: Suroviny', 'Druhá „měna“'],
+    ['Hra', 'Nápověda: Hod', 'Hod 2k6'],
   ] as const) {
+    await openPart(page, cast)
     await page.getByRole('button', { name: tlacitko }).click()
     await expect(page.getByRole('region', { name: tlacitko })).toContainText(text)
   }
 
   // dialog Kouzlo: vlastní „?“ s nápovědou ke kouzlům
+  await openPart(page, 'Výbava')
   await page.getByRole('button', { name: 'Seslat / nové…' }).click()
   const dlg = page.getByRole('dialog', { name: 'Kouzlo' })
   await dlg.getByRole('button', { name: 'Nápověda: Kouzlo' }).click()

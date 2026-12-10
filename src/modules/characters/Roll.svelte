@@ -204,16 +204,17 @@
     outcome = 'vycerpano'
   }
   // žádost z výroby nebo nástrah: záměr a druh se předvyplní, Ohrožení zůstává podle trackeru
-  let seenRequest = rollRequest.n
+  // (panel se může vykreslit až po žádosti, když se kvůli ní přepne část Hra; `done` hlídá, aby se převzala jen jednou)
   $effect(() => {
     const n = rollRequest.n
-    if (n === seenRequest) return
-    seenRequest = n
+    if (n === rollRequest.done) return
+    rollRequest.done = n
     untrack(() => {
       setKind(rollRequest.kind)
       newAction()
       intent = rollRequest.intent
     })
+    queueMicrotask(() => document.getElementById('roll-panel')?.scrollIntoView({ block: 'start' }))
   })
   /** Konec konfliktu: Ohrožení se vrací na výchozí a nespotřebovaná Výhoda propadá. */
   function endConflict() {

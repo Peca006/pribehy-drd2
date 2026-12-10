@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openPart } from './helpers.js'
 
 // Výpravy, etapa 5: kořist u příhody, odhalení, upřesnění a rozdělení členu družiny (zapíše se jeho postavě).
 
@@ -55,5 +56,6 @@ test('kořist se odhalí, upřesní a rozdělí; postava ji má v deníku a dru�
   // postava má kořist v deníku
   await page.goto('/#/postavy')
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
+  await openPart(page, 'Výbava')
   await expect(page.getByText('Runové kladivo').first()).toBeVisible()
 })

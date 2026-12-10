@@ -41,3 +41,8 @@ export async function readStore<T = unknown>(page: Page, store: string): Promise
     store,
   ) as Promise<T[]>
 }
+
+/** Na detailu postavy přepne část (záložku): Hra, Výbava nebo Deník. */
+export async function openPart(page: Page, name: 'Hra' | 'Výbava' | 'Deník') {
+  await page.getByRole('tab', { name }).click()
+}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { clearRecipes } from './helpers.js'
+import { clearRecipes, openPart } from './helpers.js'
 
 // Kouzla a Grimoár: ad hoc seslání bez uložení, uložení předpisu k postavě, odebrání a přidání našeptáváním
 // (bez ohledu na diakritiku a velikost písmen).
@@ -15,6 +15,7 @@ test('kouzlo ad hoc, uložení do Grimoáru a přidání našeptáváním', asyn
 
   await page.goto('/#/postavy')
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
+  await openPart(page, 'Výbava')
   await expect(page.locator('.spells').getByText('Kouzla', { exact: true })).toBeVisible()
 
   // ad hoc: bez názvu, bez uložení; cena se počítá a záměr se přenese do panelu Hod
@@ -27,6 +28,8 @@ test('kouzlo ad hoc, uložení do Grimoáru a přidání našeptáváním', asyn
   await dlg.getByRole('button', { name: 'Seslat', exact: true }).click()
   await expect(dlg).toBeHidden()
   await expect(page.locator('#roll-panel input[type=text]').first()).toHaveValue(/Kouzlo ad hoc: Magie ohně/)
+  // seslání přepnulo na část Hra; kouzla jsou ve Výbavě
+  await openPart(page, 'Výbava')
   // nic se neuložilo
   await expect(page.getByLabel('Přidat kouzlo z Grimoáru')).toBeHidden()
 
@@ -94,6 +97,7 @@ test('sdílení postavy přenese kouzlo do Grimoáru příjemce', async ({ page 
   // kouzlo uložené u postavy
   await page.goto('/#/postavy')
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
+  await openPart(page, 'Výbava')
   const detail = page.url()
   await page.getByRole('button', { name: 'Seslat / nové…' }).click()
   const dlg = page.getByRole('dialog', { name: 'Kouzlo' })
@@ -102,13 +106,14 @@ test('sdílení postavy přenese kouzlo do Grimoáru příjemce', async ({ page 
   await expect(page.locator('.spells').getByText('Poslední slovo')).toBeVisible()
 
   // kód ke sdílení
+  await page.getByLabel('Akce postavy').click()
   await page.getByRole('link', { name: 'Sdílet…' }).click()
   const code = await page.getByLabel('Kód ke sdílení').inputValue()
   expect(code.length).toBeGreaterThan(50)
 
   // příjemce nemá ani postavu, ani kouzlo: smazat postavu i kouzlo z Grimoáru
   await page.goto(detail)
-  await page.getByText('Další', { exact: true }).click()
+  await page.getByLabel('Akce postavy').click()
   await page.getByRole('button', { name: 'Smazat…' }).click()
   await page.getByRole('button', { name: 'Smazat', exact: true }).click()
   await expect(page).toHaveURL(/#\/postavy$/)
