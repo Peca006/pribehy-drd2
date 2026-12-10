@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { emptyCharacter } from './model'
 import {
   adjust,
+  allocate,
+  applyRest,
+  emptyAllocation,
+  restTarget,
+  trimAllocation,
   availableOf,
   effectiveAttributes,
   emptyBonus,
@@ -104,5 +109,34 @@ describe('placení Zdrojů', () => {
   it('bez dostatku Zdrojů nezaplatí nic', () => {
     expect(payResources({ ...none, Duše: 1 }, none, max, 'Duše', 2)).toBeUndefined()
     expect(availableOf({ ...none, Duše: 1 }, { ...none, Duše: 1 }, max, 'Duše')).toBe(2)
+  })
+})
+
+describe('běžný odpočinek', () => {
+  const spent = { Tělo: 2, Duše: 0, Vliv: 4 }
+  it('cíl je zadaný počet, nejvýš kolik je čerpáno', () => {
+    expect(restTarget(spent, 3)).toBe(3)
+    expect(restTarget(spent, 5)).toBe(5)
+    expect(restTarget({ Tělo: 1, Duše: 0, Vliv: 0 }, 5)).toBe(1)
+  })
+  it('hlídá strop vlastnosti a celkový počet', () => {
+    let al = emptyAllocation()
+    al = allocate(al, spent, 3, 'Duše', 1)
+    expect(al.Duše).toBe(0)
+    for (let i = 0; i < 5; i++) al = allocate(al, spent, 3, 'Tělo', 1)
+    expect(al.Tělo).toBe(2)
+    al = allocate(al, spent, 3, 'Vliv', 1)
+    al = allocate(al, spent, 3, 'Vliv', 1)
+    expect(al).toEqual({ Tělo: 2, Duše: 0, Vliv: 1 })
+    expect(allocate(al, spent, 3, 'Tělo', -1).Tělo).toBe(1)
+  })
+  it('použije jen úplné rozdělení', () => {
+    expect(applyRest(spent, { Tělo: 1, Duše: 0, Vliv: 1 }, 3)).toBeUndefined()
+    expect(applyRest(spent, { Tělo: 2, Duše: 0, Vliv: 1 }, 3)).toEqual({ Tělo: 0, Duše: 0, Vliv: 3 })
+  })
+  it('při snížení počtu uřízne přebytek od Vlivu', () => {
+    const al = { Tělo: 2, Duše: 0, Vliv: 1 }
+    expect(trimAllocation(al, spent, 2)).toEqual({ Tělo: 2, Duše: 0, Vliv: 0 })
+    expect(trimAllocation(al, spent, 1)).toEqual({ Tělo: 1, Duše: 0, Vliv: 0 })
   })
 })

@@ -136,7 +136,7 @@ export const TOPICS: Card[] = [
     steps: [
       'Zdroje vlastnosti odpovídají její hodnotě; Jizva část z nich zablokuje.',
       'Zdatnost hrdiny nemá horní limit (na začátku 15 bodů, každá aspoň 1). Hranice Těla, Duše a Vlivu patří bytostem.',
-      'Čerpání škrtá Zdroje, „Obnovit“ je vrátí. Stav čerpání je jen v zařízení, ne v deníku revizí.',
+      'Čerpání škrtá Zdroje, „Odpočinek“ je vrátí: běžný zadaným počtem, mezi výpravami všechny. Stav čerpání je jen v zařízení, ne v deníku revizí.',
       'Zdroje ze sebezasazené Jizvy jsou dočasné a čerpají se jako první.',
       'Výhoda funguje jako „žolíkový“ Zdroj a platí se první.',
     ],

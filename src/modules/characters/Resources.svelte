@@ -1,6 +1,7 @@
 <script lang="ts">
   import HelpButton from '../../ui/HelpButton.svelte'
   import HelpPanel from '../../ui/HelpPanel.svelte'
+  import RestDialog from './RestDialog.svelte'
   import { ATTRIBUTES, type Character } from '../../core/character/model'
   import type { Attribute } from '../../core/content/schema'
   import {
@@ -44,6 +45,7 @@
     onspent({ Tělo: 0, Duše: 0, Vliv: 0 })
     onbonus(emptyBonus())
   }
+  let restOpen = $state(false)
   let helpOpen = $state(false)
 </script>
 
@@ -51,9 +53,18 @@
   <div class="inner" style:--cols={cols}>
     <div class="head">
       <span><strong>Zdroje</strong> <HelpButton bind:open={helpOpen} label="Nápověda: Zdroje" /></span>
-      <button onclick={rest}>Obnovit</button>
+      <button onclick={() => (restOpen = true)}>Odpočinek</button>
     </div>
     <HelpPanel topic="zdroje" open={helpOpen} />
+    {#if restOpen}
+      <RestDialog
+        {character}
+        {spent}
+        onrest={onspent}
+        onfull={rest}
+        onclose={() => (restOpen = false)}
+      />
+    {/if}
     {#each ATTRIBUTES as a}
       {@const blocked = character.attributes[a] - max[a]}
       <div class="row">
