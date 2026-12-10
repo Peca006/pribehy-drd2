@@ -46,6 +46,7 @@
   import { XP_PER_ADVANCEMENT } from '../../core/character/advance'
   import CharacterEditor from './CharacterEditor.svelte'
   import CharacterImages from './CharacterImages.svelte'
+  import Portrait from './Portrait.svelte'
   import CheckList from './CheckList.svelte'
   import HealDialog from './HealDialog.svelte'
   import History from './History.svelte'
@@ -221,6 +222,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
 {:else if c && current}
   <nav><a class="btn" href="#/postavy"><Arrow dir="left" /> Postavy</a></nav>
   <div class="title">
+    {#key current.id}<Portrait characterId={current.id} name={c.name} />{/key}
     <h1>{c.name}</h1>
     <details class="menu" bind:open={menuOpen}>
       <summary aria-label={canAdvance ? 'Akce postavy (lze vylepšit)' : 'Akce postavy'}
@@ -440,6 +442,8 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
   }
   .title h1 {
     margin: 0;
+    flex: 1;
+    min-width: 0;
   }
   .menu {
     position: relative;
