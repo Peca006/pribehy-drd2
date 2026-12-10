@@ -284,7 +284,7 @@
       <button
         class:primary={man === m.id}
         onclick={() => pickMan(m.id)}
-        disabled={(manPaid && man !== m.id) || (m.id === 'presne' && inaccurate)}
+        disabled={m.id === 'presne' && inaccurate}
       >
         {m.name}
       </button>
@@ -293,7 +293,6 @@
   <p class="chips">
     <button
       class:primary={inaccurate}
-      disabled={manPaid && man === 'presne'}
       onclick={toggleInaccurateNow}>Nepřesně (postih)</button
     >
   </p>
