@@ -39,6 +39,7 @@
   import type { Attribute } from '../../core/content/schema'
   import Md from '../../ui/Md.svelte'
   import Advance from './Advance.svelte'
+  import { XP_PER_ADVANCEMENT } from '../../core/character/advance'
   import CharacterEditor from './CharacterEditor.svelte'
   import CharacterImages from './CharacterImages.svelte'
   import CheckList from './CheckList.svelte'
@@ -98,6 +99,7 @@
 
   // pracovní postava: lektvary a nástrahy se rozbalí z odkazů na předpisy v Grimoáru (zápis zpět viz changesFor)
   const c = $derived(current ? expand(characterOf(current), recipes()) : undefined)
+  const canAdvance = $derived(!!c && c.xp >= XP_PER_ADVANCEMENT)
   const race = $derived(races().find((r) => r.id === c?.raceId))
   const culture = $derived(race?.cultures.find((x) => x.id === c?.cultureId))
 
@@ -206,12 +208,18 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
   <div class="title">
     <h1>{c.name}</h1>
     <details class="menu" bind:open={menuOpen}>
-      <summary aria-label="Akce postavy">⋯</summary>
+      <summary aria-label={canAdvance ? 'Akce postavy (lze vylepšit)' : 'Akce postavy'}
+        >⋯{#if canAdvance}<span class="dot" aria-hidden="true"></span>{/if}</summary
+      >
       <div class="menu-list panel">
         <a class="btn primary" href={'#/postavy/' + current.id + '/uprav'}
           >{hasDraft ? 'Upravit (rozpracováno)' : 'Upravit'}</a
         >
-        <a class="btn" href={'#/postavy/' + current.id + '/postup'}>Vylepšit</a>
+        <a class="btn" href={'#/postavy/' + current.id + '/postup'}
+          >Vylepšit{#if canAdvance}
+            <span class="badge" title="Postava má dost zkušeností ke zlepšení">{Math.floor(c.xp / XP_PER_ADVANCEMENT)}</span
+            >{/if}</a
+        >
         <a class="btn" href={'#/postavy/' + current.id + '/sdilet'}>Sdílet…</a>
         <button onclick={remove}>Smazat…</button>
       </div>
@@ -421,6 +429,28 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     text-align: center;
     font-size: 1.5rem;
     line-height: 1;
+  }
+  .menu summary {
+    position: relative;
+  }
+  .dot {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--drd-accent);
+  }
+  .badge {
+    display: inline-block;
+    min-width: 1.3em;
+    padding: 0 0.35em;
+    border-radius: 1em;
+    background: var(--drd-accent);
+    color: var(--drd-bg);
+    font-size: 0.8em;
+    text-align: center;
   }
   .menu summary::-webkit-details-marker {
     display: none;
