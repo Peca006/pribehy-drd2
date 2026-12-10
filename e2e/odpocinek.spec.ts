@@ -44,7 +44,7 @@ test('odpočinek mezi výpravami zmírní a zahojí Jizvu', async ({ page }) => 
 
   const res = page.getByRole('region', { name: 'Zdroje' })
   await res.getByRole('button', { name: /Zdroje/ }).first().click() // rozbalit
-  await res.getByRole('button', { name: 'Zasadit jizvu (Tělo)' }).click()
+  await res.getByRole('button', { name: /Tělo.*Zasadit jizvu/ }).click()
   const scar = page.getByRole('dialog', { name: 'Jizva' })
   await scar.getByRole('button', { name: 'Větší' }).click()
   await scar.getByRole('button', { name: 'Zasadit' }).click()

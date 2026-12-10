@@ -54,10 +54,8 @@
   const inConflict = $derived(threat !== DEFAULT_THREAT || advantage > 0)
 
   const max = $derived(effectiveAttributes(character))
-  // počet sloupců políček podle nejvyššího zdroje (po třech nad sebou), aby řádky i tlačítko Obnovit lícovaly
-  const cols = $derived(
-    Math.max(1, ...ATTRIBUTES.map((a) => Math.ceil(character.attributes[a] / 3))),
-  )
+  /** Mřížka má vždy vyhrazených 6×3 políčka (plní se zleva doprava, shora dolů) */
+  const PIP_SLOTS = 18
   const left = (a: (typeof ATTRIBUTES)[number]) => Math.max(0, max[a] - spent[a])
 
   function change(a: (typeof ATTRIBUTES)[number], by: number) {
@@ -98,14 +96,14 @@
         {#each ATTRIBUTES as a}
           <span class="sum" class:low={left(a) + bonus[a] === 0}
             >{a} <strong>{left(a) + bonus[a]}</strong><span class="muted">/{character.attributes[a]}</span
-            >{#if character.attributes[a] > max[a]}<span class="scarn">/{character.attributes[a] - max[a]}</span>{/if}</span
+            ><span class="scarn">/{character.attributes[a] - max[a]}</span></span
           >
         {/each}
-        <span class="sum" class:conflict={threat !== DEFAULT_THREAT}
-          >Ohrožení <strong>{threat}</strong></span
-        >
         <span class="sum" class:conflict={advantage > 0}
           >Výhoda <strong>{advantage}</strong></span
+        >
+        <span class="sum" class:conflict={threat !== DEFAULT_THREAT}
+          >Ohrožení <strong>{threat}</strong></span
         >
       {/if}
     </button>
@@ -126,13 +124,10 @@
   {#if settings.resourcesOpen}
     <div id="zdroje-telo">
       <HelpPanel topic="zdroje" open={helpOpen} />
-      <div
-        class="inner"
-        class:numbers={settings.resourcesView === 'numbers'}
-        style:--cols={cols}
-      >
+      <div class="inner" class:numbers={settings.resourcesView === 'numbers'}>
         {#each ATTRIBUTES as a}
-          {@const blocked = character.attributes[a] - max[a]}
+          {@const full = character.attributes[a]}
+          {@const blocked = full - max[a]}
           <div class="row">
             <span class="name">{a}</span>
             <button
@@ -141,47 +136,34 @@
               aria-label={`Čerpat ${a}`}>−</button
             >
             <button
-              class="plain count"
+              class="plain mid"
               onclick={() => onscar(a)}
-              aria-label={`${a}: ${left(a)} z ${character.attributes[a]}${blocked > 0 ? `, zjizveno ${blocked}` : ""}. Zasadit jizvu`}
-              >{left(a)}<span class="muted">/{character.attributes[a]}</span
-              >{#if blocked > 0}<span class="scarn">/{blocked}</span>{/if}{#if bonus[a]}<span class="bonus">
-                  +{bonus[a]}</span
-                >{/if}</button
+              aria-label={`${a}: ${left(a)} z ${full}${blocked > 0 ? `, zjizveno ${blocked}` : ''}. Zasadit jizvu`}
             >
+              {#if settings.resourcesView === 'boxes'}
+                <span class="pips" aria-hidden="true">
+                  {#each { length: Math.max(PIP_SLOTS, full) } as _, i}
+                    <span
+                      class={i < left(a) ? 'full' : i < max[a] ? 'used' : i < full ? 'scar' : 'ghost'}
+                    ></span>
+                  {/each}
+                </span>
+              {:else}
+                <span class="num"
+                  >{left(a)}<span class="muted">/{full}</span><span class="scarn">/{blocked}</span></span
+                >
+              {/if}
+            </button>
             <button
               onclick={() => change(a, -1)}
               disabled={spent[a] === 0}
               aria-label={`Obnovit ${a}`}>+</button
             >
-            {#if settings.resourcesView === 'boxes'}
-              <button
-                class="plain boxes"
-                onclick={() => onscar(a)}
-                aria-label={`Zasadit jizvu (${a})`}
-              >
-                {#each { length: max[a] } as _, i}<span class:used={i >= left(a)}></span>{/each}
-                {#each { length: blocked } as _}<span class="blocked"></span>{/each}
-              </button>
-            {/if}
+            <span class="bonus">{#if bonus[a]}+{bonus[a]}{/if}</span>
           </div>
         {/each}
         <div class="pair">
           <div class="row first">
-            <span class="name">Ohrožení</span>
-            <button
-              onclick={() => onthreat(threat - 1)}
-              disabled={threat <= MIN_THREAT}
-              aria-label="Snížit Ohrožení">−</button
-            >
-            <strong class="count cell">{threat}</strong>
-            <button
-              onclick={() => onthreat(threat + 1)}
-              disabled={threat >= MAX_THREAT}
-              aria-label="Zvýšit Ohrožení">+</button
-            >
-          </div>
-          <div class="row">
             <span class="name">Výhoda</span>
             <button
               onclick={() => onadvantage(advantage - 1)}
@@ -193,6 +175,20 @@
               onclick={() => onadvantage(advantage + 1)}
               disabled={advantage >= MAX_ADVANTAGE}
               aria-label="Přidat Výhodu">+</button
+            >
+          </div>
+          <div class="row">
+            <span class="name">Ohrožení</span>
+            <button
+              onclick={() => onthreat(threat - 1)}
+              disabled={threat <= MIN_THREAT}
+              aria-label="Snížit Ohrožení">−</button
+            >
+            <strong class="count cell">{threat}</strong>
+            <button
+              onclick={() => onthreat(threat + 1)}
+              disabled={threat >= MAX_THREAT}
+              aria-label="Zvýšit Ohrožení">+</button
             >
           </div>
         </div>
@@ -217,21 +213,25 @@
 </section>
 
 <style>
-  /* tři políčka nad sebou dají přesně výšku tlačítka −/+ (--btn) */
+  /* tři řady políček dají přesně výšku tlačítka −/+ (--btn) */
   section {
     --gap: 2px;
     --btn: calc(var(--drd-tap) + 8px);
     --box: calc((var(--btn) - 2 * var(--gap)) / 3);
-  }
-  .inner {
-    width: fit-content;
-    max-width: 100%;
+    --name: 3.4rem;
+    /* střední část: mřížka 6 × 3 políčka, nebo číslo s vyhrazeným místem pro „00/00/00“ */
+    --mid: calc(6 * var(--box) + 5 * var(--gap));
   }
   .inner.numbers {
+    --mid: 8.6ch;
     width: 100%;
     display: flex;
     flex-wrap: wrap;
     gap: 0 0.6rem;
+  }
+  .inner {
+    width: fit-content;
+    max-width: 100%;
   }
   .head {
     display: flex;
@@ -254,20 +254,6 @@
     flex-wrap: wrap;
     gap: 0.25rem 0.5rem;
   }
-  .pair {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 1rem;
-  }
-  .pair .row {
-    grid-template-columns: auto 2.4rem 3.2rem 2.4rem;
-  }
-  .pair .row:not(.first) .name {
-    padding-right: 0.4rem;
-  }
-  .pair .row.first {
-    grid-template-columns: 5.2rem 2.4rem 3.2rem 2.4rem;
-  }
   .toggle {
     display: flex;
     flex-wrap: wrap;
@@ -277,23 +263,29 @@
     text-align: left;
     min-height: var(--drd-tap);
   }
-  .sum.conflict {
-    color: var(--drd-accent);
-  }
+  .sum.conflict,
   .sum.low {
     color: var(--drd-accent);
   }
   .row {
     display: grid;
-    grid-template-columns: 5.2rem 2.4rem 5.6rem 2.4rem calc(
-        var(--cols) * var(--box) + (var(--cols) - 1) * var(--gap)
-      );
+    grid-template-columns: var(--name) 2.4rem var(--mid) 2.4rem 2rem;
     gap: 0.25rem;
     align-items: center;
     margin: 0.7rem 0;
   }
-  .numbers .row {
-    grid-template-columns: auto 2.4rem 5.6rem 2.4rem;
+  .pair {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+  }
+  /* Výhoda a Ohrožení: číslo s místem na dvě číslice, bez sloupce pro Zdroje z Jizvy */
+  .pair .row {
+    --mid: 2.6ch;
+    grid-template-columns: auto 2.4rem var(--mid) 2.4rem;
+  }
+  .pair .row .name {
+    padding-right: 0.3rem;
   }
   .row button:not(.plain) {
     padding: 0.2rem;
@@ -307,45 +299,61 @@
     min-height: 44px;
     color: inherit;
   }
+  .mid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: none;
+    border-radius: 0;
+  }
+  .num,
   .count {
     font-weight: bold;
     text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .cell {
     display: block;
   }
-  .boxes {
-    display: grid;
-    grid-template-rows: repeat(3, var(--box));
-    grid-auto-flow: column;
-    grid-auto-columns: var(--box);
-    gap: var(--gap);
-    align-content: center;
-    justify-content: start;
-  }
-  .boxes span {
-    width: var(--box);
-    height: var(--box);
-    border: 1px solid var(--drd-accent);
-    background: var(--drd-accent);
+  .bonus,
+  .bonusnote {
+    color: var(--drd-accent);
   }
   .bonus {
-    color: var(--drd-accent);
+    font-weight: bold;
+    white-space: nowrap;
   }
   /* celkové zjizvení: stejná barva jako křížky v mřížce */
   .scarn {
     color: var(--drd-border);
   }
-  .count {
-    white-space: nowrap;
+  .pips {
+    display: grid;
+    grid-template-columns: repeat(6, var(--box));
+    gap: var(--gap);
   }
-  .bonusnote {
-    color: var(--drd-accent);
+  .pips span {
+    box-sizing: border-box;
+    width: var(--box);
+    height: var(--box);
+    border: 1px solid transparent;
+    border-radius: 0;
+    clip-path: none;
   }
-  .boxes span.used {
-    background: transparent;
+  .pips .full {
+    background: var(--drd-accent);
+    border-color: var(--drd-accent);
   }
-  .boxes span.blocked {
+  .pips .used {
+    border-color: var(--drd-accent);
+  }
+  /* nevyužité místo vyhrazené mřížky: jen slabě naznačená rozteč */
+  .pips .ghost {
+    border-color: color-mix(in srgb, var(--drd-border) 22%, transparent);
+  }
+  .pips .scar {
+    border-color: var(--drd-border);
     background:
       linear-gradient(
         to top right,
@@ -359,6 +367,5 @@
         var(--drd-border) 50%,
         transparent calc(50% + 1px)
       );
-    border-color: var(--drd-border);
   }
 </style>
