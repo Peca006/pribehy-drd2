@@ -71,6 +71,19 @@
   let helpOpen = $state(false)
 </script>
 
+<!-- Výhoda a Ohrožení: jedno číslo, v režimu políček stejná mřížka 6×3 jako u Zdrojů (plná políčka = hodnota) -->
+{#snippet single(label: string, value: number)}
+  <span class="mid single" role="img" aria-label={`${label}: ${value}`}>
+    {#if settings.resourcesView === 'boxes'}
+      <span class="pips" aria-hidden="true">
+        {#each { length: PIP_SLOTS } as _, i}<span class={i < value ? 'full' : 'ghost'}></span>{/each}
+      </span>
+    {:else}
+      <strong class="count" aria-hidden="true">{value}</strong>
+    {/if}
+  </span>
+{/snippet}
+
 <section class="panel" aria-label="Zdroje">
   {#if restOpen}
     <RestDialog
@@ -170,7 +183,7 @@
               disabled={advantage === 0}
               aria-label="Ubrat Výhodu">−</button
             >
-            <strong class="count cell">{advantage}</strong>
+            {@render single('Výhoda', advantage)}
             <button
               onclick={() => onadvantage(advantage + 1)}
               disabled={advantage >= MAX_ADVANTAGE}
@@ -184,7 +197,7 @@
               disabled={threat <= MIN_THREAT}
               aria-label="Snížit Ohrožení">−</button
             >
-            <strong class="count cell">{threat}</strong>
+            {@render single('Ohrožení', threat)}
             <button
               onclick={() => onthreat(threat + 1)}
               disabled={threat >= MAX_THREAT}
@@ -218,7 +231,7 @@
     --gap: 2px;
     --btn: calc(var(--drd-tap) + 8px);
     --box: calc((var(--btn) - 2 * var(--gap)) / 3);
-    --name: 3.4rem;
+    --name: 4.4rem;
     /* střední část: mřížka 6 × 3 políčka, nebo číslo s vyhrazeným místem pro „00/00/00“ */
     --mid: calc(6 * var(--box) + 5 * var(--gap));
   }
@@ -280,12 +293,21 @@
     column-gap: 0.75rem;
   }
   /* Výhoda a Ohrožení: číslo s místem na dvě číslice, bez sloupce pro Zdroje z Jizvy */
+  /* Výhoda má stejný sloupec názvu jako Zdroje (− nad sebou); Ohrožení se zalamuje celé na další řádek */
   .pair .row {
-    --mid: 2.6ch;
+    grid-template-columns: var(--name) 2.4rem var(--mid) 2.4rem;
+  }
+  .pair .row:not(.first) {
     grid-template-columns: auto 2.4rem var(--mid) 2.4rem;
   }
-  .pair .row .name {
+  .pair .row:not(.first) .name {
     padding-right: 0.3rem;
+  }
+  .numbers .pair .row {
+    --mid: 2.6ch;
+  }
+  .single {
+    cursor: default;
   }
   .row button:not(.plain) {
     padding: 0.2rem;
@@ -312,9 +334,6 @@
     text-align: center;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-  }
-  .cell {
-    display: block;
   }
   .bonus,
   .bonusnote {
