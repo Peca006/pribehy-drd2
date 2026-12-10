@@ -109,7 +109,9 @@
       {#if settings.resourcesOpen}
         <button
           onclick={() => setResourcesView(settings.resourcesView === 'boxes' ? 'numbers' : 'boxes')}
-          >{settings.resourcesView === 'boxes' ? 'Čísla' : 'Políčka'}</button
+          aria-label={settings.resourcesView === 'boxes' ? 'Zobrazit čísla' : 'Zobrazit políčka'}
+          title={settings.resourcesView === 'boxes' ? 'Zobrazit čísla' : 'Zobrazit políčka'}
+          >{settings.resourcesView === 'boxes' ? '#' : '▦'}</button
         >
       {/if}
       <button onclick={() => (restOpen = true)}>Odpočinek</button>
@@ -159,33 +161,35 @@
             {/if}
           </div>
         {/each}
-        <div class="row">
-          <span class="name">Ohrožení</span>
-          <button
-            onclick={() => onthreat(threat - 1)}
-            disabled={threat <= MIN_THREAT}
-            aria-label="Snížit Ohrožení">−</button
-          >
-          <strong class="count cell">{threat}</strong>
-          <button
-            onclick={() => onthreat(threat + 1)}
-            disabled={threat >= MAX_THREAT}
-            aria-label="Zvýšit Ohrožení">+</button
-          >
-        </div>
-        <div class="row">
-          <span class="name">Výhoda</span>
-          <button
-            onclick={() => onadvantage(advantage - 1)}
-            disabled={advantage === 0}
-            aria-label="Ubrat Výhodu">−</button
-          >
-          <strong class="count cell">{advantage}</strong>
-          <button
-            onclick={() => onadvantage(advantage + 1)}
-            disabled={advantage >= MAX_ADVANTAGE}
-            aria-label="Přidat Výhodu">+</button
-          >
+        <div class="pair">
+          <div class="row first">
+            <span class="name">Ohrožení</span>
+            <button
+              onclick={() => onthreat(threat - 1)}
+              disabled={threat <= MIN_THREAT}
+              aria-label="Snížit Ohrožení">−</button
+            >
+            <strong class="count cell">{threat}</strong>
+            <button
+              onclick={() => onthreat(threat + 1)}
+              disabled={threat >= MAX_THREAT}
+              aria-label="Zvýšit Ohrožení">+</button
+            >
+          </div>
+          <div class="row">
+            <span class="name">Výhoda</span>
+            <button
+              onclick={() => onadvantage(advantage - 1)}
+              disabled={advantage === 0}
+              aria-label="Ubrat Výhodu">−</button
+            >
+            <strong class="count cell">{advantage}</strong>
+            <button
+              onclick={() => onadvantage(advantage + 1)}
+              disabled={advantage >= MAX_ADVANTAGE}
+              aria-label="Přidat Výhodu">+</button
+            >
+          </div>
         </div>
       </div>
     </div>
@@ -239,10 +243,25 @@
     flex-wrap: wrap;
     gap: 0.25rem 0.5rem;
   }
+  .pair {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+  }
+  .pair .row {
+    grid-template-columns: auto 2.4rem 3.2rem 2.4rem;
+  }
+  .pair .row:not(.first) .name {
+    padding-right: 0.4rem;
+  }
+  .pair .row.first {
+    grid-template-columns: 5.2rem 2.4rem 3.2rem 2.4rem;
+  }
   .toggle {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
+    align-content: center;
     gap: 0 0.6rem;
     text-align: left;
     min-height: var(--drd-tap);
