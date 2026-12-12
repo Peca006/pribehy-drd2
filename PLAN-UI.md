@@ -224,8 +224,8 @@ dál zpřeházet, úpravy platí zvlášť pro každou předvolbu):
   zvolí „Obojí“.
 - **Obojí:** všechny cíle bez předvolby (dnešní chování, Knihovna jako jedna položka).
 - **Přepínání:** střed lišty se už posouvá do stran, takže tažení po liště se nehodí; skrytá gesta se špatně objevují.
-  Navrhuji viditelný **štítek role** v řádku nadpisu („Hraju ⇄ Vedu“; jedno klepnutí) a podržení záložky na liště jako
-  zkratku navíc. Poslední role se pamatuje na zařízení; první spuštění se zeptá jednou (výchozí Hráč), ne při každém spuštění.
+  Rychlé přepínání se **nedělá** (rozhodnuto 12. 12. 2026: roli u stolu nikdo během hry nemění a Obojí by se přepínáním dalo
+  zahodit); role se volí při prvním spuštění a mění ve Sluj → Nastavení. Poslední role se pamatuje na zařízení; první spuštění se zeptá jednou (výchozí Hráč), ne při každém spuštění.
 - **Rozhodnuto (8. 12. 2026):** Průvodce má přišpendlené **Družiny** (tam se hra vede), Výpravy jsou v posuvném středu.
 
 **Družiny × Výpravy.** Uživatel upozornil, že **Družina slouží hlavně k řešení postav a jejich střetů s bytostmi**, kdežto

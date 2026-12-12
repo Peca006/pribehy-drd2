@@ -440,7 +440,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
 {:else if params[0]}
   <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>
 {:else}
-  <PageHeader title="Postavy" role />
+  <PageHeader title="Postavy" />
   <p class="actions">
     <a class="btn primary" href="#/tvorba">Nová</a>
     <a class="btn" href="#/prijmout">Přijmout</a>
