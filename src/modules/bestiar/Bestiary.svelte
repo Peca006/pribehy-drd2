@@ -1,7 +1,6 @@
 <script lang="ts">
   import PageHeader from '../../ui/PageHeader.svelte'
   import Actions from '../../ui/Actions.svelte'
-  import Chips from '../../ui/Chips.svelte'
   import { ask } from '../../core/confirm.svelte'
   import Arrow from '../../ui/Arrow.svelte'
   import GetPacks from '../../ui/GetPacks.svelte'
@@ -13,6 +12,7 @@
   import { go } from '../../core/router.svelte'
   import { library } from '../../core/library.svelte'
   import EnvIcon from '../../ui/EnvIcon.svelte'
+  import KindIcon from '../../ui/KindIcon.svelte'
   import { ENVIRONMENTS } from '../../core/environments'
   import CreatureImages from './CreatureImages.svelte'
   import CreatureEditor from './CreatureEditor.svelte'
@@ -184,16 +184,17 @@
   {/if}
   {#if filtersOpen}
     <div class="panel" id="bestiar-filtry">
-      <Chips
-        label="Druh"
-        bind:value={kind}
-        options={[
-          { value: '', label: 'Vše' },
-          ...kinds()
-            .filter((k) => allCreatures().some((c) => c.kind === k.id))
-            .map((k) => ({ value: k.id, label: k.name })),
-        ]}
-      />
+      <div class="chips" role="group" aria-label="Druh">
+        <button class:primary={kind === ''} aria-pressed={kind === ''} onclick={() => (kind = '')}>Vše</button>
+        {#each kinds().filter((k) => allCreatures().some((c) => c.kind === k.id)) as k (k.id)}
+          <button
+            class="kindbtn"
+            class:primary={kind === k.id}
+            aria-pressed={kind === k.id}
+            onclick={() => (kind = k.id)}><KindIcon kind={k.id} size="1.2em" /> {k.name}</button
+          >
+        {/each}
+      </div>
       <div class="chips" role="group" aria-label="Prostředí">
         {#each [...ENV_LETTERS, 'a'] as e}
           <button
@@ -292,6 +293,11 @@
     flex-wrap: wrap;
     gap: 0.4rem;
     margin: 0.75rem 0;
+  }
+  .kindbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
   }
   .env {
     width: 2.4rem;
