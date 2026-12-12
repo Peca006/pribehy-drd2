@@ -45,19 +45,20 @@
   }
 
   let query = $state('')
-  let kind = $state('')
+  // vybrané druhy (výběr více druhů najednou, bytost vyhoví, má-li kterýkoli z nich; jako u prostředí)
+  let kindSel = $state<string[]>([])
   // filtr prostředí: vybraná písmena značek (b–h, a = prastaří) a 'none' = bez uvedeného prostředí
   let envs = $state<string[]>([])
   let sortBy = $state<'abc' | 'kind'>('abc')
   let filtersOpen = $state(false)
-  const activeFilters = $derived((kind ? 1 : 0) + (envs.length ? 1 : 0) + (sortBy !== 'abc' ? 1 : 0))
+  const activeFilters = $derived((kindSel.length ? 1 : 0) + (envs.length ? 1 : 0) + (sortBy !== 'abc' ? 1 : 0))
   const ENV_LETTERS = 'bcdefgh'
   const envOf = (c: Creature) => [...(c.glyphs ?? '')].filter((g) => ENV_LETTERS.includes(g))
   const toggleEnv = (e: string) =>
     (envs = envs.includes(e) ? envs.filter((x) => x !== e) : [...envs, e])
   // odkaz z kapitoly druhu (#/bestiar/druh/ID) nastaví filtr druhu
   $effect(() => {
-    if (params[0] === 'druh') kind = params[1] ?? ''
+    if (params[0] === 'druh') kindSel = params[1] ? [params[1]] : []
   })
   const creature = $derived(
     params[0] && params[0] !== 'uprav' && params[0] !== 'druh'
@@ -68,7 +69,7 @@
 
   const list = $derived(
     allCreatures()
-      .filter((c) => !kind || c.kind === kind)
+      .filter((c) => !kindSel.length || kindSel.includes(c.kind))
       .filter((c) => {
         if (!envs.length) return true
         const own = envOf(c)
@@ -188,19 +189,19 @@
         {#each kinds().filter((k) => allCreatures().some((c) => c.kind === k.id)) as k (k.id)}
           <button
             class="env"
-            class:primary={kind === k.id}
-            aria-pressed={kind === k.id}
+            class:primary={kindSel.includes(k.id)}
+            aria-pressed={kindSel.includes(k.id)}
             title={k.name}
             aria-label={k.name}
-            onclick={() => (kind = kind === k.id ? '' : k.id)}><KindIcon kind={k.id} size="1.3em" /></button
+            onclick={() => (kindSel = kindSel.includes(k.id) ? kindSel.filter((x) => x !== k.id) : [...kindSel, k.id])}><KindIcon kind={k.id} size="1.3em" /></button
           >
         {/each}
         <button
           class="env clear"
-          disabled={!kind}
+          disabled={!kindSel.length}
           title="Zrušit filtr druhu"
           aria-label="Zrušit filtr druhu"
-          onclick={() => (kind = '')}>✕</button
+          onclick={() => (kindSel = [])}>✕</button
         >
       </div>
       <div class="chips" role="group" aria-label="Prostředí">
@@ -239,16 +240,16 @@
           </select>
         </label>
         {#if activeFilters}
-          <button class="reset" onclick={() => ((kind = ''), (envs = []), (sortBy = 'abc'))}>
+          <button class="reset" onclick={() => ((kindSel = []), (envs = []), (sortBy = 'abc'))}>
             Zrušit filtry
           </button>
         {/if}
       </div>
     </div>
-  {:else if kind || envs.length}
+  {:else if kindSel.length || envs.length}
     <p class="muted" role="status">
       {[
-        kind ? `Druh: ${kindName(kind)}` : '',
+        kindSel.length ? `Druh: ${kindSel.map(kindName).join(', ')}` : '',
         envs.length
           ? 'Prostředí: ' +
             envs.map((e) => (e === 'none' ? 'bez uvedeného prostředí' : ENVIRONMENTS[e])).join(', ')

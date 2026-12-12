@@ -42,8 +42,8 @@
       <path d="M7.6 7.3C5.2 6.4 4.2 4.4 4.7 2.5c2 .5 3.4 2 3.9 3.8M16.4 7.3c2.4-.9 3.4-2.9 2.9-4.8-2 .5-3.4 2-3.9 3.8" />
       <path d="M9.4 11l2 1M14.6 11l-2 1" />
     {:else if kind === 'netvori'}
-      <!-- stopy drápů -->
-      <path d="M6.5 3c2 5 2.5 11 1 18M12 3c2 5 2.5 11 1 18M17.5 3c2 5 2.5 11 1 18" />
+      <!-- škrábance tří drápů: nakloněné asi o 20° od svislice (shora vpravo dolů vlevo), prohnuté doleva -->
+      <path d="M9.9 3C5.3 8.1 3.1 14.1 3.1 21M15.4 3C10.8 8.1 8.6 14.1 8.6 21M20.9 3C16.3 8.1 14.1 14.1 14.1 21" />
     {:else if kind === 'vlastni'}
       <!-- hvězda -->
       <path
