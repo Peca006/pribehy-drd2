@@ -150,10 +150,26 @@
 {:else}
   <PageHeader title="Bestiář" help="bestiar">
     {#snippet action()}
-      <Actions>
-        <a class="btn primary" href="#/bestiar/nova">Nová</a>
-        <a class="btn" href="#/bestiar/vymena">Import / export</a>
-      </Actions>
+      <div class="toprow">
+        <Actions>
+          <a class="btn primary" href="#/bestiar/nova">Nová</a>
+          <a class="btn" href="#/bestiar/vymena">Import / export</a>
+        </Actions>
+        <!-- počet výsledků a Filtry vpravo; samotné filtry jsou sbalené, aby první obrazovka ukázala seznam -->
+        <div class="right">
+          <span class="muted">
+            {list.length} bytostí{bestiary.user.length ? ` (vlastních: ${bestiary.user.length})` : ''}
+          </span>
+          <button
+            class:primary={activeFilters > 0}
+            aria-expanded={filtersOpen}
+            aria-controls="bestiar-filtry"
+            onclick={() => (filtersOpen = !filtersOpen)}
+          >
+            Filtry{activeFilters ? ` (${activeFilters})` : ''}
+          </button>
+        </div>
+      </div>
     {/snippet}
   </PageHeader>
   {#if !hasPackData}
@@ -166,21 +182,6 @@
       </p>
     </div>
   {/if}
-  <input type="search" placeholder="Hledat bytost…" bind:value={query} aria-label="Hledat bytost" />
-  <!-- počet výsledků a řazení v jednom řádku s tlačítkem Filtry; samotné filtry jsou sbalené, aby první obrazovka ukázala seznam -->
-  <div class="countrow">
-    <span class="muted">
-      {list.length} bytostí{bestiary.user.length ? ` (z toho vlastních: ${bestiary.user.length})` : ''}
-    </span>
-    <button
-      class:primary={activeFilters > 0}
-      aria-expanded={filtersOpen}
-      aria-controls="bestiar-filtry"
-      onclick={() => (filtersOpen = !filtersOpen)}
-    >
-      Filtry{activeFilters ? ` (${activeFilters})` : ''}
-    </button>
-  </div>
   {#if filtersOpen}
     <div class="panel" id="bestiar-filtry">
       <Chips
@@ -196,29 +197,37 @@
       <div class="chips" role="group" aria-label="Prostředí">
         {#each [...ENV_LETTERS, 'a'] as e}
           <button
-            class="envbtn"
+            class="env"
             class:primary={envs.includes(e)}
             aria-pressed={envs.includes(e)}
-            onclick={() => toggleEnv(e)}><EnvIcon letter={e} size="1.3em" /> {ENVIRONMENTS[e]}</button
+            title={ENVIRONMENTS[e]}
+            aria-label={ENVIRONMENTS[e]}
+            onclick={() => toggleEnv(e)}><EnvIcon letter={e} size="1.3em" /></button
           >
         {/each}
         <button
-          class="envbtn"
+          class="env"
           class:primary={envs.includes('none')}
           aria-pressed={envs.includes('none')}
-          onclick={() => toggleEnv('none')}>∅ Bez uvedeného prostředí</button
+          title="Bez uvedeného prostředí"
+          aria-label="Bez uvedeného prostředí"
+          onclick={() => toggleEnv('none')}>∅</button
         >
       </div>
-      <label class="sortrow">
-        Řazení
-        <select bind:value={sortBy} aria-label="Řazení">
-          <option value="abc">abecedně</option>
-          <option value="kind">druhově</option>
-        </select>
-      </label>
-      {#if activeFilters}
-        <button onclick={() => ((kind = ''), (envs = []), (sortBy = 'abc'))}>Zrušit filtry</button>
-      {/if}
+      <div class="sortrow">
+        <label>
+          Řazení
+          <select bind:value={sortBy} aria-label="Řazení">
+            <option value="abc">abecedně</option>
+            <option value="kind">druhově</option>
+          </select>
+        </label>
+        {#if activeFilters}
+          <button class="reset" onclick={() => ((kind = ''), (envs = []), (sortBy = 'abc'))}>
+            Zrušit filtry
+          </button>
+        {/if}
+      </div>
     </div>
   {:else if kind || envs.length}
     <p class="muted" role="status">
@@ -233,6 +242,7 @@
         .join(' · ')}
     </p>
   {/if}
+  <input type="search" placeholder="Hledat bytost…" bind:value={query} aria-label="Hledat bytost" />
   {#each groups as g}
     {#if g.title}<h2>{g.title} <span class="muted">({g.items.length})</span></h2>{/if}
     <ul class="list">
@@ -264,12 +274,18 @@
     gap: 0.5rem;
     margin: 1rem 0;
   }
-  .countrow {
+  .toprow {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    margin: 0.5rem 0;
+    gap: 0 0.75rem;
+  }
+  .right {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-left: auto;
   }
   .chips {
     display: flex;
@@ -277,16 +293,28 @@
     gap: 0.4rem;
     margin: 0.75rem 0;
   }
-  .envbtn {
+  .env {
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    justify-content: center;
   }
   .sortrow {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 0.5rem;
     margin-block: 0.5rem;
+  }
+  .sortrow label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .reset {
+    margin-left: auto;
   }
   .sortrow select {
     width: auto;
