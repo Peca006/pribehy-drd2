@@ -185,15 +185,23 @@
   {#if filtersOpen}
     <div class="panel" id="bestiar-filtry">
       <div class="chips" role="group" aria-label="Druh">
-        <button class:primary={kind === ''} aria-pressed={kind === ''} onclick={() => (kind = '')}>Vše</button>
         {#each kinds().filter((k) => allCreatures().some((c) => c.kind === k.id)) as k (k.id)}
           <button
-            class="kindbtn"
+            class="env"
             class:primary={kind === k.id}
             aria-pressed={kind === k.id}
-            onclick={() => (kind = k.id)}><KindIcon kind={k.id} size="1.2em" /> {k.name}</button
+            title={k.name}
+            aria-label={k.name}
+            onclick={() => (kind = kind === k.id ? '' : k.id)}><KindIcon kind={k.id} size="1.3em" /></button
           >
         {/each}
+        <button
+          class="env clear"
+          disabled={!kind}
+          title="Zrušit filtr druhu"
+          aria-label="Zrušit filtr druhu"
+          onclick={() => (kind = '')}>✕</button
+        >
       </div>
       <div class="chips" role="group" aria-label="Prostředí">
         {#each [...ENV_LETTERS, 'a'] as e}
@@ -213,6 +221,13 @@
           title="Bez uvedeného prostředí"
           aria-label="Bez uvedeného prostředí"
           onclick={() => toggleEnv('none')}>∅</button
+        >
+        <button
+          class="env clear"
+          disabled={!envs.length}
+          title="Zrušit filtr prostředí"
+          aria-label="Zrušit filtr prostředí"
+          onclick={() => (envs = [])}>✕</button
         >
       </div>
       <div class="sortrow">
@@ -294,10 +309,8 @@
     gap: 0.4rem;
     margin: 0.75rem 0;
   }
-  .kindbtn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
+  .clear {
+    margin-left: auto;
   }
   .env {
     width: 2.4rem;
