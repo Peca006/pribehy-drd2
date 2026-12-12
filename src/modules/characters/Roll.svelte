@@ -543,11 +543,15 @@
   }
   .rollrow {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 0.5rem;
   }
   .roll {
     min-width: 7rem;
+  }
+  .rollrow button {
+    white-space: nowrap;
   }
   .dice select {
     width: 3.6rem;
