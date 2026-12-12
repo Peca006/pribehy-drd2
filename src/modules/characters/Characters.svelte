@@ -234,6 +234,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     await deleteImagesOfCharacter(current.id)
     go('postavy')
   }
+  import DangerZone from '../../ui/DangerZone.svelte'
 </script>
 
 {#if params[0] === 'import'}
@@ -264,7 +265,6 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
             >{/if}</a
         >
         <a class="btn" href={'#/postavy/' + current.id + '/sdilet'}>Sdílet…</a>
-        <button onclick={remove}>Smazat…</button>
       </div>
     </details>
   </div>
@@ -436,6 +436,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
   {:else if part === 'hra'}{@render hra(current)}
   {:else if part === 'vybava'}{@render vybava(current)}
   {:else}{@render denik(current)}{/if}
+  <DangerZone label="Smazat postavu…" onclick={remove} />
   </div>
 {:else if params[0]}
   <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>

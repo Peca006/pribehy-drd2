@@ -110,6 +110,7 @@
       go('bestiar')
     }
   }
+  import DangerZone from '../../ui/DangerZone.svelte'
 </script>
 
 {#if params[0] === 'nova'}
@@ -142,10 +143,7 @@
   <CreatureView {creature} />
   <CreatureImages creatureId={creature.id} />
   {#if isUser(creature)}
-    <details class="more">
-      <summary>Další</summary>
-      <button onclick={remove}>Smazat bytost…</button>
-    </details>
+    <DangerZone label="Smazat bytost…" onclick={remove} />
   {/if}
 {:else if params[0] && params[0] !== 'druh'}
   <p class="muted">Bytost nenalezena. <a href="#/bestiar">Zpět</a></p>
@@ -259,9 +257,6 @@
 <style>
   nav {
     margin-bottom: var(--drd-gap);
-  }
-  .more {
-    margin: 1rem 0;
   }
   .actions {
     display: flex;

@@ -42,7 +42,7 @@ test('dobrodružství a výprava: vytvoření, úprava, zařazení a smazání',
 
   // smazání výpravy s potvrzením
   await page.getByRole('link', { name: /Cesta k hradu/ }).click()
-  await page.getByRole('button', { name: 'Smazat výpravu' }).click()
+  await page.getByRole('button', { name: 'Smazat výpravu…' }).click()
   await page.getByRole('button', { name: 'Smazat', exact: true }).last().click()
   await expect(page.getByRole('heading', { name: 'Výpravy', level: 1 })).toBeVisible()
   await expect(page.getByRole('link', { name: /Cesta k hradu/ })).toHaveCount(0)

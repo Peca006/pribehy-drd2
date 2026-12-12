@@ -110,6 +110,7 @@
     await removeAdventure(id)
     go('vypravy')
   }
+  import DangerZone from '../../ui/DangerZone.svelte'
 </script>
 
 <nav><a class="btn" href="#/vypravy"><Arrow dir="left" /> Výpravy</a></nav>
@@ -183,7 +184,7 @@
     </div>
   {/if}
 
-  <p><button onclick={remove}>Smazat dobrodružství</button></p>
+  <DangerZone label="Smazat dobrodružství…" onclick={remove} />
 {/if}
 
 <style>

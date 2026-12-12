@@ -75,6 +75,7 @@
     if (r.deleted) go('vypravy')
     else message = `Výprava má rozehraná vedení (${r.runs}), nejdřív je smažte u družin.`
   }
+  import DangerZone from '../../ui/DangerZone.svelte'
 </script>
 
 <nav>
@@ -167,7 +168,7 @@
 
   <ExpeditionRuns expeditionId={id} />
 
-  <p><button onclick={remove}>Smazat výpravu</button></p>
+  <DangerZone label="Smazat výpravu…" onclick={remove} />
   {#if message}<p role="alert" class="error">{message}</p>{/if}
 {/if}
 

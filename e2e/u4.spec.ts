@@ -39,3 +39,14 @@ test('Bestiář: filtry jsou sbalené a otevřou se tlačítkem Filtry', async (
   await page.getByRole('button', { name: 'Zrušit filtry' }).click()
   await expect(page.getByRole('button', { name: 'Filtry', exact: true })).toBeVisible()
 })
+
+test('smazání je u všech položek volně na konci stránky pod linkou, ne ve sbalené nabídce', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('drd2.packPromptDismissed', '1'))
+  await page.goto('/#/druziny')
+  await page.getByLabel('Název nové družiny').fill('Zkouška')
+  await page.getByRole('button', { name: 'Nová', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Smazat družinu…' })).toBeVisible()
+  await expect(page.getByText('Další', { exact: true })).toHaveCount(0)
+  await page.goto('/#/postavy/demo-eliska')
+  await expect(page.getByRole('button', { name: 'Smazat postavu…' })).toBeVisible()
+})
