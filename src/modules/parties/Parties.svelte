@@ -42,7 +42,7 @@
 {:else if params[0]}
   <PartyView id={params[0]} />
 {:else}
-  <PageHeader title="Družiny" role />
+  <PageHeader title="Družiny" />
   <p class="muted">
     Družina sdružuje postavy hráčů, vede žurnál dobrodružství a rozděluje zkušenosti za sezení.
   </p>

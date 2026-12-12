@@ -72,7 +72,7 @@
   <div class="bar" role="status">
     <span>Co u stolu děláte nejčastěji? Podle toho se nastaví lišta (změníte to ve Sluj → Nastavení).</span>
     <button onclick={() => setRole('player')}>Hraju</button>
-    <button onclick={() => setRole('guide')}>Vedu hru</button>
+    <button onclick={() => setRole('guide')}>Vedu</button>
     <button class="x" onclick={() => setRole('both')} title="Obojí: všechny záložky">Obojí</button>
   </div>
 {:else if kind === 'app-update'}
