@@ -175,6 +175,7 @@
     await deleteParty(party.id)
     go('druziny')
   }
+  import DangerZone from '../../ui/DangerZone.svelte'
 </script>
 
 <nav><a class="btn" href="#/druziny"><Arrow dir="left" /> Družiny</a></nav>
@@ -377,17 +378,11 @@
     </details>
   {/if}
 
-  <details class="more">
-    <summary>Další</summary>
-    <button onclick={removeParty}>Smazat družinu…</button>
-  </details>
+  <DangerZone label="Smazat družinu…" onclick={removeParty} />
 {/if}
 
 <style>
   .fold,
-  .more {
-    margin: 1rem 0;
-  }
   nav {
     margin-bottom: var(--drd-gap);
   }

@@ -151,6 +151,7 @@
     await deleteRun(id)
     go('vypravy')
   }
+  import DangerZone from '../../ui/DangerZone.svelte'
 </script>
 
 {#snippet npcCard(n: Npc)}
@@ -247,7 +248,7 @@
   {#if loaded}<p class="muted">Vedení nenalezeno. <a href="#/vypravy">Zpět</a></p>{/if}
 {:else if !exp}
   <p class="muted">Výprava, kterou toto vedení používalo, už neexistuje.</p>
-  <p><button onclick={removeRun}>Smazat vedení</button></p>
+  <DangerZone label="Smazat vedení…" onclick={removeRun} />
 {:else}
   <PageHeader title="Při hře" help="vedeni" />
   <div onchange={save} role="group" aria-label="Údaje vedení">
@@ -393,7 +394,7 @@
     {/each}
   {/if}
 
-  <p><button onclick={removeRun}>Smazat vedení</button></p>
+  <DangerZone label="Smazat vedení…" onclick={removeRun} />
 {/if}
 
 <style>

@@ -16,7 +16,6 @@ test('smazaná družina zmizí ze seznamu, nová se v něm ukáže', async ({ pa
 
   // smazání z detailu vrátí na seznam bez smazané družiny
   await page.getByRole('link', { name: /Dočasná/ }).click()
-  await page.getByText('Další', { exact: true }).click()
   await page.getByRole('button', { name: 'Smazat družinu…' }).click()
   await page.getByRole('button', { name: 'Smazat', exact: true }).click()
   await expect(page.getByLabel('Název nové družiny')).toBeVisible()

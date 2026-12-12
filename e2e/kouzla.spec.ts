@@ -113,8 +113,7 @@ test('sdílení postavy přenese kouzlo do Grimoáru příjemce', async ({ page 
 
   // příjemce nemá ani postavu, ani kouzlo: smazat postavu i kouzlo z Grimoáru
   await page.goto(detail)
-  await page.getByLabel('Akce postavy').click()
-  await page.getByRole('button', { name: 'Smazat…' }).click()
+  await page.getByRole('button', { name: 'Smazat postavu…' }).click()
   await page.getByRole('button', { name: 'Smazat', exact: true }).click()
   await expect(page).toHaveURL(/#\/postavy$/)
   await page.goto('/#/grimoar')

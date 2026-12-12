@@ -78,8 +78,7 @@ test('první spuštění, stažení balíčků, postava, sdílení a import', as
 
   // 6) smazání postavy a import téhož kódu zpět
   await page.goto(detail)
-  await page.getByLabel('Akce postavy').click()
-  await page.getByRole('button', { name: 'Smazat…' }).click()
+  await page.getByRole('button', { name: 'Smazat postavu…' }).click()
   await expect(page.getByText('Smaže se i historie změn')).toBeVisible() // potvrzovací dialog
   await page.getByRole('button', { name: 'Smazat', exact: true }).click()
   await expect(page).toHaveURL(/#\/postavy$/) // po smazání zpět na seznam
