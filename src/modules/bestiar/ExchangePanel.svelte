@@ -83,7 +83,10 @@
     >
   </p>
 {:else}
-  <EmptyState>Zatím nemáte žádné vlastní bytosti.</EmptyState>
+  <EmptyState>
+    Zatím nemáte žádné vlastní bytosti.
+    {#snippet action()}<a class="btn primary" href="#/bestiar/nova">Nová bytost</a>{/snippet}
+  </EmptyState>
 {/if}
 
 <h2>Import</h2>
