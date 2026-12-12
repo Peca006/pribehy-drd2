@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test'
 
-// Role u stolu: při prvním spuštění se aplikace jednou zeptá (Hraju / Vedu hru / Obojí), štítek „Hraju ⇄ Vedu“ v záhlaví
+// Role u stolu: při prvním spuštění se aplikace jednou zeptá (Hraju / Vedu / Obojí), štítek „Hraju ⇄ Vedu“ v záhlaví
 // přepíná lištu a úpravy lišty se pro každou roli pamatují.
 
 test.use({ viewport: { width: 400, height: 800 } })
@@ -18,7 +18,7 @@ test('první spuštění se zeptá na roli a lišta se přizpůsobí', async ({ 
   await page.goto('/#/postavy')
   const nav = page.getByRole('navigation', { name: 'Hlavní navigace' })
   await expect(page.getByText('Co u stolu děláte nejčastěji?')).toBeVisible()
-  await page.getByRole('button', { name: 'Vedu hru' }).click()
+  await page.getByRole('button', { name: 'Vedu', exact: true }).click()
   await expect(page.getByText('Co u stolu děláte nejčastěji?')).toHaveCount(0)
   // Průvodce: Družiny vlevo, Postavy ve liště nejsou
   await expect(nav.getByRole('link').first()).toContainText('Družiny')
