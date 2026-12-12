@@ -6,6 +6,7 @@
   import { initPwa } from './core/pwa.svelte'
   import { allModules, getModule } from './core/modules'
   import { markRestore, router, startRouter, tabHref, toHash } from './core/router.svelte'
+  import { packUpdateCount } from './core/content/updates.svelte'
   import { densityVars } from './core/density'
   import { settings } from './core/settings.svelte'
   import { appearance } from './core/skin/appearance.svelte'
@@ -42,6 +43,7 @@
   const active = $derived(getModule(router.module || DEFAULT_MODULE))
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const Current = $derived(active?.component as any)
+  const updates = $derived(packUpdateCount())
   const tabs = $derived(layoutTabs(allModules().filter((m) => m.nav), settings.tabbar))
 
   // zvýrazněná záložka: aktivní sekce; sekce mimo lištu (Příručka, Bestiář a Grimoár ve výchozím stavu, Šatník) patří ke Knihovně nebo ke Sluji
@@ -127,6 +129,9 @@
       <span class="icon" aria-hidden="true">{m.icon}</span>
     {/if}
     <span>{m.title}</span>
+    {#if m.id === LOCKED_TAB && updates > 0}
+      <span class="badge" role="img" aria-label="Čekají aktualizace balíčků ({updates}); Sluj, Data" title="Čekají aktualizace balíčků ({updates}): Sluj → Data"></span>
+    {/if}
   </a>
 {/snippet}
 
@@ -173,6 +178,16 @@
 {#if appearance.ornaments.length}<Ornaments />{/if}
 
 <style>
+  .badge {
+    position: absolute;
+    top: 0.35rem;
+    right: calc(50% - 1.4rem);
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--drd-accent);
+    border: 2px solid var(--drd-surface);
+  }
   .shell {
     min-height: 100dvh;
     display: flex;
@@ -371,6 +386,7 @@
     background: linear-gradient(to top, var(--drd-tab-fade, rgba(0, 0, 0, 0.35)), transparent);
   }
   .tabs a {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;

@@ -150,8 +150,8 @@ test('Grimoár: sdílení kouzla kódem a import v Postavy → Import', async ({
   await page.getByRole('button', { name: 'Smazat', exact: true }).click()
   await expect(page.getByText('Grimoár je zatím prázdný')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Importovat…' }).click()
-  await page.getByLabel('Kód k importu').fill(code)
+  await page.getByRole('link', { name: 'Přijmout' }).click()
+  await page.getByLabel('Kód k přijetí').fill(code)
   await page.getByRole('button', { name: 'Přidat do Grimoáru' }).click()
   await expect(page.getByText('Grimoár: přidáno 1')).toBeVisible()
   await page.goto('/#/grimoar')

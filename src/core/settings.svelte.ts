@@ -28,6 +28,10 @@ interface Settings {
   resourcesView: 'boxes' | 'numbers'
   /** zobrazit pokusné funkce (zkouška zvuku, WebRTC) ve Sluji */
   experimental: boolean
+  /** lišty upravené ručně pro jednotlivé role; po přepnutí role a zpět se vrátí */
+  roleBars: Partial<Record<Role, TabbarConfig>>
+  /** zařízení už bylo na roli dotázáno (první spuštění) */
+  roleAsked: boolean
   /** poslední zvolená předvolba lišty (hráč, Průvodce, obojí) */
   role: Role
 }
@@ -61,7 +65,7 @@ function renameKnihovna(raw: unknown): unknown {
 }
 
 function load(): Settings {
-  const s: Settings = { termLinks: 'first', author: 'hráč', skin: DEFAULT_SKIN, tabbar: defaultTabbar(), navPosition: 'skin', header: 'skin', density: 'standard', resourcesOpen: false, resourcesView: 'boxes', experimental: false, role: 'both' }
+  const s: Settings = { termLinks: 'first', author: 'hráč', skin: DEFAULT_SKIN, tabbar: defaultTabbar(), navPosition: 'skin', header: 'skin', density: 'standard', resourcesOpen: false, resourcesView: 'boxes', experimental: false, role: 'both', roleBars: {}, roleAsked: false }
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}')
     if (isLinkMode(raw.termLinks)) s.termLinks = raw.termLinks
@@ -76,6 +80,10 @@ function load(): Settings {
     if (raw.resourcesView === 'numbers') s.resourcesView = 'numbers'
     if (raw.experimental === true) s.experimental = true
     if (raw.role === 'player' || raw.role === 'guide') s.role = raw.role
+    // zařízení s dřívějším nastavením se na roli neptá (lištu už si případně upravilo)
+    if (raw.roleAsked === true || (Object.keys(raw).length && raw.roleAsked === undefined)) s.roleAsked = true
+    for (const r of ['both', 'player', 'guide'] as const)
+      if (raw.roleBars?.[r]) s.roleBars[r] = parseTabbar(raw.roleBars[r])
     const bar = parseTabbar(raw.tabbarIntro === TABBAR_INTRO ? raw.tabbar : renameKnihovna(raw.tabbar))
     s.tabbar =
       raw.tabbarIntro === TABBAR_INTRO || !raw.tabbar || !isLegacyDefaultTabbar(bar)
@@ -107,6 +115,8 @@ function save() {
         resourcesView: settings.resourcesView,
         experimental: settings.experimental,
         role: settings.role,
+        roleBars: settings.roleBars,
+        roleAsked: settings.roleAsked,
       }),
     )
   } catch {
@@ -167,9 +177,21 @@ export function setExperimental(on: boolean) {
   save()
 }
 
-/** Zvolí předvolbu lišty podle role a nahradí jí dosavadní nastavení lišty. */
+/**
+ * Zvolí roli. Lišta dosavadní role se zapamatuje (včetně ručních úprav) a pro novou roli se vrátí její dřívější
+ * úprava, jinak předvolba.
+ */
 export function setRole(role: Role) {
-  settings.role = role === 'player' || role === 'guide' ? role : 'both'
-  settings.tabbar = tabbarForRole(settings.role)
+  const next: Role = role === 'player' || role === 'guide' ? role : 'both'
+  if (next !== settings.role) settings.roleBars[settings.role] = settings.tabbar
+  settings.role = next
+  settings.tabbar = settings.roleBars[next] ?? tabbarForRole(next)
+  settings.roleAsked = true
+  save()
+}
+
+/** Zařízení se už na roli ptát nebude (ponechá se dosavadní lišta). */
+export function markRoleAsked() {
+  settings.roleAsked = true
   save()
 }

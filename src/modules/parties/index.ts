@@ -3,7 +3,7 @@ import Parties from './Parties.svelte'
 
 registerModule({
   id: 'druziny',
-  title: 'Družina',
+  title: 'Družiny',
   icon: '🛡️',
   order: 20,
   nav: true,

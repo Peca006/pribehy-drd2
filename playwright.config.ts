@@ -19,6 +19,16 @@ export default defineConfig({
     trace: 'retain-on-failure',
     // Service Worker by v testu jen překážel (jiná verze cache); aplikace funguje i bez něj
     serviceWorkers: 'block',
+    // úvodní dotaz na roli (Hraju / Vedu) by zakrýval ovládací prvky; zkoušky ho mají zodpovězený, kromě `role.spec.ts`
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${PORT}`,
+          localStorage: [{ name: 'drd2-settings', value: JSON.stringify({ roleAsked: true }) }],
+        },
+      ],
+    },
   },
   webServer: {
     // `dev` sestaví před spuštěním balíčky ze SRD do public/packs (predev) a servíruje je na /packs/

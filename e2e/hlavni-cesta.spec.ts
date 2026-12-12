@@ -85,8 +85,8 @@ test('první spuštění, stažení balíčků, postava, sdílení a import', as
   await expect(page).toHaveURL(/#\/postavy$/) // po smazání zpět na seznam
   await expect(page.getByRole('heading', { name: 'Testovací hrdina' })).toBeHidden()
 
-  await page.getByRole('link', { name: /Import/ }).click()
-  await page.getByLabel('Kód k importu').fill(code)
+  await page.getByRole('link', { name: /Přijmout/ }).click()
+  await page.getByLabel('Kód k přijetí').fill(code)
   await page.getByRole('button', { name: 'Potvrdit rozhodnutí' }).click()
 
   await page.goto('/#/postavy')

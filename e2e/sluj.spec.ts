@@ -57,6 +57,6 @@ test('sekce mimo lištu zvýrazňuje Knihovnu', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Hlavní navigace' })
   await expect(nav.getByRole('link', { name: /Knihovna/ })).toHaveAttribute('aria-current', 'page')
   await page.goto('/#/postavy')
-  await expect(nav.getByRole('link', { name: /Postava/ })).toHaveAttribute('aria-current', 'page')
+  await expect(nav.getByRole('link', { name: /Postavy/ })).toHaveAttribute('aria-current', 'page')
   await expect(nav.getByRole('link', { name: /Knihovna/ })).not.toHaveAttribute('aria-current', 'page')
 })

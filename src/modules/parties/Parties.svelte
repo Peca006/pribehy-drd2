@@ -42,7 +42,7 @@
 {:else if params[0]}
   <PartyView id={params[0]} />
 {:else}
-  <PageHeader title="Družiny" />
+  <PageHeader title="Družiny" role />
   <p class="muted">
     Družina sdružuje postavy hráčů, vede žurnál dobrodružství a rozděluje zkušenosti za sezení.
   </p>
@@ -66,7 +66,7 @@
     />
     <button class="primary" onclick={create}>Nová</button>
   </div>
-  <p><a class="btn" href="#/postavy/import">Import družiny nebo postavy…</a></p>
+  <p><a class="btn" href="#/prijmout">Přijmout družinu nebo postavu</a></p>
 {/if}
 
 <style>
