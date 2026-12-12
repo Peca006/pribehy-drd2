@@ -319,9 +319,9 @@
   {:else}
     <div class="rollrow">
       <button class="primary roll" onclick={roll} disabled={locked}>Hodit</button>
-      {#if !showDice}<button onclick={() => (manual = true)}>Zadat z kostek</button>{/if}
-      <button onclick={endAction} title="Dočasné Zdroje z Jizvy propadnou a Hod se vyčistí pro další akci"
-        >Konec akce</button
+      {#if !showDice}<button onclick={() => (manual = true)} title="Zadat hodnoty z fyzických kostek">Zadat</button>{/if}
+      <button onclick={endAction} title="Ukončit akci: dočasné Zdroje z Jizvy propadnou a Hod se vyčistí pro další akci"
+        >Ukončit</button
       >
     </div>
     <div class="dice">

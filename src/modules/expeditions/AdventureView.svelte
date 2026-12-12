@@ -37,6 +37,7 @@
   let others = $state.raw<Adventure[]>([])
   let adding = $state('')
   let newName = $state('')
+  let nameInput = $state<HTMLInputElement>()
 
   async function load() {
     adventure = await getAdventure(id)
@@ -168,10 +169,13 @@
       </span>
     </div>
   {:else}
-    <EmptyState>Zatím žádná výprava.</EmptyState>
+    <EmptyState>
+      Zatím žádná výprava.
+      {#snippet action()}<button class="primary" onclick={() => nameInput?.focus()}>Přidat výpravu</button>{/snippet}
+    </EmptyState>
   {/each}
   <div class="row">
-    <input bind:value={newName} placeholder="Název nové výpravy" aria-label="Název nové výpravy" onkeydown={(e) => e.key === 'Enter' && create()} />
+    <input bind:this={nameInput} bind:value={newName} placeholder="Název nové výpravy" aria-label="Název nové výpravy" onkeydown={(e) => e.key === 'Enter' && create()} />
     <button class="primary" onclick={create}>Nová výprava</button>
   </div>
   {#if free.length}

@@ -442,10 +442,12 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
   <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>
 {:else}
   <PageHeader title="Postavy" />
-  <p class="actions">
-    <a class="btn primary" href="#/tvorba">Nová</a>
-    <a class="btn" href="#/prijmout">Přijmout</a>
-  </p>
+  {#if logs.length}
+    <p class="actions">
+      <a class="btn primary" href="#/tvorba">Nová</a>
+      <a class="btn" href="#/prijmout">Přijmout</a>
+    </p>
+  {/if}
   {#each logs as l (l.id)}
     {@const ch = characterOf(l)}
     <a class="btn panel row" href={'#/postavy/' + l.id}>
@@ -457,7 +459,15 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
       </span>
     </a>
   {:else}
-    <EmptyState>Zatím žádná postava.</EmptyState>
+    <EmptyState>
+      Zatím žádná postava.
+      {#snippet action()}
+        <span class="empty-actions">
+          <a class="btn primary" href="#/tvorba">Vytvořit postavu</a>
+          <a class="btn" href="#/prijmout">Přijmout</a>
+        </span>
+      {/snippet}
+    </EmptyState>
   {/each}
 {/if}
 
@@ -488,6 +498,11 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
   }
   .actions {
     margin: 1rem 0;
+  }
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
   .fold {
     margin: 1rem 0;
