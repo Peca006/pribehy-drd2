@@ -49,6 +49,8 @@
   // filtr prostředí: vybraná písmena značek (b–h, a = prastaří) a 'none' = bez uvedeného prostředí
   let envs = $state<string[]>([])
   let sortBy = $state<'abc' | 'kind'>('abc')
+  let filtersOpen = $state(false)
+  const activeFilters = $derived((kind ? 1 : 0) + (envs.length ? 1 : 0) + (sortBy !== 'abc' ? 1 : 0))
   const ENV_LETTERS = 'bcdefgh'
   const envOf = (c: Creature) => [...(c.glyphs ?? '')].filter((g) => ENV_LETTERS.includes(g))
   const toggleEnv = (e: string) =>
@@ -167,56 +169,72 @@
     </div>
   {/if}
   <input type="search" placeholder="Hledat bytost…" bind:value={query} aria-label="Hledat bytost" />
-  <Chips
-    label="Druh"
-    bind:value={kind}
-    options={[
-      { value: '', label: 'Vše' },
-      ...kinds()
-        .filter((k) => allCreatures().some((c) => c.kind === k.id))
-        .map((k) => ({ value: k.id, label: k.name })),
-    ]}
-  />
-  <div class="chips" role="group" aria-label="Prostředí">
-    {#each [...ENV_LETTERS, 'a'] as e}
-      <button
-        class="env"
-        class:primary={envs.includes(e)}
-        aria-pressed={envs.includes(e)}
-        title={ENVIRONMENTS[e]}
-        onclick={() => toggleEnv(e)}><EnvIcon letter={e} size="1.3em" /></button
-      >
-    {/each}
-    <button
-      class="env"
-      class:primary={envs.includes('none')}
-      aria-pressed={envs.includes('none')}
-      title="Bez uvedeného prostředí"
-      aria-label="Bez uvedeného prostředí"
-      onclick={() => toggleEnv('none')}>∅</button
-    >
-    {#if envs.length}<button onclick={() => (envs = [])}>Zrušit filtr</button>{/if}
-  </div>
-  <!-- ikony nemají popisky, proto se vybrané prostředí vypíše (na dotykovém displeji není nápověda při najetí) -->
-  {#if envs.length}
-    <p class="muted" role="status">
-      Prostředí: {envs
-        .map((e) => (e === 'none' ? 'bez uvedeného prostředí' : ENVIRONMENTS[e]))
-        .join(', ')}
-    </p>
-  {/if}
-  <!-- počet a řazení v jednom řádku (dřív řazení zabíralo samostatný blok s popiskem nad celou šířkou) -->
+  <!-- počet výsledků a řazení v jednom řádku s tlačítkem Filtry; samotné filtry jsou sbalené, aby první obrazovka ukázala seznam -->
   <div class="countrow">
     <span class="muted">
-      {list.length} bytostí{bestiary.user.length
-        ? ` (z toho vlastních: ${bestiary.user.length})`
-        : ''}
+      {list.length} bytostí{bestiary.user.length ? ` (z toho vlastních: ${bestiary.user.length})` : ''}
     </span>
-    <select bind:value={sortBy} aria-label="Řazení">
-      <option value="abc">abecedně</option>
-      <option value="kind">druhově</option>
-    </select>
+    <button
+      class:primary={activeFilters > 0}
+      aria-expanded={filtersOpen}
+      aria-controls="bestiar-filtry"
+      onclick={() => (filtersOpen = !filtersOpen)}
+    >
+      Filtry{activeFilters ? ` (${activeFilters})` : ''}
+    </button>
   </div>
+  {#if filtersOpen}
+    <div class="panel" id="bestiar-filtry">
+      <Chips
+        label="Druh"
+        bind:value={kind}
+        options={[
+          { value: '', label: 'Vše' },
+          ...kinds()
+            .filter((k) => allCreatures().some((c) => c.kind === k.id))
+            .map((k) => ({ value: k.id, label: k.name })),
+        ]}
+      />
+      <div class="chips" role="group" aria-label="Prostředí">
+        {#each [...ENV_LETTERS, 'a'] as e}
+          <button
+            class="envbtn"
+            class:primary={envs.includes(e)}
+            aria-pressed={envs.includes(e)}
+            onclick={() => toggleEnv(e)}><EnvIcon letter={e} size="1.3em" /> {ENVIRONMENTS[e]}</button
+          >
+        {/each}
+        <button
+          class="envbtn"
+          class:primary={envs.includes('none')}
+          aria-pressed={envs.includes('none')}
+          onclick={() => toggleEnv('none')}>∅ Bez uvedeného prostředí</button
+        >
+      </div>
+      <label class="sortrow">
+        Řazení
+        <select bind:value={sortBy} aria-label="Řazení">
+          <option value="abc">abecedně</option>
+          <option value="kind">druhově</option>
+        </select>
+      </label>
+      {#if activeFilters}
+        <button onclick={() => ((kind = ''), (envs = []), (sortBy = 'abc'))}>Zrušit filtry</button>
+      {/if}
+    </div>
+  {:else if kind || envs.length}
+    <p class="muted" role="status">
+      {[
+        kind ? `Druh: ${kindName(kind)}` : '',
+        envs.length
+          ? 'Prostředí: ' +
+            envs.map((e) => (e === 'none' ? 'bez uvedeného prostředí' : ENVIRONMENTS[e])).join(', ')
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+    </p>
+  {/if}
   {#each groups as g}
     {#if g.title}<h2>{g.title} <span class="muted">({g.items.length})</span></h2>{/if}
     <ul class="list">
@@ -258,23 +276,25 @@
     gap: 0.75rem;
     margin: 0.5rem 0;
   }
-  .countrow select {
-    width: auto;
-    min-height: 40px;
-  }
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
     margin: 0.75rem 0;
   }
-  .env {
-    width: 2.4rem;
-    height: 2.4rem;
-    padding: 0;
+  .envbtn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: 0.35rem;
+  }
+  .sortrow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 0.5rem;
+  }
+  .sortrow select {
+    width: auto;
   }
   .list {
     list-style: none;

@@ -16,6 +16,7 @@ test('kořist se odhalí, upřesní a rozdělí; postava ji má v deníku a dru�
 
   // výprava s kořistí u příhody
   await page.goto('/#/vypravy')
+  await page.getByRole('button', { name: 'Výprava', exact: true }).click()
   await page.getByLabel('Název nové výpravy').fill('Cesta')
   await page.getByRole('button', { name: 'Nová výprava', exact: true }).click()
   await page.getByRole('button', { name: 'Přidat příhodu: Na začátku (před prvním uzlovým bodem)' }).click()

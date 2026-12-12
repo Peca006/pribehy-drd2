@@ -14,6 +14,7 @@ test('družina povede výpravu: příhody, uzlové body, tempo a improvizace př
 
   // výprava s uzlem a dvěma příhodami
   await page.goto('/#/vypravy')
+  await page.getByRole('button', { name: 'Výprava', exact: true }).click()
   await page.getByLabel('Název nové výpravy').fill('Cesta')
   await page.getByRole('button', { name: 'Nová výprava', exact: true }).click()
   await page.getByRole('button', { name: 'Přidat uzlový bod' }).click()

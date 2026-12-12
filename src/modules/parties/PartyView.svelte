@@ -193,35 +193,46 @@
       Kopie družiny od Průvodce. Své zápisy můžete navrhovat, Průvodce je schvaluje.
     </p>
   {/if}
-  <p class="actions">
-    {#if gm}<a class="btn primary" href={'#/druziny/' + party.id + '/sezeni'}
-        >Nové sezení (zkušenosti)</a
-      >{/if}
-    {#if gm}<a class="btn" href={'#/druziny/' + party.id + '/konflikt'}>Konflikt</a>{/if}
-    {#if gm}<a class="btn" href={'#/druziny/' + party.id + '/hra'}>Hra (časomíra)</a>{/if}
-    {#if !gm}<a class="btn" href={'#/druziny/' + party.id + '/hlas'}>Hlas o zkušenostech</a>{/if}
-    <a class="btn" href={'#/druziny/' + party.id + '/sdilet'}>Sdílet…</a>
-  </p>
-  {#if !gm && party.notes}
-    <p class="text">{party.notes}</p>
-  {/if}
 
-  {#if gm && proposals.length}
-    <h2>Návrhy hráčů ({proposals.length})</h2>
-    {#each proposals as e (e.id)}
-      <article class="panel">
-        <h3>{e.title}</h3>
-        <p class="muted">{day(e.at)} · {e.by}</p>
-        {#if e.text}<p class="text">{e.text}</p>{/if}
-        <p class="actions">
-          <button class="primary" onclick={() => approve(e)}>Přijmout do žurnálu</button>
-          <button onclick={() => reject(e)}>Zamítnout</button>
-        </p>
-      </article>
-    {/each}
+  <h2>Členové</h2>
+  {#each party.members as m (m.id)}
+    <div class="row">
+      <span>
+        <strong>{m.name}</strong>
+        {#if m.characterId && nameOfChar(m.characterId)}
+          <a class="muted" href={'#/postavy/' + m.characterId}>postava v zařízení</a>
+        {:else}<span class="muted">postava u hráče</span>{/if}
+      </span>
+      {#if gm}<button onclick={() => removeMember(m)} aria-label={`Odebrat ${m.name}`}>✕</button
+        >{/if}
+    </div>
+  {:else}
+    <EmptyState>{gm ? 'Družina zatím nemá členy. Přidejte první postavu.' : 'Družina zatím nemá členy.'}</EmptyState>
+  {/each}
+  {#if gm}
+    <details class="panel fold">
+      <summary>Přidat člena</summary>
+      {#if free.length}
+        <div class="row">
+          <select bind:value={pick} aria-label="Postava ze zařízení">
+            <option value="">Přidat postavu z tohoto zařízení…</option>
+            {#each free as l (l.id)}<option value={l.id}>{characterOf(l).name || '(beze jména)'}</option
+              >{/each}
+          </select>
+          <button disabled={!pick} onclick={addLocal}>Přidat</button>
+        </div>
+      {/if}
+      <div class="row">
+        <input
+          bind:value={freeName}
+          placeholder="Jiný člen (jméno hráče nebo postavy)"
+          aria-label="Jméno člena"
+          onkeydown={(e) => e.key === 'Enter' && addFree()}
+        />
+        <button disabled={!freeName.trim()} onclick={addFree}>Přidat</button>
+      </div>
+    </details>
   {/if}
-
-  {#if gm}<PartyRuns partyId={party.id} />{/if}
 
   {#if overview.length}
     <h2>Přehled družiny</h2>
@@ -249,6 +260,34 @@
         </tbody>
       </table>
     </div>
+  {/if}
+
+  <p class="actions">
+    {#if gm}<a class="btn primary" href={'#/druziny/' + party.id + '/sezeni'}
+        >Nové sezení (zkušenosti)</a
+      >{/if}
+    {#if gm}<a class="btn" href={'#/druziny/' + party.id + '/konflikt'}>Konflikt</a>{/if}
+    {#if gm}<a class="btn" href={'#/druziny/' + party.id + '/hra'}>Hra (časomíra)</a>{/if}
+    {#if !gm}<a class="btn" href={'#/druziny/' + party.id + '/hlas'}>Hlas o zkušenostech</a>{/if}
+    <a class="btn" href={'#/druziny/' + party.id + '/sdilet'}>Sdílet…</a>
+  </p>
+  {#if !gm && party.notes}
+    <p class="text">{party.notes}</p>
+  {/if}
+
+  {#if gm && proposals.length}
+    <h2>Návrhy hráčů ({proposals.length})</h2>
+    {#each proposals as e (e.id)}
+      <article class="panel">
+        <h3>{e.title}</h3>
+        <p class="muted">{day(e.at)} · {e.by}</p>
+        {#if e.text}<p class="text">{e.text}</p>{/if}
+        <p class="actions">
+          <button class="primary" onclick={() => approve(e)}>Přijmout do žurnálu</button>
+          <button onclick={() => reject(e)}>Zamítnout</button>
+        </p>
+      </article>
+    {/each}
   {/if}
 
   <HelpHeading title="Žurnál dobrodružství" topic="zurnal" />
@@ -312,45 +351,9 @@
     <EmptyState>Žurnál je zatím prázdný.</EmptyState>
   {/each}
 
-  <h2>Členové</h2>
-  {#each party.members as m (m.id)}
-    <div class="row">
-      <span>
-        <strong>{m.name}</strong>
-        {#if m.characterId && nameOfChar(m.characterId)}
-          <a class="muted" href={'#/postavy/' + m.characterId}>postava v zařízení</a>
-        {:else}<span class="muted">postava u hráče</span>{/if}
-      </span>
-      {#if gm}<button onclick={() => removeMember(m)} aria-label={`Odebrat ${m.name}`}>✕</button
-        >{/if}
-    </div>
-  {:else}
-    <EmptyState>Družina zatím nemá členy.</EmptyState>
-  {/each}
-  {#if gm}
-    <details class="panel fold">
-      <summary>Přidat člena</summary>
-      {#if free.length}
-        <div class="row">
-          <select bind:value={pick} aria-label="Postava ze zařízení">
-            <option value="">Přidat postavu z tohoto zařízení…</option>
-            {#each free as l (l.id)}<option value={l.id}>{characterOf(l).name || '(beze jména)'}</option
-              >{/each}
-          </select>
-          <button disabled={!pick} onclick={addLocal}>Přidat</button>
-        </div>
-      {/if}
-      <div class="row">
-        <input
-          bind:value={freeName}
-          placeholder="Jiný člen (jméno hráče nebo postavy)"
-          aria-label="Jméno člena"
-          onkeydown={(e) => e.key === 'Enter' && addFree()}
-        />
-        <button disabled={!freeName.trim()} onclick={addFree}>Přidat</button>
-      </div>
-    </details>
+  {#if gm}<PartyRuns partyId={party.id} />{/if}
 
+  {#if gm}
     <details class="panel fold">
       <summary>Nastavení družiny</summary>
       <h3>Rychlost postupu</h3>
