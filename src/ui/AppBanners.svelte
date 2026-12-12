@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { outdatedPacks } from '../core/content/builds'
-  import {
+    import {
     canDownload,
     download,
     downloads,
@@ -11,6 +10,7 @@
   import { packState } from '../core/content/packState'
   import { library } from '../core/library.svelte'
   import { applyUpdate, install, pwa } from '../core/pwa.svelte'
+  import { setRole, settings } from '../core/settings.svelte'
   import { nextBanner } from './banners'
 
   // Pruhy nad navigací (jeden najednou, pořadí podle priority v `banners.ts`): nová verze aplikace,
@@ -24,8 +24,6 @@
     }
   }
   let hideInstall = $state(false)
-  let hideOutdated = $state(false)
-  let hideUpdate = $state(false)
   let hideFirst = $state(read())
   let busy = $state(false)
   function later() {
@@ -38,7 +36,6 @@
   }
   loadCatalog()
 
-  const outdated = $derived(library.loaded ? outdatedPacks(library.packs) : [])
   const states = $derived(
     (downloads.catalog ?? []).map((e) => ({
       entry: e,
@@ -47,9 +44,6 @@
         library.packs.find((p) => p.manifest.id === e.id),
       ),
     })),
-  )
-  const updatable = $derived(
-    library.loaded ? states.filter((s) => s.state === 'update').map((s) => s.entry) : [],
   )
   const first = $derived(
     library.loaded &&
@@ -61,9 +55,8 @@
 
   const kind = $derived(
     nextBanner({
+      role: !settings.roleAsked,
       appUpdate: pwa.needRefresh && !pwa.updateDismissed,
-      outdated: outdated.length > 0 && !hideOutdated,
-      update: updatable.length > 0 && !hideUpdate,
       first: first && !hideFirst,
       install: pwa.installable && !pwa.installed && !hideInstall,
     }),
@@ -75,7 +68,14 @@
   }
 </script>
 
-{#if kind === 'app-update'}
+{#if kind === 'role'}
+  <div class="bar" role="status">
+    <span>Co u stolu děláte nejčastěji? Podle toho se nastaví lišta (změníte to ve Sluj → Nastavení).</span>
+    <button onclick={() => setRole('player')}>Hraju</button>
+    <button onclick={() => setRole('guide')}>Vedu hru</button>
+    <button class="x" onclick={() => setRole('both')} title="Obojí: všechny záložky">Obojí</button>
+  </div>
+{:else if kind === 'app-update'}
   <div class="bar" role="status">
     <span>Je dostupná nová verze aplikace. Rozepsané úpravy zůstanou uložené.</span>
     <button class="primary" disabled={busy} onclick={update}>Obnovit</button>
@@ -83,34 +83,6 @@
       class="x"
       onclick={() => (pwa.updateDismissed = true)}
       title="Skrýt upozornění">Skrýt</button
-    >
-  </div>
-{:else if kind === 'packs-outdated'}
-  <div class="bar" role="status">
-    <span title={outdated.map((p) => p.manifest.name).join(', ')}>
-      {outdated.length === 1
-        ? 'Balíček pravidel je zastaralý.'
-        : `Balíčky pravidel jsou zastaralé (${outdated.length}).`}
-    </span>
-    {#if canDownload()}
-      <button class="primary" disabled={downloads.busy} onclick={() => download()}>
-        {downloads.busy ? `Stahuji… ${downloads.percent} %` : 'Aktualizovat'}
-      </button>
-    {:else}
-      <a class="btn primary" href="#/sluj/data">Data</a>
-    {/if}
-    <button class="x" onclick={() => (hideOutdated = true)} title="Skrýt upozornění">Skrýt</button
-    >
-  </div>
-{:else if kind === 'packs-update'}
-  <div class="bar" role="status">
-    <span title={updatable.map((e) => e.name).join(', ')}>
-      Je dostupná novější verze balíčků ({updatable.length}).
-    </span>
-    <button class="primary" disabled={downloads.busy} onclick={() => download()}>
-      {downloads.busy ? `Stahuji… ${downloads.percent} %` : 'Aktualizovat'}
-    </button>
-    <button class="x" onclick={() => (hideUpdate = true)} title="Skrýt upozornění">Skrýt</button
     >
   </div>
 {:else if kind === 'packs-first'}

@@ -45,7 +45,7 @@
   }
 </script>
 
-<PageHeader title="Výpravy" help="vypravy" />
+<PageHeader title="Výpravy" help="vypravy" role />
 <p class="muted">
   Příprava pro Průvodce: dobrodružství sdružují výpravy, výprava má zápletku, uzlové body a příhody. Vše je jen vaše, hráčům se nic
   nesdílí.

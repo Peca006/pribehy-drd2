@@ -31,7 +31,7 @@
   }
 </script>
 
-<PageHeader title="Knihovna" />
+<PageHeader title="Knihovna" role />
 
 {#if searchable}
   <form class="search" role="search" onsubmit={submit}>

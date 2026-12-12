@@ -13,7 +13,7 @@ test('lišta se na telefonu posouvá a jde nastavit', async ({ page }) => {
 
   // výchozí: Postava vlevo, Sluj vpravo, uprostřed Družina, Výpravy a Knihovna; Příručka, Bestiář a Grimoár jsou jen v Knihovně
   const links = nav.getByRole('link')
-  await expect(links.first()).toContainText('Postava')
+  await expect(links.first()).toContainText('Postavy')
   await expect(links.last()).toContainText('Sluj')
   await expect(links).toHaveCount(5)
   await expect(nav.getByRole('link', { name: /Bestiář/ })).toHaveCount(0)
@@ -50,7 +50,7 @@ test('lišta se na telefonu posouvá a jde nastavit', async ({ page }) => {
   await page.getByLabel('Umístění: Bestiář').selectOption('hidden')
   await expect(links.first()).toContainText('Grimoár')
   await expect(nav.getByRole('link', { name: /Bestiář/ })).toHaveCount(0)
-  await expect(page.getByLabel('Umístění: Postava')).toHaveValue('scroll')
+  await expect(page.getByLabel('Umístění: Postavy')).toHaveValue('scroll')
 
   // Sluj nejde skrýt
   await expect(page.getByLabel('Umístění: Sluj').locator('option[value="hidden"]')).toBeDisabled()
@@ -69,6 +69,6 @@ test('lišta se na telefonu posouvá a jde nastavit', async ({ page }) => {
   // vrácení výchozího
   await page.goto('/#/sluj/nastaveni') // záložka Sluj by otevřela naposledy viděnou stránku
   await page.getByRole('button', { name: 'Vrátit výchozí' }).click()
-  await expect(nav.getByRole('link').first()).toContainText('Postava')
+  await expect(nav.getByRole('link').first()).toContainText('Postavy')
   await expect(nav.getByRole('link', { name: /Bestiář/ })).toHaveCount(0)
 })

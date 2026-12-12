@@ -95,7 +95,7 @@
   <Actions>
     <button onclick={() => (creating = !creating)} aria-expanded={creating}>Nový…</button>
     {#if recipes().length}<button onclick={() => share(recipes(), 'celý Grimoár')}>Sdílet vše</button>{/if}
-    <a class="btn" href="#/postavy/import">Importovat…</a>
+    <a class="btn" href="#/prijmout">Přijmout</a>
   </Actions>
   {#if creating}
     <div class="kinds" role="group" aria-label="Druh nového předpisu">

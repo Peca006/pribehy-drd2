@@ -158,6 +158,10 @@
     setHandoff(text)
     go('postavy', 'import')
   }
+  // postavy, družiny a předpisy se zpracují v Importu postav: jednotný vstup „Přijmout“ na ně rovnou předá
+  $effect(() => {
+    if (incoming?.kind === 'postava') toImport()
+  })
 </script>
 
 <PageHeader title="Přijmout obsah" back="#/sluj" />
