@@ -8,12 +8,8 @@
     availableOf,
     effectiveAttributes,
     clampThreat,
-    DEFAULT_THREAT,
-    loadThreat,
-    MAX_ADVANTAGE,
     MAX_THREAT,
     MIN_THREAT,
-    saveThreat,
     type Bonus,
     type Spent,
   } from '../../core/character/play'
@@ -43,31 +39,38 @@
   // Vyhodnocení akce: zkouška nebo výzva. Hod (2k6 + úroveň povolání), vyčerpání, následky, Ohrožení a Výhody.
   // Kostky lze hodit tady, nebo zadat z fyzických kostek.
   let {
-    id,
     character,
     spent,
     bonus,
     advantage,
     onadvantage,
+    threat,
+    onthreat,
     pay,
     onscar,
+    onactionstart,
+    onactionend,
   }: {
-    id: string
     character: Character
     spent: Spent
     bonus: Bonus
     advantage: number
     onadvantage: (n: number) => void
+    /** Ohrožení a Výhoda se ovládají u Zdrojů; tady se jen čtou a Ohrožení roste vyčerpáním */
+    threat: number
+    onthreat: (n: number) => void
     /** zaplatí Zdroje vlastnosti; vrací, zda na to postava měla */
     pay: (a: Attribute, n: number) => boolean
     onscar: (a: Attribute) => void
+    /** začíná nová akce (hod): dočasné Zdroje z Jizvy z dřívější akce propadají */
+    onactionstart: () => void
+    /** hráč akci výslovně ukončil: dočasné Zdroje z Jizvy propadají */
+    onactionend: () => void
   } = $props()
 
   type Outcome = 'vycerpano' | 'prijato' | 'bezreakce' | undefined
 
   // komponenta se pro každou postavu vytváří znovu (`{#key}` u volající stránky)
-  // svelte-ignore state_referenced_locally
-  let threat = $state(loadThreat(id))
   let kind = $state<Kind>('zkouska')
   let dice = $state<Dice>([0, 0])
   let used = $state<string[]>([])
@@ -142,6 +145,16 @@
     reset()
     setManeuverState(newActionManeuver(maneuverState()))
   }
+  /** Konec akce: propadnou dočasné Zdroje z Jizvy a panel se vyčistí pro další akci. */
+  function endAction() {
+    onactionend()
+    newAction()
+    dice = [0, 0]
+    extra = 0
+    manual = false
+    intent = ''
+    used = []
+  }
   function payManeuver(): boolean {
     const r = payManeuverStep(maneuverState(), payAttr, pay)
     setManeuverState(r.state)
@@ -171,6 +184,7 @@
     if (m?.when === 'pred' && !payManeuver()) return
     dice = rollDice()
     if (three) extra = rollDie()
+    onactionstart()
     locked = true
     lockTimer = setTimeout(() => (locked = false), LOCK_MS)
   }
@@ -193,10 +207,7 @@
     kind = k
     reset()
   }
-  function setThreat(n: number) {
-    threat = clampThreat(n)
-    saveThreat(id, threat)
-  }
+  const setThreat = (n: number) => onthreat(clampThreat(n))
   function exhaust() {
     if (!pay(payAttr, cost)) return
     paid = cost
@@ -204,25 +215,18 @@
     outcome = 'vycerpano'
   }
   // žádost z výroby nebo nástrah: záměr a druh se předvyplní, Ohrožení zůstává podle trackeru
-  let seenRequest = rollRequest.n
+  // (panel se může vykreslit až po žádosti, když se kvůli ní přepne část Hra; `done` hlídá, aby se převzala jen jednou)
   $effect(() => {
     const n = rollRequest.n
-    if (n === seenRequest) return
-    seenRequest = n
+    if (n === rollRequest.done) return
+    rollRequest.done = n
     untrack(() => {
       setKind(rollRequest.kind)
       newAction()
       intent = rollRequest.intent
     })
+    queueMicrotask(() => document.getElementById('roll-panel')?.scrollIntoView({ block: 'start' }))
   })
-  /** Konec konfliktu: Ohrožení se vrací na výchozí a nespotřebovaná Výhoda propadá. */
-  function endConflict() {
-    setThreat(DEFAULT_THREAT)
-    onadvantage(0)
-    manual = false
-    dice = [0, 0]
-    reset()
-  }
   let helpOpen = $state(false)
 </script>
 
@@ -280,7 +284,7 @@
       <button
         class:primary={man === m.id}
         onclick={() => pickMan(m.id)}
-        disabled={(manPaid && man !== m.id) || (m.id === 'presne' && inaccurate)}
+        disabled={m.id === 'presne' && inaccurate}
       >
         {m.name}
       </button>
@@ -289,7 +293,6 @@
   <p class="chips">
     <button
       class:primary={inaccurate}
-      disabled={manPaid && man === 'presne'}
       onclick={toggleInaccurateNow}>Nepřesně (postih)</button
     >
   </p>
@@ -317,6 +320,9 @@
     <div class="rollrow">
       <button class="primary roll" onclick={roll} disabled={locked}>Hodit</button>
       {#if !showDice}<button onclick={() => (manual = true)}>Zadat z kostek</button>{/if}
+      <button onclick={endAction} title="Dočasné Zdroje z Jizvy propadnou a Hod se vyčistí pro další akci"
+        >Konec akce</button
+      >
     </div>
     <div class="dice">
       {#if showDice}
@@ -512,65 +518,6 @@
 
   <Guide />
 
-  <div class="threat">
-    <span>Ohrožení</span>
-    <button
-      onclick={() => setThreat(threat - 1)}
-      disabled={threat <= MIN_THREAT}
-      aria-label="Snížit Ohrožení">−</button
-    >
-    <input
-      class="num"
-      type="number"
-      inputmode="numeric"
-      min={MIN_THREAT}
-      max={MAX_THREAT}
-      value={threat}
-      onchange={(e) => {
-        setThreat(e.currentTarget.valueAsNumber)
-        e.currentTarget.value = String(threat)
-      }}
-      aria-label="Ohrožení"
-    />
-    <button
-      onclick={() => setThreat(threat + 1)}
-      disabled={threat >= MAX_THREAT}
-      aria-label="Zvýšit Ohrožení">+</button
-    >
-  </div>
-  <div class="threat">
-    <span>Výhoda</span>
-    <button
-      onclick={() => onadvantage(advantage - 1)}
-      disabled={advantage === 0}
-      aria-label="Ubrat Výhodu">−</button
-    >
-    <input
-      class="num"
-      type="number"
-      inputmode="numeric"
-      min="0"
-      max={MAX_ADVANTAGE}
-      value={advantage}
-      onchange={(e) => {
-        const n = e.currentTarget.valueAsNumber
-        onadvantage(Math.min(MAX_ADVANTAGE, Math.max(0, Number.isFinite(n) ? Math.floor(n) : 0)))
-        e.currentTarget.value = String(advantage)
-      }}
-      aria-label="Výhoda"
-    />
-    <button
-      onclick={() => onadvantage(advantage + 1)}
-      disabled={advantage >= MAX_ADVANTAGE}
-      aria-label="Přidat Výhodu">+</button
-    >
-  </div>
-  {#if threat !== DEFAULT_THREAT || advantage > 0}
-    <p class="muted">
-      Po skončení konfliktu vraťte Ohrožení na {DEFAULT_THREAT}, Výhoda propadá.
-      <button onclick={endConflict}>Konec konfliktu</button>
-    </p>
-  {/if}
 </section>
 
 <style>
@@ -596,11 +543,15 @@
   }
   .rollrow {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 0.5rem;
   }
   .roll {
     min-width: 7rem;
+  }
+  .rollrow button {
+    white-space: nowrap;
   }
   .dice select {
     width: 3.6rem;
@@ -633,17 +584,5 @@
   .count {
     min-width: 2rem;
     text-align: center;
-  }
-  .num {
-    width: 3.2rem;
-    text-align: center;
-    padding: 0.3rem 0.2rem;
-    -moz-appearance: textfield;
-    appearance: textfield;
-  }
-  .num::-webkit-inner-spin-button,
-  .num::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
   }
 </style>

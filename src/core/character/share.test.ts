@@ -141,7 +141,7 @@ describe('analýza importu', () => {
       events: eventsFor(emptyCharacter('a'), { ...base, name: 'X' }, 'GM', 'Jiné'),
     }
     expect(analyzeImport(stranger, bundle).kind).toBe('neznamy-zaklad')
-    // vypravěč přidal po společném základu vlastní změnu hotovosti
+    // Průvodce přidal po společném základu vlastní změnu hotovosti
     const gmEvents = [
       ...player.events.filter((e) => e.rev === revs[0].id),
       ...eventsFor({ ...base }, { ...base, cash: fromHeller(1) }, 'GM', 'Odměna'),

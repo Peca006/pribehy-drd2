@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
   import { addNode, moveNode, removeNode } from '../../core/expedition/deck'
   import type { Expedition } from '../../core/expedition/model'
 
@@ -54,7 +55,7 @@
     </p>
   </div>
 {:else}
-  <p class="muted">Zatím žádný uzlový bod. Výprava může mít jen příhody.</p>
+  <EmptyState>Zatím žádný uzlový bod. Výprava může mít jen příhody.</EmptyState>
 {/each}
 <p><button onclick={() => apply(addNode(snap()))}>Přidat uzlový bod</button></p>
 

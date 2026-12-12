@@ -17,3 +17,16 @@ export function packState(entry: CatalogEntry | undefined, installed: ContentPac
   if (entry && needsUpdate(entry, installed)) return 'update'
   return 'ok'
 }
+
+/**
+ * Kolik nainstalovaných balíčků čeká na aktualizaci (odznak na záložce Sluj): zastaralé (starší podoba, než aplikace
+ * potřebuje) a ty, k nimž je v katalogu novější verze. Chybějící balíčky se nepočítají (nabízí je úvodní pruh a Sluj → Data).
+ */
+export function countPackUpdates(catalog: CatalogEntry[], installed: ContentPack[]): number {
+  const waiting = new Set(outdatedPacks(installed).map((p) => p.manifest.id))
+  for (const e of catalog) {
+    const p = installed.find((x) => x.manifest.id === e.id)
+    if (p && packState(e, p) === 'update') waiting.add(e.id)
+  }
+  return waiting.size
+}

@@ -20,9 +20,10 @@ describe('volba manévru', () => {
     const s = pickManeuver({ ...base, inaccurate: true, extra: 5 }, 'presne')
     expect(s).toMatchObject({ man: 'presne', inaccurate: false, extra: 5 })
   })
-  it('zaplacený manévr se nemění', () => {
+  it('zaplacený manévr zůstane, jiný lze zvolit a platí se zvlášť', () => {
     const paid = { ...base, man: 'mocne' as const, manPaid: true }
-    expect(pickManeuver(paid, 'lstive')).toBe(paid)
+    expect(pickManeuver(paid, 'mocne')).toBe(paid)
+    expect(pickManeuver(paid, 'lstive')).toMatchObject({ man: 'lstive', manPaid: false })
   })
 })
 

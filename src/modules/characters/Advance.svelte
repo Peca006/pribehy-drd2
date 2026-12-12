@@ -1,6 +1,6 @@
 <script lang="ts">
-  import HelpHeading from '../../ui/HelpHeading.svelte'
-  import Arrow from '../../ui/Arrow.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
+  import BackButton from '../../ui/BackButton.svelte'
   import { onMount } from 'svelte'
   import {
     advanceByAttribute,
@@ -100,14 +100,14 @@
   }
 </script>
 
-<nav><a class="btn" href={'#/postavy/' + id}><Arrow dir="left" /> Zpět</a></nav>
+<nav><BackButton fallback={'#/postavy/' + id} /></nav>
 
 {#if !log || !start || !ctx}
   <p class="muted">
-    Načítání… Postava nebo pravidla nejsou k dispozici. <a href="#/postavy">Zpět na seznam</a>
+    Načítání… Postava nebo pravidla nejsou k dispozici. <a href="#/postavy">Zpět</a>
   </p>
 {:else}
-  <HelpHeading level={1} title={`Postup postavy ${start.name}`} topic="postup" />
+  <PageHeader title={`Postup postavy ${start.name}`} help="postup" />
   <p>
     Body zkušeností: <strong>{start.xp}</strong>
     <span class="muted"> (jedno zlepšení stojí {XP_PER_ADVANCEMENT})</span>
@@ -115,7 +115,7 @@
   {#if start.xp < XP_PER_ADVANCEMENT}
     <p class="muted">
       Bodů je méně než {XP_PER_ADVANCEMENT}. Zlepšení lze připravit i tak (např. po dohodě s
-      vypravěčem).
+      Průvodcem).
     </p>
   {/if}
 

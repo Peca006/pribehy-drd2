@@ -24,6 +24,8 @@ export function parseNav(raw: string | null | undefined): NavState {
     if (isRecord(v.routes))
       for (const [k, h] of Object.entries(v.routes))
         if (typeof h === 'string' && h.startsWith('#/')) out.routes[k] = h
+    // dřívější Sluj (Dílna a Nápověda) je dnes Sluj: stará poslední adresa Knihovny by záložku odeslala jinam
+    if (/^#\/knihovna\/(dilna|napoveda)/.test(out.routes.knihovna ?? '')) delete out.routes.knihovna
     if (isRecord(v.scroll))
       for (const [h, y] of Object.entries(v.scroll))
         if (typeof y === 'number' && Number.isFinite(y) && y >= 0) out.scroll[h] = Math.round(y)

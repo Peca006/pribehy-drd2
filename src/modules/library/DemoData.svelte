@@ -26,16 +26,16 @@
 
   async function remove() {
     if (
-      !(await ask('Ukázkové postavy, družina a ukázkové předpisy se odstraní. Ostatní data se nemění.', {
-        title: 'Odstranit ukázková data?',
-        ok: 'Odstranit',
+      !(await ask('Ukázkové postavy, družina a ukázkové předpisy se smažou. Ostatní data se nemění.', {
+        title: 'Smazat ukázková data?',
+        ok: 'Smazat',
       }))
     )
       return
     try {
       await removeDemo()
       await refreshRecipes()
-      msg = 'Ukázková data jsou odstraněná.'
+      msg = 'Ukázková data jsou smazaná.'
     } catch (err) {
       msg = err instanceof Error ? err.message : String(err)
     }
@@ -50,7 +50,7 @@
   </p>
   <p>
     <button onclick={restore}>Obnovit</button>
-    <button onclick={remove}>Odstranit</button>
+    <button onclick={remove}>Smazat</button>
   </p>
   {#if msg}<p role="status" class="muted">{msg}</p>{/if}
 </details>

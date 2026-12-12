@@ -1,8 +1,8 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { onMount } from 'svelte'
   import { ask } from '../../core/confirm.svelte'
   import Arrow from '../../ui/Arrow.svelte'
-  import HelpHeading from '../../ui/HelpHeading.svelte'
   import { byGroup, castOf, resolveCast } from '../../core/expedition/cast'
   import type { Expedition, Npc, Outcome, Run, RunStatus } from '../../core/expedition/model'
   import {
@@ -151,6 +151,7 @@
     await deleteRun(id)
     go('vypravy')
   }
+  import DangerZone from '../../ui/DangerZone.svelte'
 </script>
 
 {#snippet npcCard(n: Npc)}
@@ -244,12 +245,12 @@
 </nav>
 
 {#if !run}
-  {#if loaded}<p class="muted">Vedení nenalezeno. <a href="#/vypravy">Zpět na přehled</a></p>{/if}
+  {#if loaded}<p class="muted">Vedení nenalezeno. <a href="#/vypravy">Zpět</a></p>{/if}
 {:else if !exp}
   <p class="muted">Výprava, kterou toto vedení používalo, už neexistuje.</p>
-  <p><button onclick={removeRun}>Smazat vedení</button></p>
+  <DangerZone label="Smazat vedení…" onclick={removeRun} />
 {:else}
-  <HelpHeading level={1} title="Při hře" topic="vedeni" />
+  <PageHeader title="Při hře" help="vedeni" />
   <div onchange={save} role="group" aria-label="Údaje vedení">
     <label>Název <input bind:value={run.name} /></label>
   </div>
@@ -393,7 +394,7 @@
     {/each}
   {/if}
 
-  <p><button onclick={removeRun}>Smazat vedení</button></p>
+  <DangerZone label="Smazat vedení…" onclick={removeRun} />
 {/if}
 
 <style>

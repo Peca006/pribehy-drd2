@@ -1,6 +1,6 @@
 # Příběhy v Dračím doupěti
 
-Offline-first webová aplikace (PWA) pro vypravěče i hráče Dračího doupěte 2: tvorba a deník postav se
+Offline-first webová aplikace (PWA) pro Průvodce i hráče Dračího doupěte 2: tvorba a deník postav se
 záznamem změn, bestiář a pravidla po ruce. Bez serveru, data zůstávají ve vašem zařízení. Mobile-first, česky.
 
 Stav: **před první beta verzí** (0.4.x). Hotové jsou postavy s deníkem revizí, družiny a sdílený žurnál, bestiář,
@@ -16,8 +16,12 @@ Otevřené úkoly jsou v `TODO.md`, formát uložených dat a zálohy v `FORMAT.
 - **Edice a opravy jako vrstvy (overlay):** Pravidla 2. vyd. + Bestiář 2. vyd. + Hry mocných 1. vyd.,
   volitelně Hotfix mistrovských povolání. Volí se na úrovni družiny.
 - **Skiny:** vzhled je oddělen od logiky přes design tokeny (`--drd-*`, viz `src/core/theme.ts`).
-- **Data jako seznam událostí** – historie změn, porovnání při synchronizaci, schvalování vypravěčem.
+- **Data jako seznam událostí** – historie změn, porovnání při synchronizaci, schvalování Průvodcem.
 - Bez serveru: sdílení kódem / QR / souborem.
+- **Slovník akcí (tlačítka a texty):** *Smazat* = trvale z úložiště, *Odebrat* = vyjmout z kolekce (zůstane jinde),
+  *Zahodit* = rozpracované, *Zrušit* = opustit dialog; „Odstranit“ se nepoužívá. Role se jmenuje *Průvodce* (ne „vypravěč“).
+  Tlačítko zpět je vždy „Zpět“ (`BackButton`). Sdílené prvky rozhraní jsou v `src/ui/` (`PageHeader`, `Section`, `EmptyState`,
+  `Field`, `Actions`, `Chips`) a tokeny velikostí (`--drd-fs-*`, `--drd-space-*`, `--drd-tap`) v `src/app.css`.
 
 ## Vývoj
 
@@ -84,7 +88,7 @@ modul sám, seznam modulů je v `src/modules/index.ts`. Moduly se nevolají nap�
   ukázková data (`demo.ts`), směrovač, odkazy mezi pojmy a kapitolami a potvrzovací dialog.
 - `src/modules/` – funkce: `characters` (deníky postav, hody, sdílení), `creator` (průvodce tvorbou postavy,
   kroky v `steps/` se řadí v `steps.ts`), `reader` (příručka), `parties` (družiny, zápisy ze sezení, tracker
-  konfliktu), `bestiar` (bestiář pro vypravěče: bytosti z balíčku jen ke čtení a vlastní bytosti s editorem,
+  konfliktu), `bestiar` (bestiář pro Průvodce: bytosti z balíčku jen ke čtení a vlastní bytosti s editorem,
   importem/exportem JSON a vlastními obrázky uloženými jen v zařízení; vychází ze SRD, viz Právní upozornění),
   `library` (Více: nastavení, balíčky, ukázková data, zkouška zvuku, informace o aplikaci).
 - `src/ui/` – sdílené komponenty (mini-markdown, bloky kapitol, potvrzovací dialog, QR) a `src/ui/audiogram/`

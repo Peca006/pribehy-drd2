@@ -21,8 +21,8 @@ test('první spuštění, stažení balíčků, postava, sdílení a import', as
   await expect(bar).toBeHidden()
 
   // 2) Příručka ukazuje kapitoly a Bestiář bytosti
-  // (Příručka i Bestiář jsou ve výchozím stavu ve Sluji)
-  const sluj = page.getByRole('navigation', { name: 'Hlavní navigace' }).getByRole('link', { name: /Sluj/ })
+  // (Příručka i Bestiář jsou ve výchozím stavu v Knihovně)
+  const sluj = page.getByRole('navigation', { name: 'Hlavní navigace' }).getByRole('link', { name: /Knihovna/ })
   await sluj.click()
   await page.locator('.tile').filter({ hasText: 'Příručka' }).click()
   await expect(page.getByRole('link', { name: 'Rasy' }).first()).toBeVisible()
@@ -71,21 +71,21 @@ test('první spuštění, stažení balíčků, postava, sdílení a import', as
   await expect(roll.getByText(/vyšší hod|při shodě|rozhodne los|Los vyhrál/).first()).toBeVisible()
 
   // 5) sdílení kódem
+  await page.getByLabel('Akce postavy').click()
   await page.getByRole('link', { name: 'Sdílet…' }).click()
   const code = await page.getByLabel('Kód ke sdílení').inputValue()
   expect(code.length).toBeGreaterThan(50)
 
   // 6) smazání postavy a import téhož kódu zpět
   await page.goto(detail)
-  await page.getByText('Další', { exact: true }).click() // sbalený oddíl
-  await page.getByRole('button', { name: 'Smazat…' }).click()
+  await page.getByRole('button', { name: 'Smazat postavu…' }).click()
   await expect(page.getByText('Smaže se i historie změn')).toBeVisible() // potvrzovací dialog
   await page.getByRole('button', { name: 'Smazat', exact: true }).click()
   await expect(page).toHaveURL(/#\/postavy$/) // po smazání zpět na seznam
   await expect(page.getByRole('heading', { name: 'Testovací hrdina' })).toBeHidden()
 
-  await page.getByRole('link', { name: /Import/ }).click()
-  await page.getByLabel('Kód k importu').fill(code)
+  await page.getByRole('link', { name: /Přijmout/ }).click()
+  await page.getByLabel('Kód k přijetí').fill(code)
   await page.getByRole('button', { name: 'Potvrdit rozhodnutí' }).click()
 
   await page.goto('/#/postavy')

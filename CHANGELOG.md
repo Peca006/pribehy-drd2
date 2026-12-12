@@ -1,5 +1,32 @@
 # Změny
 
+## 0.6.8 (12. 12. 2026)
+
+- **Postava (etapa U3):** portrét, dvousloupcové rozložení na širokém okně, hojení Jizev s potvrzením a přehlednější Zdroje (mřížka 6×3, ve sbaleném řádku i dočasné „+N“ z Jizvy).
+- **Hod:** dočasné Zdroje z Jizvy patří akci, ve které vznikly, a propadnou až hodem další akce; nové tlačítko **Konec akce** je zahodí a vyčistí Hod. Po zaplacení manévru se tlačítka manévrů nezamykají (počet manévrů si hlídají hráči). Tlačítka Hodit / Zadat z kostek / Konec akce se na úzkém okně zalamují jako celek.
+- **Družiny, Výpravy, Bestiář (etapa U4):** přeskládaná stránka družiny (členové nahoře, akce, návrhy, žurnál, výpravy družiny, nastavení), jeden formulář pro novou výpravu či dobrodružství, Bestiář s filtry ve sbaleném panelu: ikony druhů a prostředí (název v tooltipu), výběr více druhů i prostředí najednou, hledání pod filtry, počet a „Filtry“ vpravo.
+- **Role při prvním spuštění:** aplikace se zeptá, zda hrajete, vedete, nebo obojí; role se mění ve Sluj → Nastavení a pamatuje si úpravy lišty pro každou roli.
+- **Odznak na záložce Sluj** upozorní na aktualizace balíčků dat (pruhy o balíčcích zanikly).
+- **Smazání položek:** jednotná sekce „Smazat …“ na konci stránky pod linkou (postava, družina, výprava, dobrodružství, vedení, bytost).
+- **Přijmout:** jednotný vstup `#/prijmout` pro postavy, družiny i Grimoár; balíček postavy se přijme rovnou.
+- **Oprava:** smazaná družina už nezůstává v seznamu.
+- **Knihovna a Sluj (etapa U2):** dřívější Sluj (Příručka, Bestiář, Grimoár, hledání) se jmenuje **Knihovna** a **Sluj** je nově rozcestník nástrojů: Nastavení, Data (balíčky, záloha, ukázková data), Šatník, Švadlena, Přijmout obsah, Nápověda a O aplikaci. Dřívější Dílna zanikla; staré adresy `#/knihovna/dilna` a `#/knihovna/napoveda` se přesměrují. Uložená spodní lišta se převede sama (Sluj zůstává přišpendlená vpravo).
+- **Předvolba lišty** (Sluj → Nastavení → Spodní lišta): Obojí / Hráč / Průvodce. Hráč má Postavy a čtení, Průvodce přišpendlené Družiny a Výpravy; úpravy lze dál dělat ručně.
+- **Pokusné funkce** (zkouška zvuku, WebRTC) jsou skryté, dokud se v Nastavení nezapne „Zobrazit pokusné funkce“.
+- **Velikost ovládacích prvků** (Sluj → Dílna → Nastavení): Podle vzhledu / Kompaktní / Standardní / Velké; škáluje výšku tlačítek, polí a rozbalovacích řádků a mezery. Platí jen v tomto zařízení.
+- **Jednotná záhlaví a prázdné stavy:** stránky ve všech modulech používají `PageHeader` (Zpět, nadpis, „?“) a prázdné seznamy `EmptyState`; vzhled a pořadí beze změny.
+- **Skrytí upozornění** (pruh o balíčcích, instalace, Tvorba postavy) je tlačítko „Skrýt“; ✕ zůstává jen pro odebrání položky (dřív oboje vypadalo stejně).
+- **Vyhledávací pole:** pole „Hledat“ (Příručka, Bestiář, Sluj) mají stejný vzhled i výšku jako ostatní pole a čitelný zástupný text (dřív 21 px vysoká nativní pole s kontrastem asi 2,3 : 1).
+- **Potvrzovací dialog:** zavře se (jako Zrušit) při přechodu na jinou stránku, takže nezůstane viset nad cizí obrazovkou.
+- **Pruh s upozorněním na balíčky:** jeden řádek (krátký text, Aktualizovat a ✕; názvy balíčků jsou v nápovědě při najetí a v Dílně) místo čtvrtiny obrazovky telefonu.
+- **Bestiář:** vybrané prostředí se vypíše pod filtrem, poslední tlačítko „bez uvedeného prostředí“ už není prázdné (∅); řazení (abecedně / druhově) je v jednom řádku s počtem bytostí místo samostatného bloku.
+- **Pole bez atributu `type`:** mají stejný vzhled jako ostatní pole (například jméno podpisu v Dílně bylo malé nativní pole).
+- **Výběr souboru, zaškrtávátka, rozbalovací řádky:** tlačítko výběru souboru ve stylu aplikace, zaškrtávátka v barvě zvýraznění, řádky `summary` vyšší (≈ 37 px místo 24 px) pro snazší klepnutí.
+- **Sjednocení vzhledu a slov (etapa U1):** nové sdílené prvky (`PageHeader`, `Section`, `EmptyState`, `Field`, `Actions`, `Chips`), varianty tlačítek (`quiet`, `danger`, `icon`) a tokeny velikostí; převedeny Bestiář a Grimoár.
+- **Tlačítko Zpět** se jmenuje všude „Zpět“ a vrací tam, odkud jste přišli (dřív pět podob).
+- **Slovo „Průvodce“** je v celé aplikaci a dokumentech místo „vypravěč“; „Odstranit“ nahradilo „Smazat“ (u ukázkových dat, lektvarů a nástrah).
+- **Pod kapotou:** plán úprav UI `PLAN-UI.md` (etapa U0).
+
 ## 0.6.7 (4. 12. 2026)
 
 - **Výpravy, dobrodružství, cizí postavy, zprávy a bytosti přes QR a zvuk:** ve Sdílet přibyly „Ukázat QR“ a „Vysílat zvukem“ (s velikostí kódu, počtem QR a odhadem času zvukem), v Dílna → Přijmout obsah „Přijmout zvukem“. Velký obsah je lepší poslat souborem nebo textem; aplikace na to upozorní.

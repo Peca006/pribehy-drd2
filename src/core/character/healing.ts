@@ -21,6 +21,33 @@ export const healScar = (c: Character, scarId: string): Character => ({
   scars: c.scars.filter((s) => s.id !== scarId),
 })
 
+export type ScarChoice = 'ease' | 'heal'
+
+/**
+ * Hojení Jizev při odpočinku mezi výpravami: u každé Jizvy z `choices` se zmírní o stupeň (`ease`, u závažnosti 1 se
+ * zahojí) nebo zahojí úplně (`heal`); ostatní zůstanou. Vrací postavu a poznámku do deníku (prázdnou, když se nic nezměnilo).
+ */
+export function healAtRest(
+  c: Character,
+  choices: Record<string, ScarChoice | undefined>,
+): { character: Character; note: string } {
+  let next = c
+  const parts: string[] = []
+  for (const s of c.scars) {
+    const choice = choices[s.id]
+    if (!choice) continue
+    const label = `${s.attribute} ${s.severity}${s.note ? `: ${s.note}` : ''}`
+    if (choice === 'heal' || s.severity <= 1) {
+      next = healScar(next, s.id)
+      parts.push(`zahojeno ${label}`)
+    } else {
+      next = easeScar(next, s.id)
+      parts.push(`zmírněno ${label}`)
+    }
+  }
+  return { character: next, note: parts.length ? `Odpočinek mezi výpravami: ${parts.join('; ')}` : '' }
+}
+
 export const MAX_SCAR = 5
 
 export type Inflicted = { character: Character; gain: number } | { error: string }

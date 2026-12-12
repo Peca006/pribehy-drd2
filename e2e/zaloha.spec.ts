@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 // Záloha všech dat do souboru a obnova z něj (Sluj → Dílna → Záloha a obnova dat).
 
 test('záloha se stáhne a jde obnovit (doplnit i přepsat)', async ({ page }) => {
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   // ukázková data se do zálohy nedávají: nejdřív je obnovíme a pak do zařízení nahrajeme vlastní postavy ze souboru
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()

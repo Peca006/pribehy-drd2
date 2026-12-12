@@ -1,4 +1,4 @@
-// Stav bestiáře: bytosti z balíčků (jen ke čtení) + vlastní bytosti vypravěče (úpravy, import).
+// Stav bestiáře: bytosti z balíčků (jen ke čtení) + vlastní bytosti Průvodce (úpravy, import).
 import type { Creature, CreatureKind } from '../../core/content/schema'
 import { deleteImagesOf } from '../../core/creatures/images'
 import { deleteUserCreature, listUserCreatures, saveUserCreature } from '../../core/creatures/store'

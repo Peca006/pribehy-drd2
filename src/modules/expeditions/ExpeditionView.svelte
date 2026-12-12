@@ -1,8 +1,8 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { onMount } from 'svelte'
   import { ask } from '../../core/confirm.svelte'
   import Arrow from '../../ui/Arrow.svelte'
-  import HelpHeading from '../../ui/HelpHeading.svelte'
   import { normalize } from '../../core/expedition/deck'
   import { STYLES, type Adventure, type Expedition } from '../../core/expedition/model'
   import { getExpedition, listAdventures, removeExpedition, saveExpeditionIn } from '../../core/expedition/store'
@@ -75,6 +75,7 @@
     if (r.deleted) go('vypravy')
     else message = `Výprava má rozehraná vedení (${r.runs}), nejdřív je smažte u družin.`
   }
+  import DangerZone from '../../ui/DangerZone.svelte'
 </script>
 
 <nav>
@@ -86,9 +87,9 @@
 </nav>
 
 {#if !exp}
-  {#if loaded}<p class="muted">Výprava nenalezena. <a href="#/vypravy">Zpět na přehled</a></p>{/if}
+  {#if loaded}<p class="muted">Výprava nenalezena. <a href="#/vypravy">Zpět</a></p>{/if}
 {:else}
-  <HelpHeading level={1} title="Příprava výpravy" topic="vypravy" />
+  <PageHeader title="Příprava výpravy" help="vypravy" />
   <SendContent
     label="Sdílet výpravu"
     kind="vyprava"
@@ -167,7 +168,7 @@
 
   <ExpeditionRuns expeditionId={id} />
 
-  <p><button onclick={remove}>Smazat výpravu</button></p>
+  <DangerZone label="Smazat výpravu…" onclick={remove} />
   {#if message}<p role="alert" class="error">{message}</p>{/if}
 {/if}
 

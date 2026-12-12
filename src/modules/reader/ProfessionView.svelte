@@ -44,7 +44,7 @@
     </section>
   {/each}
 {:else}
-  <p class="muted">Povolání nenalezeno. <a href="#/ctenar">Zpět do Příručky</a></p>
+  <p class="muted">Povolání nenalezeno. <a href="#/ctenar">Zpět</a></p>
 {/if}
 
 <style>

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // Průběžná kontrola postavy: nedostupná pokročilá povolání jsou vidět, ale nejdou přidat; tvorba upozorní hned.
 
 async function ukazkovaData(page: import('@playwright/test').Page) {
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).last().click() // potvrzení
@@ -14,6 +14,7 @@ test('úprava: povolání bez splněných podmínek je zašedlé s důvodem', as
   await ukazkovaData(page)
   await page.goto('/#/postavy')
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
+  await page.getByLabel('Akce postavy').click()
   await page.locator('a[href$="/uprav"]').click()
 
   const select = page.getByRole('combobox', { name: 'Přidat povolání' })

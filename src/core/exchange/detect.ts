@@ -10,7 +10,7 @@ export type Incoming =
   | { kind: 'obsah'; content: Content }
   /** vlastní bytosti */
   | { kind: 'bestiar'; creatures: Creature[]; errors: string[] }
-  /** revize postavy, odpověď vypravěče, družina, předpisy: mají vlastní postup v Importu postav */
+  /** revize postavy, odpověď Průvodce, družina, předpisy: mají vlastní postup v Importu postav */
   | { kind: 'postava'; bundle: Bundle }
   /** soubor Hávu (`.drdskin`, zip): zpracuje Šatník */
   | { kind: 'hav' }

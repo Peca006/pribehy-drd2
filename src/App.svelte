@@ -6,14 +6,26 @@
   import { initPwa } from './core/pwa.svelte'
   import { allModules, getModule } from './core/modules'
   import { markRestore, router, startRouter, tabHref, toHash } from './core/router.svelte'
+  import { packUpdateCount } from './core/content/updates.svelte'
+  import { densityVars } from './core/density'
   import { settings } from './core/settings.svelte'
   import { appearance } from './core/skin/appearance.svelte'
   import { previewChoice } from './core/skin/runtime'
-  import { LOCKED_TAB, layoutTabs } from './core/tabbar'
+  import { LOCKED_TAB, READING_TABS, layoutTabs } from './core/tabbar'
   import { DEFAULT_MODULE } from './modules'
   import AppBanners from './ui/AppBanners.svelte'
   import ConfirmDialog from './ui/ConfirmDialog.svelte'
   import Ornaments from './ui/Ornaments.svelte'
+
+  // velikost ovládacích prvků (hustota): tokeny na kořeni stránky; při změně se předchozí přepsání odstraní
+  $effect(() => {
+    const vars = densityVars(settings.density)
+    const root = document.documentElement
+    for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v)
+    return () => {
+      for (const k of Object.keys(vars)) root.style.removeProperty(k)
+    }
+  })
 
   // stránky se vykreslí až po jednorázovém převodu starých deníků (lektvary a nástrahy → předpisy) a načtení Grimoáru
   let ready = $state(false)
@@ -31,14 +43,18 @@
   const active = $derived(getModule(router.module || DEFAULT_MODULE))
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const Current = $derived(active?.component as any)
+  const updates = $derived(packUpdateCount())
   const tabs = $derived(layoutTabs(allModules().filter((m) => m.nav), settings.tabbar))
 
-  // zvýrazněná záložka: aktivní sekce; sekce mimo lištu (Příručka, Bestiář a Grimoár ve výchozím stavu, Šatník) patří ke Sluji
+  // zvýrazněná záložka: aktivní sekce; sekce mimo lištu (Příručka, Bestiář a Grimoár ve výchozím stavu, Šatník) patří ke Knihovně nebo ke Sluji
   const current = $derived.by(() => {
     const id = active?.id
     if (!id) return undefined
-    const inBar = [tabs.left, ...tabs.middle, tabs.right].some((m) => m?.id === id)
-    return inBar ? id : active?.nav || id === 'satnik' ? LOCKED_TAB : undefined
+    const barIds = [tabs.left, ...tabs.middle, tabs.right].map((m) => m?.id)
+    if (barIds.includes(id)) return id
+    // čtecí sekce mimo lištu patří ke Knihovně (je-li v liště), ostatní skryté sekce a Šatník ke Sluji
+    if (READING_TABS.includes(id) && barIds.includes('knihovna')) return 'knihovna'
+    return active?.nav || id === 'satnik' || id === 'prijmout' ? LOCKED_TAB : undefined
   })
 
   // poloha lišty: podle Hávu pro aktuální viewport, nebo vlastní volba uživatele (v náhledu Hávu v Šatníku se volba ignoruje)
@@ -113,6 +129,9 @@
       <span class="icon" aria-hidden="true">{m.icon}</span>
     {/if}
     <span>{m.title}</span>
+    {#if m.id === LOCKED_TAB && updates > 0}
+      <span class="badge" role="img" aria-label="Čekají aktualizace balíčků ({updates}); Sluj, Data" title="Čekají aktualizace balíčků ({updates}): Sluj → Data"></span>
+    {/if}
   </a>
 {/snippet}
 
@@ -159,6 +178,16 @@
 {#if appearance.ornaments.length}<Ornaments />{/if}
 
 <style>
+  .badge {
+    position: absolute;
+    top: 0.35rem;
+    right: calc(50% - 1.4rem);
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--drd-accent);
+    border: 2px solid var(--drd-surface);
+  }
   .shell {
     min-height: 100dvh;
     display: flex;
@@ -357,6 +386,7 @@
     background: linear-gradient(to top, var(--drd-tab-fade, rgba(0, 0, 0, 0.35)), transparent);
   }
   .tabs a {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;

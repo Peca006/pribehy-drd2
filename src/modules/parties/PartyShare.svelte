@@ -1,6 +1,6 @@
 <script lang="ts">
-  import HelpHeading from '../../ui/HelpHeading.svelte'
-  import Arrow from '../../ui/Arrow.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
+  import BackButton from '../../ui/BackButton.svelte'
   import { onMount } from 'svelte'
   import { encodeBundle } from '../../core/character/share'
   import { shareFileName } from '../../core/shareFile'
@@ -94,12 +94,12 @@
   }
 </script>
 
-<nav><a class="btn" href={'#/druziny/' + id}><Arrow dir="left" /> Zpět</a></nav>
+<nav><BackButton fallback={'#/druziny/' + id} /></nav>
 
 {#if !party}
-  <p class="muted">Družina nenalezena. <a href="#/druziny">Zpět na seznam</a></p>
+  <p class="muted">Družina nenalezena. <a href="#/druziny">Zpět</a></p>
 {:else}
-  <HelpHeading level={1} title={`Sdílet družinu ${party.name}`} topic="sdileni-druziny" />
+  <PageHeader title={`Sdílet družinu ${party.name}`} help="sdileni-druziny" />
   {#if gm}
     <p class="muted">
       Hráči dostanou členy, poznámky a schválené zápisy žurnálu a zkušenosti ze sezení. Kód nebo

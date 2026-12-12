@@ -1,6 +1,6 @@
-// Zásilky obsahu mezi vypravěči: výprava, dobrodružství (s výpravami a cizími postavami) a cizí postavy.
+// Zásilky obsahu mezi Průvodci: výprava, dobrodružství (s výpravami a cizími postavami) a cizí postavy.
 // Společná obálka `{ v, type: 'obsah', kind, … }` (soubor, kód `DRD2:`; později i WebRTC, viz PLAN-WEBRTC.md).
-// Obsah je tajný jen vůči hráčům: vypravěč ho posílá jinému vypravěči, proto se pozadí a příhody přenášejí.
+// Obsah je tajný jen vůči hráčům: Průvodce ho posílá jinému Průvodci, proto se pozadí a příhody přenášejí.
 // Stav vedení (`Run`) se nepřenáší nikdy. Příjemce vše očistí a při uložení vždy přidělí nová ID (nic nepřepisuje).
 import { newId } from '../character/model'
 import { castOf } from '../expedition/cast'
@@ -39,7 +39,7 @@ export interface NpcContent {
   kind: 'cizi-postava'
   npcs: Npc[]
 }
-/** Krátká zpráva (vypravěč hráči či naopak). Nikam se neukládá, příjemce ji přečte a podle potřeby zkopíruje. */
+/** Krátká zpráva (Průvodce hráči či naopak). Nikam se neukládá, příjemce ji přečte a podle potřeby zkopíruje. */
 export interface MessageContent {
   v: 1
   type: 'obsah'

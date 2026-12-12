@@ -40,11 +40,11 @@ describe('výchozí vzhled', () => {
 
 describe('výchozí spodní lišta', () => {
   beforeEach(() => localStorage.clear())
-  const legacy = { order: [], hidden: [], left: 'postavy', right: 'knihovna' }
+  const legacy = { order: [], hidden: [], left: 'postavy', right: 'sluj' }
 
-  it('bez uloženého nastavení má Příručku, Bestiář a Grimoár jen ve Sluji', async () => {
+  it('bez uloženého nastavení má Příručku, Bestiář a Grimoár jen v Knihovně', async () => {
     expect((await load()).tabbar.hidden).toEqual(['ctenar', 'bestiar', 'grimoar'])
-    expect(stored().tabbarIntro).toBe(1)
+    expect(stored().tabbarIntro).toBe(2)
   })
 
   it('nedotčená dřívější lišta se přepne na novou výchozí', async () => {
@@ -53,11 +53,22 @@ describe('výchozí spodní lišta', () => {
   })
 
   it('upravená lišta zůstane a po úvodu se i prázdné skrývání respektuje', async () => {
-    const mine = { order: ['grimoar'], hidden: [], left: 'postavy', right: 'knihovna' }
+    const mine = { order: ['grimoar'], hidden: [], left: 'postavy', right: 'sluj' }
     store({ skinIntro: 1, tabbar: mine })
     expect((await load()).tabbar).toEqual(mine)
-    store({ skinIntro: 1, tabbarIntro: 1, tabbar: legacy })
+    store({ skinIntro: 1, tabbarIntro: 2, tabbar: legacy })
     expect((await load()).tabbar.hidden).toEqual([])
+  })
+
+  it('stará záložka Sluj (`knihovna`) se v uložené liště přejmenuje na `sluj`', async () => {
+    store({
+      skinIntro: 1,
+      tabbarIntro: 1,
+      tabbar: { order: ['knihovna', 'postavy'], hidden: ['ctenar'], left: 'postavy', right: 'knihovna' },
+    })
+    const t = (await load()).tabbar
+    expect(t.right).toBe('sluj')
+    expect(t.order).toEqual(['sluj', 'postavy'])
   })
 })
 
@@ -66,9 +77,24 @@ describe('poloha lišty', () => {
 
   it('výchozí je podle Hávu, platná vlastní volba se uloží a neplatná se zahodí', async () => {
     expect((await load()).navPosition).toBe('skin')
-    store({ skinIntro: 1, tabbarIntro: 1, navPosition: 'left' })
+    store({ skinIntro: 1, tabbarIntro: 2, navPosition: 'left' })
     expect((await load()).navPosition).toBe('left')
-    store({ skinIntro: 1, tabbarIntro: 1, navPosition: 'diagonal' })
+    store({ skinIntro: 1, tabbarIntro: 2, navPosition: 'diagonal' })
     expect((await load()).navPosition).toBe('skin')
+  })
+})
+
+describe('velikost ovládacích prvků', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('výchozí je „standardní (dle Hávu)“ a platná volba se uloží i načte', async () => {
+    expect((await load()).density).toBe('standard')
+    store({ density: 'large' })
+    expect((await load()).density).toBe('large')
+  })
+
+  it('neplatná uložená hodnota se ignoruje', async () => {
+    store({ density: 'obrovské' })
+    expect((await load()).density).toBe('standard')
   })
 })

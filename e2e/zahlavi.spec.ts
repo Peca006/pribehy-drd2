@@ -40,7 +40,7 @@ test('Podzemí: záhlaví na telefonu na výšku, ne na šířku; ozdoby jen ve 
 
 test('záhlaví jde skrýt v Dílně a Pergamen žádné nemá', async ({ page }) => {
   await page.setViewportSize({ width: 400, height: 700 })
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/nastaveni')
   await expect(header(page)).toBeVisible()
   await page.getByLabel('Záhlaví vzhledu').selectOption('off')
   await expect(header(page)).toHaveCount(0)

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import HelpHeading from '../../ui/HelpHeading.svelte'
   import { ask } from '../../core/confirm.svelte'
   import Arrow from '../../ui/Arrow.svelte'
@@ -22,7 +24,11 @@
     effectiveAttributes,
     emptyBonus,
     loadAdvantage,
+    loadThreat,
+    saveThreat,
+    DEFAULT_THREAT,
     MAX_ADVANTAGE,
+    clampThreat,
     loadBonus,
     loadSpent,
     payResources,
@@ -37,8 +43,10 @@
   import type { Attribute } from '../../core/content/schema'
   import Md from '../../ui/Md.svelte'
   import Advance from './Advance.svelte'
+  import { XP_PER_ADVANCEMENT } from '../../core/character/advance'
   import CharacterEditor from './CharacterEditor.svelte'
   import CharacterImages from './CharacterImages.svelte'
+  import Portrait from './Portrait.svelte'
   import CheckList from './CheckList.svelte'
   import HealDialog from './HealDialog.svelte'
   import History from './History.svelte'
@@ -50,6 +58,7 @@
   import Traps from './Traps.svelte'
   import RawMaterials from './RawMaterials.svelte'
   import Roll from './Roll.svelte'
+  import { freshLife, onActionEnd, onActionStart, onScarBonus } from '../../core/character/bonusLife'
   import ScarDialog from './ScarDialog.svelte'
   import Resources from './Resources.svelte'
   import ImportPanel from './ImportPanel.svelte'
@@ -58,6 +67,23 @@
   // params: [] = seznam, ['import'] = import kódu, [id] = deník postavy, [id, 'uprav'] = úprava (návrh),
   // [id, 'sdilet'] = sdílení revizí
   let { params }: { params: string[] } = $props()
+
+  // části detailu: tři záložky, třetí část adresy (#/postavy/id/vybava); bez ní je to Hra
+  const PARTS = [
+    { id: 'hra', label: 'Hra' },
+    { id: 'vybava', label: 'Výbava' },
+    { id: 'denik', label: 'Deník' },
+  ] as const
+  const part = $derived(PARTS.find((p) => p.id === params[1])?.id ?? 'hra')
+  let menuOpen = $state(false)
+  // Na počítači (≥ 900 px) místo přepínače částí dva sloupce: Hra vlevo, Výbava a Deník vpravo
+  const mq = matchMedia('(min-width: 900px)')
+  let wide = $state(mq.matches)
+  $effect(() => {
+    const on = () => (wide = mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  })
 
   let logs = $state<CharacterLog[]>([])
   let current = $state<CharacterLog | undefined>(undefined)
@@ -70,7 +96,9 @@
     hasDraft = params[0] ? hasCharacterDraft(params[0]) : false
     reviews = params[0] ? loadReviews(params[0]) : { status: {} }
     bonus = params[0] ? loadBonus(params[0]) : emptyBonus()
+    bonusLife = freshLife()
     advantage = params[0] ? loadAdvantage(params[0]) : 0
+    threat = params[0] ? loadThreat(params[0]) : DEFAULT_THREAT
     spent = params[0] ? loadSpent(params[0]) : { Tělo: 0, Duše: 0, Vliv: 0 }
   }
   onMount(load)
@@ -78,9 +106,16 @@
     void params[0]
     load()
   })
+  // menu akcí se zavře při každém přechodu (jinou část, postavu i podstránku)
+  $effect(() => {
+    void params[0]
+    void params[1]
+    menuOpen = false
+  })
 
   // pracovní postava: lektvary a nástrahy se rozbalí z odkazů na předpisy v Grimoáru (zápis zpět viz changesFor)
   const c = $derived(current ? expand(characterOf(current), recipes()) : undefined)
+  const canAdvance = $derived(!!c && c.xp >= XP_PER_ADVANCEMENT)
   const race = $derived(races().find((r) => r.id === c?.raceId))
   const culture = $derived(race?.cultures.find((x) => x.id === c?.cultureId))
 
@@ -138,12 +173,34 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     setAdvantage(r.advantage)
     return true
   }
+  let threat = $state(DEFAULT_THREAT)
+  const setThreat = (n: number) => {
+    threat = clampThreat(n)
+    if (current) saveThreat(current.id, threat)
+  }
+  /** Konec konfliktu: Ohrožení se vrací na výchozí a nespotřebovaná Výhoda propadá. */
+  function endConflict() {
+    setThreat(DEFAULT_THREAT)
+    setAdvantage(0)
+  }
   let advantage = $state(0)
   const setAdvantage = (n: number) => {
     advantage = Math.min(MAX_ADVANTAGE, Math.max(0, n))
     if (current) saveAdvantage(current.id, advantage)
   }
   let bonus = $state<Bonus>(emptyBonus())
+  /** kdy propadne dočasný Zdroj z Jizvy: s hodem další akce (viz `bonusLife.ts`) */
+  let bonusLife = freshLife()
+  function actionEnd() {
+    const r = onActionEnd(bonusLife)
+    bonusLife = r.life
+    setBonus(r.bonus)
+  }
+  function actionStart() {
+    const r = onActionStart(bonusLife, bonus)
+    bonusLife = r.life
+    if (r.bonus !== bonus) setBonus(r.bonus)
+  }
   const setBonus = (b: Bonus) => {
     bonus = b
     if (current) saveBonus(current.id, b)
@@ -154,7 +211,10 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     if (!current || !c) return
     current = await appendEvents(current.id, await changesFor(c, next, settings.author, `Jizva (${what})`))
     scarFor = undefined
-    if (gain) setBonus({ ...bonus, [attr]: bonus[attr] + gain })
+    if (gain) {
+      setBonus({ ...bonus, [attr]: bonus[attr] + gain })
+      bonusLife = onScarBonus(bonusLife)
+    }
     scarMsg = 'Jizva zapsána.'
   }
   async function revert(events: ChangeEvent[]) {
@@ -174,6 +234,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     await deleteImagesOfCharacter(current.id)
     go('postavy')
   }
+  import DangerZone from '../../ui/DangerZone.svelte'
 </script>
 
 {#if params[0] === 'import'}
@@ -185,38 +246,61 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
 {:else if params[1] === 'uprav' && params[0]}
   <CharacterEditor id={params[0]} />
 {:else if c && current}
+  <div class="detail" class:wide>
   <nav><a class="btn" href="#/postavy"><Arrow dir="left" /> Postavy</a></nav>
-  <h1>{c.name}</h1>
+  <div class="title">
+    {#key current.id}<Portrait characterId={current.id} name={c.name} />{/key}
+    <h1>{c.name}</h1>
+    <details class="menu" bind:open={menuOpen}>
+      <summary aria-label={canAdvance ? 'Akce postavy (lze vylepšit)' : 'Akce postavy'}
+        >⋯{#if canAdvance}<span class="dot" aria-hidden="true"></span>{/if}</summary
+      >
+      <div class="menu-list panel">
+        <a class="btn primary" href={'#/postavy/' + current.id + '/uprav'}
+          >{hasDraft ? 'Upravit (rozpracováno)' : 'Upravit'}</a
+        >
+        <a class="btn" href={'#/postavy/' + current.id + '/postup'}
+          >Vylepšit{#if canAdvance}
+            <span class="badge" title="Postava má dost zkušeností ke zlepšení">{Math.floor(c.xp / XP_PER_ADVANCEMENT)}</span
+            >{/if}</a
+        >
+        <a class="btn" href={'#/postavy/' + current.id + '/sdilet'}>Sdílet…</a>
+      </div>
+    </details>
+  </div>
   <p class="muted">
     {race?.name ?? ''}{culture ? ` (${culture.name})` : ''}{c.concept ? ' · ' + c.concept : ''}
   </p>
 
-  <p class="actions">
-    <a class="btn primary" href={'#/postavy/' + current.id + '/uprav'}
-      >{hasDraft ? 'Upravit (rozpracováno)' : 'Upravit'}</a
-    >
-    <a class="btn" href={'#/postavy/' + current.id + '/postup'}>Vylepšit</a>
-    <a class="btn" href={'#/postavy/' + current.id + '/sdilet'}>Sdílet…</a>
-  </p>
-  {#key current.id}<CharacterImages characterId={current.id} name={c.name} />{/key}
-  {#key current.id}<Resources
-      character={c}
-      {spent}
-      onspent={setSpent}
-      {bonus}
-      onbonus={setBonus}
-      onscar={(a) => (scarFor = a)}
-    />{/key}
-  {#key current.id}<Roll
-      id={current.id}
-      character={c}
-      {spent}
-      {bonus}
-      {advantage}
-      onadvantage={setAdvantage}
-      {pay}
-      onscar={(a) => (scarFor = a)}
-    />{/key}
+  <!-- Zdroje jsou připnuté nad záložkami: vyčerpání je vidět při každé části -->
+  <div class="pin">
+    {#key current.id}<Resources
+        character={c}
+        {spent}
+        onspent={setSpent}
+        {bonus}
+        onbonus={setBonus}
+        {threat}
+        onthreat={setThreat}
+        {advantage}
+        onadvantage={setAdvantage}
+        onend={endConflict}
+        onscar={(a) => (scarFor = a)}
+        onheal={rawChange}
+      />{/key}
+  </div>
+  <div class="tabs" role="tablist" hidden={wide} aria-label="Části postavy">
+    {#each PARTS as p (p.id)}
+      <a
+        role="tab"
+        class="btn"
+        class:primary={part === p.id}
+        aria-selected={part === p.id}
+        href={'#/postavy/' + current.id + (p.id === 'hra' ? '' : '/' + p.id)}>{p.label}</a
+      >
+    {/each}
+  </div>
+
   {#if scarMsg}<p class="panel" role="status">{scarMsg}</p>{/if}
   {#if scarFor}
     <ScarDialog
@@ -227,113 +311,140 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     />
   {/if}
 
-  {#if c.scars.length}
-    <HelpHeading title="Jizvy" topic="jizvy" />
-    <ul>
-      {#each c.scars as s (s.id)}
-        <li>
-          {s.attribute}
-          {s.severity}{s.note ? `: ${s.note}` : ''}
-          {#if s.severity > 1}
-            <button onclick={() => (healFor = s.id)}>Zmírnit</button>
-          {/if}
-          <button onclick={() => cure(c, s.id)}>Zahojit</button>
-        </li>
-      {/each}
-    </ul>
-    <p class="muted">
-      Jizvy se hojí mezi výpravami (dobu odhadne Průvodce, závažnější ubývají postupně); na výpravě
-      je léčí dovednosti. <em>Zmírnit</em> zapíše léčení v magickém okamžiku (nový popis, cena Zdrojů, lektvar),
-      <em>Zahojit</em> po potvrzení Jizvu odstraní bez platby. Vše se zapíše do deníku jako revize.
-    </p>
-    {#if healFor}
-      <HealDialog
+  {#snippet hra(current: CharacterLog)}
+    {#key current.id}<Roll
         character={c}
         {spent}
-        scarId={healFor}
-        onsave={healed}
-        onclose={() => (healFor = undefined)}
-      />
+        {bonus}
+        {advantage}
+        onadvantage={setAdvantage}
+        {threat}
+        onthreat={setThreat}
+        {pay}
+        onscar={(a) => (scarFor = a)}
+        onactionstart={actionStart}
+        onactionend={actionEnd}
+      />{/key}
+
+    {#if c.scars.length}
+      <HelpHeading title="Jizvy" topic="jizvy" />
+      <ul>
+        {#each c.scars as s (s.id)}
+          <li>
+            {s.attribute}
+            {s.severity}{s.note ? `: ${s.note}` : ''}
+            {#if s.severity > 1}
+              <button onclick={() => (healFor = s.id)}>Zmírnit</button>
+            {/if}
+            <button onclick={() => cure(c, s.id)}>Zahojit</button>
+          </li>
+        {/each}
+      </ul>
+      <p class="muted">
+        Jizvy se hojí mezi výpravami (dobu odhadne Průvodce, závažnější ubývají postupně); na výpravě
+        je léčí dovednosti. <em>Zmírnit</em> zapíše léčení v magickém okamžiku (nový popis, cena Zdrojů,
+        lektvar), <em>Zahojit</em> po potvrzení Jizvu odstraní bez platby. Vše se zapíše do deníku jako
+        revize.
+      </p>
+      {#if healFor}
+        <HealDialog
+          character={c}
+          {spent}
+          scarId={healFor}
+          onsave={healed}
+          onclose={() => (healFor = undefined)}
+        />
+      {/if}
     {/if}
-  {/if}
 
-  <h2>Povolání</h2>
-  <ul>
-    {#each Object.entries(c.professions) as [id, lvl]}
-      <li>{professions().find((p) => p.id === id)?.name ?? id}: úroveň {lvl}</li>
-    {/each}
-  </ul>
-  <p class="muted">Body zkušeností: {c.xp} (12 = jedno zlepšení)</p>
+    <h2>Povolání</h2>
+    <ul>
+      {#each Object.entries(c.professions) as [id, lvl]}
+        <li>{professions().find((p) => p.id === id)?.name ?? id}: úroveň {lvl}</li>
+      {/each}
+    </ul>
 
-  <h2>Zvláštní schopnosti</h2>
-  {#each c.abilities as id}
-    {@const a = findAbility(id)}
-    <details class="panel">
-      <summary>
-        <strong>{a?.name ?? id}</strong>
-        {#if a?.attribute}<span class="muted"> ({a.attribute})</span>{/if}
-        {#if id.endsWith('rodova-zbran') && c.weaponKind}<span class="muted">
-            – {c.weaponKind}</span
-          >{/if}
-      </summary>
-      {#if a?.flavor}<Md text={a.flavor} />{/if}
-      {#if a}<Md text={a.text} hint srd={a.srd} />{/if}
-    </details>
-  {/each}
-
-  {#if c.trait}
-    {@const t = traits().find((x) => x.id === c.trait)}
-    <h2>Povahový rys</h2>
-    {#if t}
+    <h2>Zvláštní schopnosti</h2>
+    {#each c.abilities as id}
+      {@const a = findAbility(id)}
       <details class="panel">
-        <summary><strong>{t.name}</strong></summary>
-        {#if t.flavor}<Md text={t.flavor} />{/if}
-        <Md text={t.text} hint srd={t.srd} />
+        <summary>
+          <strong>{a?.name ?? id}</strong>
+          {#if a?.attribute}<span class="muted"> ({a.attribute})</span>{/if}
+          {#if id.endsWith('rodova-zbran') && c.weaponKind}<span class="muted">
+              – {c.weaponKind}</span
+            >{/if}
+        </summary>
+        {#if a?.flavor}<Md text={a.flavor} />{/if}
+        {#if a}<Md text={a.text} hint srd={a.srd} />{/if}
       </details>
-    {:else}
-      <p>{c.trait.startsWith('rys:') ? c.trait.slice(4) : c.trait}</p>
+    {/each}
+
+    {#if c.trait}
+      {@const t = traits().find((x) => x.id === c.trait)}
+      <h2>Povahový rys</h2>
+      {#if t}
+        <details class="panel">
+          <summary><strong>{t.name}</strong></summary>
+          {#if t.flavor}<Md text={t.flavor} />{/if}
+          <Md text={t.text} hint srd={t.srd} />
+        </details>
+      {:else}
+        <p>{c.trait.startsWith('rys:') ? c.trait.slice(4) : c.trait}</p>
+      {/if}
     {/if}
-  {/if}
-  {#if c.heroStory}<h2>Jak se stal hrdinou</h2>
-    <p>{c.heroStory}</p>{/if}
+  {/snippet}
+  {#snippet vybava(current: CharacterLog)}
+    <h2>Výbava</h2>
+    <ul>
+      {#each c.equipment as e}<li>{e}</li>{/each}
+    </ul>
+    {#key current.id}<Cash character={c} onchange={rawChange} />{/key}
+    {#key current.id}<RawMaterials character={c} onchange={rawChange} />{/key}
+    {#key current.id}<Potions character={c} onchange={rawChange} />{/key}
+    {#key current.id}<Traps character={c} onchange={rawChange} />{/key}
+    {#key current.id}<Spells character={c} onchange={rawChange} />{/key}
+    {#key current.id}<Crafts character={c} onchange={rawChange} />{/key}
+    <p><button onclick={() => (craftOpen = true)}>Výroba a opravy…</button></p>
+    {#if craftOpen}
+      <CraftDialog character={c} onsave={crafted} onclose={() => (craftOpen = false)} />
+    {/if}
+  {/snippet}
+  {#snippet denik(current: CharacterLog)}
+    {#key current.id}<CharacterImages characterId={current.id} name={c.name} />{/key}
+    <p class="muted">Body zkušeností: {c.xp} (12 = jedno zlepšení)</p>
+    {#if c.heroStory}<h2>Jak se stal hrdinou</h2>
+      <p>{c.heroStory}</p>{/if}
+    {#if c.notes}<h2>Poznámky</h2>
+      <p class="notes">{c.notes}</p>{/if}
 
-  <h2>Výbava</h2>
-  <ul>
-    {#each c.equipment as e}<li>{e}</li>{/each}
-  </ul>
-  {#key current.id}<Cash character={c} onchange={rawChange} />{/key}
-  {#key current.id}<RawMaterials character={c} onchange={rawChange} />{/key}
-  {#key current.id}<Potions character={c} onchange={rawChange} />{/key}
-  {#key current.id}<Traps character={c} onchange={rawChange} />{/key}
-  {#key current.id}<Spells character={c} onchange={rawChange} />{/key}
-  {#key current.id}<Crafts character={c} onchange={rawChange} />{/key}
-  <p><button onclick={() => (craftOpen = true)}>Výroba a opravy…</button></p>
-  {#if craftOpen}
-    <CraftDialog character={c} onsave={crafted} onclose={() => (craftOpen = false)} />
-  {/if}
+    {#if reviews.note}<p class="panel">Průvodce: „{reviews.note}“</p>{/if}
 
-  {#if c.notes}<h2>Poznámky</h2>
-    <p class="notes">{c.notes}</p>{/if}
+    <CheckList character={c} />
 
-  {#if reviews.note}<p class="panel">Vypravěč: „{reviews.note}“</p>{/if}
+    <details class="panel fold">
+      <summary><strong>Historie změn</strong></summary>
+      <History log={current} status={reviews.status} onrevert={revert} />
+    </details>
+  {/snippet}
 
-  <CheckList character={c} />
-
-  <details class="panel fold">
-    <summary><strong>Historie změn</strong></summary>
-    <History log={current} status={reviews.status} onrevert={revert} />
-  </details>
-  <details class="more">
-    <summary>Další</summary>
-    <button onclick={remove}>Smazat…</button>
-  </details>
+  {#if wide}
+    <div class="cols">
+      <div>{@render hra(current)}</div>
+      <div>{@render vybava(current)}{@render denik(current)}</div>
+    </div>
+  {:else if part === 'hra'}{@render hra(current)}
+  {:else if part === 'vybava'}{@render vybava(current)}
+  {:else}{@render denik(current)}{/if}
+  <DangerZone label="Smazat postavu…" onclick={remove} />
+  </div>
 {:else if params[0]}
-  <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět na seznam</a></p>
+  <p class="muted">Postava nenalezena. <a href="#/postavy">Zpět</a></p>
 {:else}
-  <h1>Postavy</h1>
+  <PageHeader title="Postavy" />
   <p class="actions">
     <a class="btn primary" href="#/tvorba">Nová</a>
-    <a class="btn" href="#/postavy/import">Import…</a>
+    <a class="btn" href="#/prijmout">Přijmout</a>
   </p>
   {#each logs as l (l.id)}
     {@const ch = characterOf(l)}
@@ -346,11 +457,27 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
       </span>
     </a>
   {:else}
-    <p class="muted">Zatím žádná postava.</p>
+    <EmptyState>Zatím žádná postava.</EmptyState>
   {/each}
 {/if}
 
 <style>
+  .detail.wide {
+    width: min(72rem, calc(100vw - 2 * var(--drd-gap)));
+    margin-inline: calc((100% - min(72rem, calc(100vw - 2 * var(--drd-gap)))) / 2);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--drd-gap) calc(2 * var(--drd-gap));
+    align-items: start;
+  }
+  .cols > div {
+    min-width: 0;
+  }
+  .tabs[hidden] {
+    display: none;
+  }
   nav {
     margin-bottom: var(--drd-gap);
   }
@@ -362,9 +489,80 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
   .actions {
     margin: 1rem 0;
   }
-  .fold,
-  .more {
+  .fold {
     margin: 1rem 0;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--drd-space-2);
+  }
+  .title h1 {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+  }
+  .menu {
+    position: relative;
+  }
+  .menu summary {
+    list-style: none;
+    min-width: var(--drd-tap);
+    text-align: center;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .menu summary {
+    position: relative;
+  }
+  .dot {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--drd-accent);
+  }
+  .badge {
+    display: inline-block;
+    min-width: 1.3em;
+    padding: 0 0.35em;
+    border-radius: 1em;
+    background: var(--drd-accent);
+    color: var(--drd-bg);
+    font-size: 0.8em;
+    text-align: center;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu-list {
+    position: absolute;
+    right: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: var(--drd-space-2);
+    padding: var(--drd-space-2);
+    min-width: 10rem;
+  }
+  .pin {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--drd-bg);
+    padding-block: var(--drd-space-2);
+  }
+  .tabs {
+    display: flex;
+    gap: var(--drd-space-2);
+    margin-block: var(--drd-space-2);
+  }
+  .tabs .btn {
+    flex: 1;
+    text-align: center;
   }
   .notes {
     white-space: pre-wrap;

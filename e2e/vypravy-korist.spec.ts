@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openPart } from './helpers.js'
 
 // Výpravy, etapa 5: kořist u příhody, odhalení, upřesnění a rozdělení členu družiny (zapíše se jeho postavě).
 
@@ -7,7 +8,7 @@ test('kořist se odhalí, upřesní a rozdělí; postava ji má v deníku a dru�
   await page.addInitScript(() => localStorage.setItem('drd2.packPromptDismissed', '1'))
 
   // ukázková družina s postavami na tomto zařízení
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).last().click() // potvrzení
@@ -15,6 +16,7 @@ test('kořist se odhalí, upřesní a rozdělí; postava ji má v deníku a dru�
 
   // výprava s kořistí u příhody
   await page.goto('/#/vypravy')
+  await page.getByRole('button', { name: 'Výprava', exact: true }).click()
   await page.getByLabel('Název nové výpravy').fill('Cesta')
   await page.getByRole('button', { name: 'Nová výprava', exact: true }).click()
   await page.getByRole('button', { name: 'Přidat příhodu: Na začátku (před prvním uzlovým bodem)' }).click()
@@ -55,5 +57,6 @@ test('kořist se odhalí, upřesní a rozdělí; postava ji má v deníku a dru�
   // postava má kořist v deníku
   await page.goto('/#/postavy')
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
+  await openPart(page, 'Výbava')
   await expect(page.getByText('Runové kladivo').first()).toBeVisible()
 })

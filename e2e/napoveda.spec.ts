@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { openPart } from './helpers.js'
 
 // Nápověda „?“ u pomůcek: panel pod prvkem, přepínání, odkaz do SRD bez balíčku, nápověda v dialogu.
 
 test('nápověda u přehledu postavy a v dialogu', async ({ page }) => {
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).last().click() // potvrzení
@@ -13,6 +14,7 @@ test('nápověda u přehledu postavy a v dialogu', async ({ page }) => {
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
 
   // Zdroje: panel se otevře a zavře, odkaz míří do SRD (balíček v testu není)
+  await page.getByRole('region', { name: 'Zdroje' }).getByRole('button', { name: /Zdroje/ }).first().click() // rozbalit
   const zdroje = page.getByRole('button', { name: 'Nápověda: Zdroje' })
   await expect(zdroje).toHaveAttribute('aria-expanded', 'false')
   await zdroje.click()
@@ -25,17 +27,19 @@ test('nápověda u přehledu postavy a v dialogu', async ({ page }) => {
   await zdroje.click()
   await expect(panel).toBeHidden()
 
-  // Hotovost, Suroviny a Hod mají každé svůj panel
-  for (const [tlacitko, text] of [
-    ['Nápověda: Hotovost', 'Dukáty, groše a haléře'],
-    ['Nápověda: Suroviny', 'Druhá „měna“'],
-    ['Nápověda: Hod', 'Hod 2k6'],
+  // Hotovost a Suroviny jsou ve Výbavě, Hod ve Hře; každé má svůj panel
+  for (const [cast, tlacitko, text] of [
+    ['Výbava', 'Nápověda: Hotovost', 'Dukáty, groše a haléře'],
+    ['Výbava', 'Nápověda: Suroviny', 'Druhá „měna“'],
+    ['Hra', 'Nápověda: Hod', 'Hod 2k6'],
   ] as const) {
+    await openPart(page, cast)
     await page.getByRole('button', { name: tlacitko }).click()
     await expect(page.getByRole('region', { name: tlacitko })).toContainText(text)
   }
 
   // dialog Kouzlo: vlastní „?“ s nápovědou ke kouzlům
+  await openPart(page, 'Výbava')
   await page.getByRole('button', { name: 'Seslat / nové…' }).click()
   const dlg = page.getByRole('dialog', { name: 'Kouzlo' })
   await dlg.getByRole('button', { name: 'Nápověda: Kouzlo' }).click()
@@ -43,7 +47,7 @@ test('nápověda u přehledu postavy a v dialogu', async ({ page }) => {
 })
 
 test('nápověda u importu a žurnálu družiny', async ({ page }) => {
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).last().click() // potvrzení
@@ -59,9 +63,9 @@ test('nápověda u importu a žurnálu družiny', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Nápověda: Žurnál družiny' })).toContainText('Průvodce')
 })
 
-test('stránka Nápověda z Dílny: úvod, hledání a téma', async ({ page }) => {
-  await page.goto('/#/knihovna/dilna')
-  await page.getByRole('link', { name: 'Nápověda', exact: true }).click()
+test('stránka Nápověda ze Sluje: úvod, hledání a téma', async ({ page }) => {
+  await page.goto('/#/sluj')
+  await page.getByRole('link', { name: /^Nápověda/ }).click()
   await expect(page.getByRole('heading', { name: 'Nápověda', exact: true })).toBeVisible()
   await expect(page.getByText('funguje i bez připojení')).toBeVisible()
 

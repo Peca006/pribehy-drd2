@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import EmptyState from '../../ui/EmptyState.svelte'
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { emptyParty, type Party } from '../../core/party/model'
   import { listParties, saveParty } from '../../core/party/store'
   import { go } from '../../core/router.svelte'
@@ -17,7 +18,11 @@
   let name = $state('')
   const load = async () =>
     (parties = (await listParties()).sort((a, b) => b.updated.localeCompare(a.updated)))
-  onMount(load)
+  // seznam se načte při každém zobrazení (komponenta zůstává i při přechodu na družinu a zpět, takže jen `onMount` nestačí:
+  // smazaná nebo nově založená družina by v seznamu chyběla či přebývala)
+  $effect(() => {
+    if (!params[0]) void load()
+  })
 
   async function create() {
     const p = emptyParty(name.trim() || 'Nová družina')
@@ -40,7 +45,7 @@
 {:else if params[0]}
   <PartyView id={params[0]} />
 {:else}
-  <h1>Družiny</h1>
+  <PageHeader title="Družiny" />
   <p class="muted">
     Družina sdružuje postavy hráčů, vede žurnál dobrodružství a rozděluje zkušenosti za sezení.
   </p>
@@ -53,7 +58,7 @@
       >
     </a>
   {:else}
-    <p class="muted">Zatím žádná družina.</p>
+    <EmptyState>Zatím žádná družina.</EmptyState>
   {/each}
   <div class="new">
     <input
@@ -64,7 +69,7 @@
     />
     <button class="primary" onclick={create}>Nová</button>
   </div>
-  <p><a class="btn" href="#/postavy/import">Import družiny nebo postavy…</a></p>
+  <p><a class="btn" href="#/prijmout">Přijmout družinu nebo postavu</a></p>
 {/if}
 
 <style>

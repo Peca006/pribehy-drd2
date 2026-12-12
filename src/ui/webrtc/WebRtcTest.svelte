@@ -10,7 +10,7 @@
   import QrScanner from '../QrScanner.svelte'
   import QrView from '../QrView.svelte'
 
-  // Zkušební stránka průzkumu WebRTC (PLAN-WEBRTC.md, etapa 0). Propojí zařízení bez serveru: A (vypravěč, „hub“)
+  // Zkušební stránka průzkumu WebRTC (PLAN-WEBRTC.md, etapa 0). Propojí zařízení bez serveru: A (Průvodce, „hub“)
   // vytvoří nabídku, B ji načte (QR nebo zvuk) a vrátí odpověď. A může stejně přidat další zařízení B, každé má
   // vlastní spojení (hvězda kolem A). Zprávy od A jdou všem, zprávy od B dostane A a přepošle ostatním.
   // Po průzkumu se odstraní.
@@ -407,7 +407,7 @@
   <ol class="how">
     <li>Na obou zařízeních otevřete tuto sekci. Zařízení spojte se stejnou Wi-Fi nebo hotspotem (internet není potřeba).</li>
     <li>
-      <strong>A (vypravěč):</strong> klepněte na <em>Vytvořit QR</em> (zobrazí se kód) nebo <em>Vytvořit AG</em> (pozvánka zvukem).
+      <strong>A (Průvodce):</strong> klepněte na <em>Vytvořit QR</em> (zobrazí se kód) nebo <em>Vytvořit AG</em> (pozvánka zvukem).
       Po spojení lze stejným postupem <em>přidat další</em> zařízení, každé má vlastní spojení s A.
       <strong>B:</strong> klepněte na <em>Připojit QR</em> a namiřte kameru na QR zařízení A, nebo na <em>Připojit AG</em>
       a zařízení přibližte (zvuk). Kamera a mikrofon naráz neběží.

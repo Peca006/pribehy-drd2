@@ -3,7 +3,7 @@ import Characters from './Characters.svelte'
 
 registerModule({
   id: 'postavy',
-  title: 'Postava',
+  title: 'Postavy',
   icon: '🧙',
   order: 10,
   nav: true,

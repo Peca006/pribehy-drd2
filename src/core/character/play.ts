@@ -85,7 +85,7 @@ const THREAT_KEY = (id: string) => `drd2-char-threat:${id}`
 export const MIN_THREAT = 1
 export const MAX_THREAT = 99
 export const MAX_ADVANTAGE = 99
-/** Výchozí Ohrožení, pokud vypravěč neurčí jinak; v konfliktu platí hodnota z trackeru Ohrožení. */
+/** Výchozí Ohrožení, pokud Průvodce neurčí jinak; v konfliktu platí hodnota z trackeru Ohrožení. */
 export const DEFAULT_THREAT = 2
 
 export const clampThreat = (n: number) =>
@@ -162,4 +162,52 @@ export function saveAdvantage(id: string, n: number) {
   } catch {
     /* Výhoda platí aspoň do zavření stránky */
   }
+}
+
+/** Běžný odpočinek: kolik Zdrojů se obnoví celkem (výchozí 3, volitelně 1 až 5; jinak dle uvážení). */
+export const REST_DEFAULT = 3
+export const REST_MIN = 1
+export const REST_MAX = 5
+
+/** Kolik Zdrojů jde při odpočinku obnovit celkem: zadaný počet, nejvýš tolik, kolik je čerpáno. */
+export const restTarget = (spent: Spent, total: number): number =>
+  Math.min(total, ATTRIBUTES.reduce((n, a) => n + spent[a], 0))
+
+/** Rozdělení odpočinku: u žádné vlastnosti nejde obnovit víc, než je čerpáno. */
+export type Allocation = Record<Attribute, number>
+export const emptyAllocation = (): Allocation => ({ Tělo: 0, Duše: 0, Vliv: 0 })
+export const allocated = (al: Allocation): number => ATTRIBUTES.reduce((n, a) => n + al[a], 0)
+
+/** Přidá (+1) nebo ubere (−1) jeden obnovený Zdroj vlastnosti, pokud to hranice dovolí; jinak vrátí totéž rozdělení. */
+export function allocate(
+  al: Allocation,
+  spent: Spent,
+  total: number,
+  a: Attribute,
+  by: 1 | -1,
+): Allocation {
+  const next = al[a] + by
+  if (next < 0 || next > spent[a]) return al
+  if (by > 0 && allocated(al) >= restTarget(spent, total)) return al
+  return { ...al, [a]: next }
+}
+
+/** Po změně celkového počtu uřízne přebytek z konce (Vliv, Duše, Tělo), aby rozdělení nepřesáhlo cíl. */
+export function trimAllocation(al: Allocation, spent: Spent, total: number): Allocation {
+  const out = { ...al }
+  let extra = allocated(out) - restTarget(spent, total)
+  for (const a of [...ATTRIBUTES].reverse()) {
+    const cut = Math.min(Math.max(0, extra), out[a])
+    out[a] -= cut
+    extra -= cut
+  }
+  return out
+}
+
+/** Provede běžný odpočinek: rozdělení musí být úplné (nebo není kam obnovovat). */
+export function applyRest(spent: Spent, al: Allocation, total: number): Spent | undefined {
+  if (allocated(al) !== restTarget(spent, total)) return undefined
+  const out = { ...spent }
+  for (const a of ATTRIBUTES) out[a] = Math.max(0, spent[a] - al[a])
+  return out
 }

@@ -17,7 +17,8 @@
   const PAGES = [
     { hash: '#/postavy', label: 'Postavy' },
     { hash: '#/bestiar', label: 'Bestiář' },
-    { hash: '#/knihovna', label: 'Sluj' },
+    { hash: '#/knihovna', label: 'Knihovna' },
+    { hash: '#/sluj', label: 'Sluj' },
   ] as const
 
   let deviceId = $state<(typeof DEVICES)[number]['id']>('tel-v')

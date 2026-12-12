@@ -50,3 +50,12 @@ describe('paměť navigace', () => {
     expect(s).toEqual({ routes: { a: '#/a/1' }, scroll: { '#/a/1': 120 } })
   })
 })
+
+describe('stará poslední adresa Knihovny', () => {
+  it('Dílna a Nápověda z doby, kdy se Sluj jmenovala Knihovna, se zahodí', () => {
+    const raw = JSON.stringify({ routes: { knihovna: '#/knihovna/dilna', postavy: '#/postavy' }, scroll: {} })
+    const n = parseNav(raw)
+    expect(n.routes.knihovna).toBeUndefined()
+    expect(n.routes.postavy).toBe('#/postavy')
+  })
+})

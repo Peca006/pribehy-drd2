@@ -9,17 +9,18 @@ import {
   parseTabbar,
   placementOf,
   setPlacement,
+  tabbarForRole,
 } from './tabbar'
 
-const mods = ['postavy', 'druziny', 'ctenar', 'bestiar', 'grimoar', 'knihovna'].map((id) => ({ id }))
+const mods = ['postavy', 'druziny', 'ctenar', 'bestiar', 'grimoar', 'sluj'].map((id) => ({ id }))
 const all = mods.map((m) => m.id)
 const names = (l: { id: string }[]) => l.map((m) => m.id)
 
 describe('layoutTabs', () => {
-  it('výchozí: Postava vlevo, Sluj vpravo, Příručka, Bestiář a Grimoár jen ve Sluji', () => {
+  it('výchozí: Postava vlevo, Sluj vpravo, Příručka, Bestiář a Grimoár jen v Knihovně', () => {
     const l = layoutTabs(mods, defaultTabbar())
     expect(l.left?.id).toBe('postavy')
-    expect(l.right?.id).toBe('knihovna')
+    expect(l.right?.id).toBe('sluj')
     expect(names(l.middle)).toEqual(['druziny'])
   })
 
@@ -34,7 +35,7 @@ describe('layoutTabs', () => {
   })
 
   it('skrytá záložka v liště není a přišpendlená skrytá se uvolní', () => {
-    const cfg = { order: [], hidden: ['postavy', 'bestiar'], left: 'postavy', right: 'knihovna' }
+    const cfg = { order: [], hidden: ['postavy', 'bestiar'], left: 'postavy', right: 'sluj' }
     const l = layoutTabs(mods, cfg)
     expect(l.left).toBeNull()
     expect(names(l.middle)).toEqual(['druziny', 'ctenar', 'grimoar'])
@@ -58,7 +59,7 @@ describe('parseTabbar', () => {
   it('zahodí neplatná id, duplicity a skrytí Více; prázdné přišpendlení platí', () => {
     const c = parseTabbar({
       order: ['a', 'a', 'B C', 'b'],
-      hidden: ['knihovna', 'x'],
+      hidden: ['sluj', 'x'],
       left: '',
       right: 'y',
     })
@@ -86,14 +87,14 @@ describe('setPlacement', () => {
     const c = setPlacement(defaultTabbar(), 'postavy', 'right')
     expect(c.right).toBe('postavy')
     expect(c.left).toBe('')
-    expect(placementOf(c, 'knihovna')).toBe('scroll')
+    expect(placementOf(c, 'sluj')).toBe('scroll')
   })
 
   it('skrytí přišpendlené záložky ji uvolní a Více nejde skrýt', () => {
     const c = setPlacement(defaultTabbar(), 'postavy', 'hidden')
     expect(c.left).toBe('')
     expect(placementOf(c, 'postavy')).toBe('hidden')
-    expect(setPlacement(c, 'knihovna', 'hidden')).toBe(c)
+    expect(setPlacement(c, 'sluj', 'hidden')).toBe(c)
   })
 
   it('zobrazení skryté záložky ji vrátí do posuvné části', () => {
@@ -106,31 +107,46 @@ describe('setPlacement', () => {
 describe('moveTab', () => {
   it('posune o místo a uloží celé pořadí', () => {
     const c = moveTab(defaultTabbar(), all, 'bestiar', -1)
-    expect(c.order).toEqual(['postavy', 'druziny', 'bestiar', 'ctenar', 'grimoar', 'knihovna'])
+    expect(c.order).toEqual(['postavy', 'druziny', 'bestiar', 'ctenar', 'grimoar', 'sluj'])
   })
 
   it('na okraji nic nezmění', () => {
     const c = defaultTabbar()
     expect(moveTab(c, all, 'postavy', -1)).toBe(c)
-    expect(moveTab(c, all, 'knihovna', 1)).toBe(c)
+    expect(moveTab(c, all, 'sluj', 1)).toBe(c)
   })
 
   it('orderedIds drží nastavené pořadí', () => {
-    expect(orderedIds(all, { ...defaultTabbar(), order: ['knihovna', 'postavy'] }).slice(0, 3)).toEqual([
-      'knihovna',
+    expect(orderedIds(all, { ...defaultTabbar(), order: ['sluj', 'postavy'] }).slice(0, 3)).toEqual([
+      'sluj',
       'postavy',
       'druziny',
     ])
   })
 
   it('dřívější výchozí lišta se pozná a nová výchozí není dřívější', () => {
-    expect(isLegacyDefaultTabbar({ order: [], hidden: [], left: 'postavy', right: 'knihovna' })).toBe(true)
+    expect(isLegacyDefaultTabbar({ order: [], hidden: [], left: 'postavy', right: 'sluj' })).toBe(true)
     expect(isLegacyDefaultTabbar(defaultTabbar())).toBe(false)
-    expect(isLegacyDefaultTabbar({ order: ['x'], hidden: [], left: 'postavy', right: 'knihovna' })).toBe(false)
+    expect(isLegacyDefaultTabbar({ order: ['x'], hidden: [], left: 'postavy', right: 'sluj' })).toBe(false)
   })
 
   it('výchozí nastavení se pozná', () => {
     expect(isDefaultTabbar(defaultTabbar())).toBe(true)
     expect(isDefaultTabbar(moveTab(defaultTabbar(), all, 'bestiar', -1))).toBe(false)
+  })
+})
+
+describe('předvolby lišty podle role', () => {
+  it('hráč nemá Družiny ani Výpravy, Průvodce má přišpendlené Družiny', () => {
+    const p = tabbarForRole('player')
+    expect(p.hidden).toEqual(expect.arrayContaining(['druziny', 'vypravy']))
+    expect(p.left).toBe('postavy')
+    expect(p.right).toBe('sluj')
+    const g = tabbarForRole('guide')
+    expect(g.left).toBe('druziny')
+    expect(g.hidden).toContain('postavy')
+  })
+  it('„obojí“ je výchozí lišta', () => {
+    expect(tabbarForRole('both')).toEqual(defaultTabbar())
   })
 })

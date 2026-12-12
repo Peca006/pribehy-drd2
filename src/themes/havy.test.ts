@@ -125,6 +125,7 @@ describe('vestavěné Hávy', () => {
         'grimoar',
         'knihovna',
         'postavy',
+        'sluj',
         'vypravy',
       ])
     })

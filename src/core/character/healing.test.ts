@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { emptyCharacter } from './model'
-import { applyHeal, autoPay, checkHeal, easeScar, healCost, healScar, inflictScar, maxSteps } from './healing'
+import { healAtRest, applyHeal, autoPay, checkHeal, easeScar, healCost, healScar, inflictScar, maxSteps } from './healing'
 
 const c = {
   ...emptyCharacter('x'),
@@ -18,6 +18,20 @@ describe('hojení jizev', () => {
   })
   it('zahojí úplně', () => {
     expect(healScar(c, 'a').scars.map((s) => s.id)).toEqual(['b'])
+  })
+})
+
+describe('hojení při odpočinku', () => {
+  it('zmírní, zahojí a ostatní ponechá', () => {
+    const r = healAtRest(c, { a: 'ease', b: 'heal' })
+    expect(r.character.scars).toEqual([{ id: 'a', attribute: 'Tělo', severity: 1, note: '' }])
+    expect(r.note).toBe('Odpočinek mezi výpravami: zmírněno Tělo 2; zahojeno Duše 1')
+  })
+  it('zmírnění jizvy se závažností 1 ji zahojí; bez volby se nic nezmění', () => {
+    expect(healAtRest(c, { b: 'ease' }).character.scars.map((s) => s.id)).toEqual(['a'])
+    const none = healAtRest(c, {})
+    expect(none.character).toBe(c)
+    expect(none.note).toBe('')
   })
 })
 

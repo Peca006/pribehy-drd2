@@ -89,7 +89,7 @@
   <p class="actions">
     <button class="primary" onclick={save}>Uložit</button>
     <button onclick={() => dialog.close()}>Zrušit</button>
-    {#if id}<button onclick={remove}>Odstranit</button>{/if}
+    {#if id}<button onclick={remove}>Smazat</button>{/if}
   </p>
 </dialog>
 

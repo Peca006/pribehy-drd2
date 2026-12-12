@@ -1,16 +1,16 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test'
-import { clearRecipes } from './helpers.js'
+import { clearRecipes, openPart } from './helpers.js'
 
 // Grimoár na liště, předpisy všech druhů, filtr podle druhu a převod starého formátu deníku (lektvary a nástrahy
 // zapsané přímo v postavě se při spuštění převedou na předpisy).
 
-test('Grimoár je ve Sluji a ve výchozí liště není', async ({ page }) => {
+test('Grimoár je v Knihovně a ve výchozí liště není', async ({ page }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Hlavní navigace' })
-  await expect(nav.getByRole('link', { name: /Sluj/ })).toBeVisible()
+  await expect(nav.getByRole('link', { name: /Knihovna/ })).toBeVisible()
   await expect(nav.getByRole('link', { name: /Grimoár/ })).toHaveCount(0)
-  await nav.getByRole('link', { name: /Sluj/ }).click()
+  await nav.getByRole('link', { name: /Knihovna/ }).click()
   await page.locator('.tile').filter({ hasText: 'Grimoár' }).click()
   await expect(page).toHaveURL(/#\/grimoar/)
 })
@@ -59,7 +59,7 @@ test('předpisy všech druhů a filtr podle druhu', async ({ page }) => {
 })
 
 test('lektvar zapsaný u postavy je předpis v Grimoáru a sdílí se mezi postavami', async ({ page }) => {
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   await page.getByRole('button', { name: 'Skrýt' }).click()
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()
@@ -69,6 +69,7 @@ test('lektvar zapsaný u postavy je předpis v Grimoáru a sdílí se mezi posta
 
   await page.goto('/#/postavy')
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
+  await openPart(page, 'Výbava')
   await page.getByRole('button', { name: 'Přidat lektvar' }).click()
   const dlg = page.getByRole('dialog', { name: /Lektvar/ })
   await dlg.getByLabel(/Druh Jizvy/).fill('omrzlina')
@@ -82,6 +83,7 @@ test('lektvar zapsaný u postavy je předpis v Grimoáru a sdílí se mezi posta
   // stejný lektvar u druhé postavy předpis nezdvojí
   await page.goto('/#/postavy')
   await page.getByRole('link', { name: /Lístek Podhorní/ }).click()
+  await openPart(page, 'Výbava')
   await page.getByRole('button', { name: 'Přidat lektvar' }).click()
   await dlg.getByLabel(/Druh Jizvy/).fill('omrzlina')
   await dlg.getByRole('button', { name: 'Uložit' }).click()
@@ -128,7 +130,7 @@ test('starý deník s lektvarem a nástrahou se při spuštění převede na př
   await page.reload()
   await page.getByRole('button', { name: 'Skrýt' }).click()
 
-  await page.goto('/#/postavy/stara1')
+  await page.goto('/#/postavy/stara1/vybava')
   await expect(page.getByRole('heading', { name: 'Stará hrdinka' })).toBeVisible()
   await expect(page.locator('.potions').getByText('strach z vody (Duše)')).toBeVisible()
   await expect(page.locator('.traps').getByText(/Zvonek na niti/)).toBeVisible()
@@ -150,13 +152,14 @@ test('výrobky u postavy s počtem kusů a výběr lektvaru z Grimoáru podle n�
   await page.getByRole('dialog', { name: 'Lektvar' }).getByRole('button', { name: 'Uložit do Grimoáru' }).click()
   await expect(page.getByText('Mast na popáleniny (Tělo, popálenina)')).toBeVisible()
 
-  await page.goto('/#/knihovna/dilna')
+  await page.goto('/#/sluj/data')
   await page.getByText('Ukázková data', { exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).click()
   await page.getByRole('button', { name: 'Obnovit', exact: true }).last().click()
   await expect(page.getByText('Ukázková data jsou obnovená')).toBeVisible()
   await page.goto('/#/postavy')
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
+  await openPart(page, 'Výbava')
 
   // výběr lektvaru z Grimoáru: našeptá se bez diakritiky a velikosti písmen, pole se předvyplní
   await page.getByRole('button', { name: 'Přidat lektvar' }).click()
@@ -173,6 +176,7 @@ test('výrobky u postavy s počtem kusů a výběr lektvaru z Grimoáru podle n�
   // výrobek: nový, počet kusů, odebrání
   await page.goto('/#/postavy')
   await page.getByRole('link', { name: /Brokan Rudovous/ }).click()
+  await openPart(page, 'Výbava')
   await page.getByRole('button', { name: '+ Nový výrobek…' }).click()
   const v = page.getByRole('dialog', { name: 'Výrobek' })
   await v.getByLabel('Název výrobku').fill('Pochodeň')

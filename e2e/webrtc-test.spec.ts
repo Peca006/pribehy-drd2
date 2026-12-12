@@ -8,7 +8,9 @@ test('Test WebRTC: spojení dvou oken vloženým kódem, ping a zpráva; poznám
     const ctx = await browser.newContext({ baseURL })
     const page = await ctx.newPage()
     await page.addInitScript(() => localStorage.setItem('drd2.packPromptDismissed', '1'))
-    await page.goto('/#/knihovna/dilna')
+    await page.goto('/#/sluj/nastaveni')
+    await page.getByLabel(/pokusné funkce/).check()
+    await page.goto('/#/sluj/pokusne')
     await page.locator('summary', { hasText: 'Test WebRTC' }).click()
     return { ctx, page }
   }
@@ -61,12 +63,14 @@ test('Test WebRTC: spojení dvou oken vloženým kódem, ping a zpráva; poznám
   await b.ctx.close()
 })
 
-test('Test WebRTC: A (vypravěč) přidá druhé zařízení, zprávy jdou všem a hub je přepošle', async ({ browser, baseURL }) => {
+test('Test WebRTC: A (Průvodce) přidá druhé zařízení, zprávy jdou všem a hub je přepošle', async ({ browser, baseURL }) => {
   const open = async () => {
     const ctx = await browser.newContext({ baseURL })
     const page = await ctx.newPage()
     await page.addInitScript(() => localStorage.setItem('drd2.packPromptDismissed', '1'))
-    await page.goto('/#/knihovna/dilna')
+    await page.goto('/#/sluj/nastaveni')
+    await page.getByLabel(/pokusné funkce/).check()
+    await page.goto('/#/sluj/pokusne')
     await page.locator('summary', { hasText: 'Test WebRTC' }).click()
     return { ctx, page }
   }

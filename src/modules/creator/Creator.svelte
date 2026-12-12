@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from '../../ui/PageHeader.svelte'
   import { ask } from '../../core/confirm.svelte'
   import Arrow from '../../ui/Arrow.svelte'
   import { emptyCharacter, eventsFor } from '../../core/character/model'
@@ -76,7 +77,7 @@
   }
 </script>
 
-<h1>Tvorba postavy</h1>
+<PageHeader title="Tvorba postavy" />
 {#if data && !hasProfessions()}
   <p class="muted">
     Používáte vestavěný přehled (názvy a čísla) bez popisů pravidel. Popisy, hotové sady výbavy a
@@ -94,7 +95,7 @@
     <p class="panel resumed" role="status">
       Pokračujete v rozpracované postavě{resumed.name ? ` „${resumed.name}“` : ''} (uloženo
       {when(resumed.saved)}).
-      <button onclick={() => (resumed = undefined)} aria-label="Skrýt upozornění">✕</button>
+      <button onclick={() => (resumed = undefined)} >Skrýt</button>
     </p>
   {/if}
   <ol class="progress" aria-label="Kroky tvorby postavy">

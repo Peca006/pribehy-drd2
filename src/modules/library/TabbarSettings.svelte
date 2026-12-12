@@ -1,8 +1,10 @@
 <script lang="ts">
   import { allModules } from '../../core/modules'
-  import { setHeader, setNavPosition, setTabbar, settings } from '../../core/settings.svelte'
+  import { setHeader, setNavPosition, setRole, setTabbar, settings } from '../../core/settings.svelte'
   import {
     LOCKED_TAB,
+    ROLE_LABELS,
+    type Role,
     defaultTabbar,
     isDefaultTabbar,
     moveTab,
@@ -14,7 +16,7 @@
   import type { NavPosition } from '../../core/skin/tokens'
 
   // Spodní lišta: pořadí záložek, skrytí a přišpendlení jedné záložky vlevo a jedné vpravo (zbytek se posouvá do stran).
-  // Skryté záložky (Příručka, Bestiář a Grimoár jsou ve výchozím stavu jen ve Sluji) jsou dál dostupné ze Sluje a z odkazů v aplikaci. Nastavení platí jen v tomto zařízení.
+  // Skryté záložky (Příručka, Bestiář a Grimoár jsou ve výchozím stavu jen v Knihovně) jsou dál dostupné z Knihovny a z odkazů v aplikaci. Nastavení platí jen v tomto zařízení.
   const mods = $derived(allModules().filter((m) => m.nav))
   const ids = $derived(mods.map((m) => m.id))
   const rows = $derived(orderedIds(ids, settings.tabbar).map((id) => mods.find((m) => m.id === id)!))
@@ -23,12 +25,26 @@
     ['scroll', 'V liště (posuvná)'],
     ['left', 'Přišpendlená vlevo'],
     ['right', 'Přišpendlená vpravo'],
-    ['hidden', 'Jen ve Sluji (skrytá v liště)'],
+    ['hidden', 'Skrytá v liště (najdete ji v Knihovně)'],
   ]
 </script>
 
 <h2>Spodní lišta</h2>
 <div class="panel">
+  <label class="pos">
+    <span>Předvolba lišty</span>
+    <select
+      aria-label="Předvolba lišty"
+      value={settings.role}
+      onchange={(e) => setRole(e.currentTarget.value as Role)}
+    >
+      {#each Object.entries(ROLE_LABELS) as [r, label]}<option value={r}>{label}</option>{/each}
+    </select>
+  </label>
+  <p class="muted">
+    Předvolba nahradí pořadí, skrytí a přišpendlení záložek: hráč má Postavy a čtení, Průvodce má přišpendlené Družiny
+    a Výpravy. Úpravy pod ní můžete dál dělat ručně.
+  </p>
   <label class="pos">
     <span>Záhlaví vzhledu</span>
     <select
@@ -56,7 +72,7 @@
   </label>
   <p class="muted">
     Když se záložky na telefon nevejdou, střed lišty se posouvá do stran. Jednu záložku můžete
-    přišpendlit vlevo a jednu vpravo, aby byly vždy na dosah. Pořadí a skrytí je jen pro toto zařízení. Co v liště není, najdete ve Sluji.
+    přišpendlit vlevo a jednu vpravo, aby byly vždy na dosah. Pořadí a skrytí je jen pro toto zařízení. Co v liště není, najdete v Knihovně nebo ve Sluji.
   </p>
   <ul class="rows" aria-label="Záložky spodní lišty">
     {#each rows as m, i (m.id)}

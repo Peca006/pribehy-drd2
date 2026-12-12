@@ -127,7 +127,7 @@ export const emptyCharacter = (id: string): Character => ({
 export interface ChangeEvent {
   id: string
   at: string
-  /** kdo změnu provedl (jméno hráče/vypravěče) */
+  /** kdo změnu provedl (jméno hráče/Průvodce) */
   by: string
   path: string
   /** nová hodnota; `undefined` = smazání položky (jen u položek v mapách) */
