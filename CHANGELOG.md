@@ -1,7 +1,15 @@
 # Změny
 
-## Nevydáno
+## 0.6.8 (12. 12. 2026)
 
+- **Postava (etapa U3):** portrét, dvousloupcové rozložení na širokém okně, hojení Jizev s potvrzením a přehlednější Zdroje (mřížka 6×3, ve sbaleném řádku i dočasné „+N“ z Jizvy).
+- **Hod:** dočasné Zdroje z Jizvy patří akci, ve které vznikly, a propadnou až hodem další akce; nové tlačítko **Konec akce** je zahodí a vyčistí Hod. Po zaplacení manévru se tlačítka manévrů nezamykají (počet manévrů si hlídají hráči). Tlačítka Hodit / Zadat z kostek / Konec akce se na úzkém okně zalamují jako celek.
+- **Družiny, Výpravy, Bestiář (etapa U4):** přeskládaná stránka družiny (členové nahoře, akce, návrhy, žurnál, výpravy družiny, nastavení), jeden formulář pro novou výpravu či dobrodružství, Bestiář s filtry ve sbaleném panelu: ikony druhů a prostředí (název v tooltipu), výběr více druhů i prostředí najednou, hledání pod filtry, počet a „Filtry“ vpravo.
+- **Role při prvním spuštění:** aplikace se zeptá, zda hrajete, vedete, nebo obojí; role se mění ve Sluj → Nastavení a pamatuje si úpravy lišty pro každou roli.
+- **Odznak na záložce Sluj** upozorní na aktualizace balíčků dat (pruhy o balíčcích zanikly).
+- **Smazání položek:** jednotná sekce „Smazat …“ na konci stránky pod linkou (postava, družina, výprava, dobrodružství, vedení, bytost).
+- **Přijmout:** jednotný vstup `#/prijmout` pro postavy, družiny i Grimoár; balíček postavy se přijme rovnou.
+- **Oprava:** smazaná družina už nezůstává v seznamu.
 - **Knihovna a Sluj (etapa U2):** dřívější Sluj (Příručka, Bestiář, Grimoár, hledání) se jmenuje **Knihovna** a **Sluj** je nově rozcestník nástrojů: Nastavení, Data (balíčky, záloha, ukázková data), Šatník, Švadlena, Přijmout obsah, Nápověda a O aplikaci. Dřívější Dílna zanikla; staré adresy `#/knihovna/dilna` a `#/knihovna/napoveda` se přesměrují. Uložená spodní lišta se převede sama (Sluj zůstává přišpendlená vpravo).
 - **Předvolba lišty** (Sluj → Nastavení → Spodní lišta): Obojí / Hráč / Průvodce. Hráč má Postavy a čtení, Průvodce přišpendlené Družiny a Výpravy; úpravy lze dál dělat ručně.
 - **Pokusné funkce** (zkouška zvuku, WebRTC) jsou skryté, dokud se v Nastavení nezapne „Zobrazit pokusné funkce“.
