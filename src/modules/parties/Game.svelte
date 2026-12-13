@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
   import PageHeader from '../../ui/PageHeader.svelte'
   import { onDestroy, onMount } from 'svelte'
   import { ask } from '../../core/confirm.svelte'
@@ -222,9 +223,10 @@
   <h1>Hra: {party.name}</h1>
 
   {#if !members.length}
-    <p class="muted">
+    <EmptyState>
       Družina zatím nemá členy. Přidejte je na stránce družiny, pak půjde sezení měřit.
-    </p>
+      {#snippet action()}<a class="btn primary" href={'#/druziny/' + id}>Otevřít družinu</a>{/snippet}
+    </EmptyState>
   {:else if !sitting}
     <p class="muted">
       Časomíra měří, kolik času měl který hráč. Klepnutím na hráče se přepne, kdo je na řadě. Časy

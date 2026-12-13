@@ -221,7 +221,10 @@
   {/each}
 </ul>
 {#if loaded && !skins.length}
-  <EmptyState>Zatím nemáte nainstalovaný žádný vlastní Háv.</EmptyState>
+  <EmptyState art="hav">
+    Zatím nemáte nainstalovaný žádný vlastní Háv.
+    {#snippet action()}<a class="btn" href="#/satnik/svadlena">Ušít vlastní ve Švadleně</a>{/snippet}
+  </EmptyState>
 {/if}
 
 <h2>Přidat Háv ze souboru</h2>

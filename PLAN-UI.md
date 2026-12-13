@@ -400,7 +400,7 @@ Etapy jsou nezávislé větve (jedna PR = jedna etapa), pořadí odpovídá pom�
 | **U3 – Detail postavy** | Připnutá hlavička a Zdroje, přepínač částí, menu `⋯`, přesun ilustrací, Ohrožení a Výhoda k Hodu, Odpočinek běžný / kvalitní, dvousloupec na počítači (H1–H3) | velká | vyšší (nejpoužívanější obrazovka, hodně e2e testů) |
 | **U4 – Družina, Výpravy, Bestiář** (hotovo 12. 12. 2026: Členové jako první sekce Družiny; ve Výpravách jeden formulář s volbou Dobrodružství / Výprava a skryté prázdné „Co teď vedu“; Bestiář s tlačítkem Filtry a popisky prostředí, filtry jsou sbalený panel, ne spodní list) | H7–H9 podle 6.4 | střední | střední |
 | **U5 – Rozložení pro velké obrazovky a nízká okna** | 6.5, automatické skrytí hlavičky | malá | nízké |
-| **U6 – Dolaďování** | Prázdné stavy s akcemi (K9), ilustrace, animace přechodů, kontrola Hávů (Podzemí a vestavěné) po všech změnách | střední | nízké |
+| **U6 – Dolaďování** (hotovo 13. 12. 2026: prázdné stavy s akcí a drobnou kresbou, jemný přechod mezi stránkami s respektem k omezení pohybu, kontrola tří vestavěných Hávů na 360 px; zbylé dolaďování podle zkoušení) | Prázdné stavy s akcemi (K9), ilustrace, animace přechodů, kontrola Hávů (Podzemí a vestavěné) po všech změnách | střední | nízké |
 | **U7 – Dovednosti** | 6.6: seznam a filtry, přechod do Hodu s doplněnou úrovní povolání, tlačítko „Dovednost…“ u postavy, štítky v balíčku | velká | střední (nová funkce, formát balíčku, `PACK_BUILD`) |
 
 Doporučené pořadí: **U0 → U1 → U2 → U3 → U4 → U5 → U6 → U7** (U7 po ověření prototypem). U0 jde vydat hned, U3 je nejvýraznější změna pro uživatele, ale

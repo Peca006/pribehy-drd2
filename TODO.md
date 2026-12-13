@@ -2,7 +2,7 @@
 
 Značky: ✅ hotovo (jen stručná připomínka), 🚧 rozpracované, bez značky = otevřené. Podrobnosti hotových věcí jsou v `CHANGELOG.md`.
 
-## Otevřené úkoly (stav k verzi 0.6.8, 12. 12. 2026)
+## Otevřené úkoly (stav k verzi 0.6.9, 13. 12. 2026)
 
 ### Další práce
 

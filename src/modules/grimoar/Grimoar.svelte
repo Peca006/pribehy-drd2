@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '../../ui/EmptyState.svelte'
   import PageHeader from '../../ui/PageHeader.svelte'
   import Actions from '../../ui/Actions.svelte'
   import Chips from '../../ui/Chips.svelte'
@@ -136,7 +137,11 @@
       {/each}
     </ul>
   {:else}
-    <p class="muted">{recipes().length ? 'Nic nenalezeno.' : 'Grimoár je zatím prázdný.'}</p>
+    {#if recipes().length}
+      <p class="muted">Nic nenalezeno.</p>
+    {:else}
+      <EmptyState art="kniha">Grimoár je zatím prázdný.</EmptyState>
+    {/if}
   {/if}
   {#if msg}<p role="status">{msg}</p>{/if}
   {#if shareCode}

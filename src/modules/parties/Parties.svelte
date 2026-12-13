@@ -16,6 +16,7 @@
 
   let parties = $state.raw<Party[]>([])
   let name = $state('')
+  let nameInput = $state<HTMLInputElement>()
   const load = async () =>
     (parties = (await listParties()).sort((a, b) => b.updated.localeCompare(a.updated)))
   // seznam se načte při každém zobrazení (komponenta zůstává i při přechodu na družinu a zpět, takže jen `onMount` nestačí:
@@ -58,10 +59,14 @@
       >
     </a>
   {:else}
-    <EmptyState>Zatím žádná družina.</EmptyState>
+    <EmptyState art="druzina">
+      Zatím žádná družina.
+      {#snippet action()}<button class="primary" onclick={() => nameInput?.focus()}>Založit družinu</button>{/snippet}
+    </EmptyState>
   {/each}
   <div class="new">
     <input
+      bind:this={nameInput}
       bind:value={name}
       placeholder="Název nové družiny"
       aria-label="Název nové družiny"
