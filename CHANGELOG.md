@@ -2,6 +2,7 @@
 
 ## Nevydáno
 
+- **Přechod mezi stránkami:** při přepnutí modulu stránka jemně naběhne (0,18 s, jen průhlednost); při nastavení systému „omezit pohyb“ se nepoužije.
 - **Hod:** tlačítka se jmenují Hodit / Zadat (hodnoty z fyzických kostek) / Ukončit (akci); dřív „Zadat z kostek“ a „Konec akce“.
 - **Prázdné stavy s akcí (etapa U6):** prázdná stránka Postavy hned nabízí Vytvořit postavu a Přijmout, Družiny „Založit družinu“ (přesune kurzor do pole s názvem), dobrodružství bez výprav „Přidat výpravu“, vlastní bytosti „Nová bytost“, Šatník „Ušít vlastní ve Švadleně“ a Hra bez členů „Otevřít družinu“.
 
