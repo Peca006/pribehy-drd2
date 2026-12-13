@@ -83,7 +83,7 @@
     >
   </p>
 {:else}
-  <EmptyState>
+  <EmptyState art="bytost">
     Zatím nemáte žádné vlastní bytosti.
     {#snippet action()}<a class="btn primary" href="#/bestiar/nova">Nová bytost</a>{/snippet}
   </EmptyState>

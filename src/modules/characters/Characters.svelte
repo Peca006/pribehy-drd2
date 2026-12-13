@@ -459,7 +459,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
       </span>
     </a>
   {:else}
-    <EmptyState>
+    <EmptyState art="postava">
       Zatím žádná postava.
       {#snippet action()}
         <span class="empty-actions">

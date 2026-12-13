@@ -81,7 +81,7 @@
 {/if}
 
 {#if loaded && !adventures.length && !loose.length}
-  <EmptyState>Začněte dobrodružstvím, nebo samostatnou výpravou.</EmptyState>
+  <EmptyState art="vyprava">Začněte dobrodružstvím, nebo samostatnou výpravou.</EmptyState>
 {/if}
 
 {#if adventures.length}

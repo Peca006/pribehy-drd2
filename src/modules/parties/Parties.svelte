@@ -59,7 +59,7 @@
       >
     </a>
   {:else}
-    <EmptyState>
+    <EmptyState art="druzina">
       Zatím žádná družina.
       {#snippet action()}<button class="primary" onclick={() => nameInput?.focus()}>Založit družinu</button>{/snippet}
     </EmptyState>
