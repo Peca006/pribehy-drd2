@@ -34,6 +34,8 @@
   } from '../../core/character/maneuverFlow'
   import { professions } from '../../core/library.svelte'
   import Guide from './Guide.svelte'
+  import SkillPicker from './SkillPicker.svelte'
+  import type { SkillRow } from '../../core/skills'
   import { rollRequest } from './rollRequest.svelte'
 
   // Vyhodnocení akce: zkouška nebo výzva. Hod (2k6 + úroveň povolání), vyčerpání, následky, Ohrožení a Výhody.
@@ -231,6 +233,15 @@
     queueMicrotask(() => document.getElementById('roll-panel')?.scrollIntoView({ block: 'start' }))
   })
   let helpOpen = $state(false)
+  let pickingSkill = $state(false)
+  /** dovednost doplní záměr, vlastnost a povolání; postava bez povolání dovednosti hází s úrovní 0 */
+  function pickSkill(s: SkillRow) {
+    intent = s.name
+    if (s.attribute) payAttr = s.attribute
+    used = [s.professionId]
+    pickingSkill = false
+    reset()
+  }
 </script>
 
 <section class="panel" id="roll-panel" aria-label="Hod">
@@ -256,6 +267,10 @@
     placeholder="Záměr a hrozící neúspěch (poznámka)"
     aria-label="Záměr a hrozící neúspěch"
   />
+  <p class="chips">
+    <button onclick={() => (pickingSkill = !pickingSkill)} aria-expanded={pickingSkill}>Dovednost…</button>
+  </p>
+  {#if pickingSkill}<SkillPicker {character} onpick={pickSkill} />{/if}
   <div class="chips" role="group" aria-label="Vlastnost dovednosti (Zdroje)">
     {#each ATTRIBUTES as a}
       <button class:primary={payAttr === a} onclick={() => (payAttr = a)}>{a}</button>
@@ -264,12 +279,17 @@
   <p class="muted">
     Vlastnost, pod kterou spadá použitá dovednost: z ní se platí vyčerpání i manévry.
   </p>
-  {#if owned.length}
+  {#if owned.length || used.length}
     <div class="chips" role="group" aria-label="Použité povolání">
       {#each owned as p}
         <button class:primary={used.includes(p.id)} onclick={() => toggle(p.id)}>
           {p.name}
           {p.lvl}
+        </button>
+      {/each}
+      {#each used.filter((u) => !owned.some((o) => o.id === u)) as u}
+        <button class="primary" onclick={() => toggle(u)} title="Povolání, které postava nemá: úroveň 0">
+          {professions().find((p) => p.id === u)?.name ?? u} 0
         </button>
       {/each}
     </div>
