@@ -1,5 +1,9 @@
 # Změny
 
+## Nevydáno
+
+- **Dovednosti (prototyp, etapa U7):** v Knihovně nová dlaždice Dovednosti: seznam 77 dovedností povolání z balíčku pravidel s hledáním, filtrem podle vlastnosti a povolání a rozbalitelným popisem. Tlačítko „Hodit…“ přejde na vybranou postavu, předvyplní zkoušku, vlastnost pro vyčerpání a úroveň povolání dovednosti (postava bez povolání má 0).
+
 ## 0.6.10 (13. 12. 2026)
 
 - **Velká a nízká okna (etapa U5):** stránka družiny má na širokém okně (od 900 px) dva sloupce – vlevo členové, přehled a akce, vpravo návrhy, žurnál, výpravy družiny a nastavení; na telefonu zůstává jeden sloupec. Na nízkém okně (telefon na šířku, pod 500 px výšky) se skryje pruh nad lištou.
