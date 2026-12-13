@@ -2,7 +2,7 @@
 
 ## Nevydáno
 
-- **Dovednosti (prototyp, etapa U7):** v Knihovně nová dlaždice Dovednosti: seznam 77 dovedností povolání z balíčku pravidel s hledáním, filtrem podle vlastnosti a povolání a rozbalitelným popisem. Tlačítko „Hodit…“ přejde na vybranou postavu, předvyplní zkoušku, vlastnost pro vyčerpání a úroveň povolání dovednosti (postava bez povolání má 0).
+- **Dovednosti (etapa U7):** v Knihovně nová dlaždice Dovednosti: seznam 77 dovedností povolání z balíčku pravidel s hledáním a panelem Filtry (vlastnost, oblast jako Boj nebo Magie – lze víc najednou, povolání, „Moje povolání“ vybrané postavy; její dovednosti jsou označené ★). Tlačítko „Hodit…“ přejde na postavu a předvyplní zkoušku, záměr, vlastnost pro vyčerpání a povolání dovednosti (postava, která ho nemá, hází s úrovní 0). V Hodu postavy je tlačítko **Dovednost…** s hledáním; dovednosti povolání postavy jsou nahoře. Oblasti dovedností jsou z Kartoték DrD2 (`tools/kartoteky/skill-domains.mjs`), formát balíčku se nemění.
 
 ## 0.6.10 (13. 12. 2026)
 
