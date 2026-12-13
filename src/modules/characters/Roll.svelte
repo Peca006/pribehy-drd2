@@ -224,6 +224,9 @@
       setKind(rollRequest.kind)
       newAction()
       intent = rollRequest.intent
+      // dovednost: úroveň jejího povolání (postava bez něj má 0) a vlastnost pro vyčerpání
+      if (rollRequest.profession) used = [rollRequest.profession]
+      if (rollRequest.attribute) payAttr = rollRequest.attribute
     })
     queueMicrotask(() => document.getElementById('roll-panel')?.scrollIntoView({ block: 'start' }))
   })

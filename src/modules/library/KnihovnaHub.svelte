@@ -12,6 +12,7 @@
     { id: 'ctenar', note: 'Pravidla a kapitoly' },
     { id: 'bestiar', note: 'Bytosti a nestvůry' },
     { id: 'grimoar', note: 'Kouzla, lektvary, nástrahy a výrobky' },
+    { id: 'dovednosti', note: 'Dovednosti povolání s filtry a hodem' },
   ]
   const tiles = $derived(
     TILES.flatMap((t) => {
