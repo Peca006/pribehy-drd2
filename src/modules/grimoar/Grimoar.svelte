@@ -140,7 +140,7 @@
     {#if recipes().length}
       <p class="muted">Nic nenalezeno.</p>
     {:else}
-      <EmptyState>Grimoár je zatím prázdný.</EmptyState>
+      <EmptyState art="kniha">Grimoár je zatím prázdný.</EmptyState>
     {/if}
   {/if}
   {#if msg}<p role="status">{msg}</p>{/if}
