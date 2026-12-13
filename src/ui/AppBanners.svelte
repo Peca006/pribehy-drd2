@@ -125,6 +125,12 @@
     font-size: 0.85rem;
     line-height: 1.3;
   }
+  /* nízké okno (telefon na šířku): pruh by zabíral příliš místa, vrátí se po otočení */
+  @media (max-height: 499px) {
+    .bar {
+      display: none;
+    }
+  }
   .bar .x {
     flex: none;
     padding-inline: 0.6rem;
