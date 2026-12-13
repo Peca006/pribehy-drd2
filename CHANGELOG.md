@@ -1,5 +1,9 @@
 # Změny
 
+## 0.6.10 (13. 12. 2026)
+
+- **Velká a nízká okna (etapa U5):** stránka družiny má na širokém okně (od 900 px) dva sloupce – vlevo členové, přehled a akce, vpravo návrhy, žurnál, výpravy družiny a nastavení; na telefonu zůstává jeden sloupec. Na nízkém okně (telefon na šířku, pod 500 px výšky) se skryje pruh nad lištou.
+
 ## 0.6.9 (13. 12. 2026)
 
 - **Kresby v prázdných stavech:** prázdné Postavy, Družiny, Výpravy, Grimoár, vlastní bytosti a Šatník mají nad větou drobnou jednobarevnou kresbu v tlumené barvě textu (ozdoba, čtečky ji přeskočí).
