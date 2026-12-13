@@ -161,7 +161,10 @@
       {#if !ready}
         <p class="muted" role="status">Načítám…</p>
       {:else if Current}
-        <Current params={router.params} />
+        <!-- při přechodu mezi moduly stránka jemně naběhne (jen průhlednost, aby neutrpěly lepivé a pevné prvky) -->
+        {#key router.module}
+          <div class="view"><Current params={router.params} /></div>
+        {/key}
       {:else}
         <p>Stránka nenalezena. <a href={toHash(DEFAULT_MODULE)}>Domů</a></p>
       {/if}
@@ -223,6 +226,19 @@
   }
   .skin-header.top-nav {
     padding-top: 0;
+  }
+  .view {
+    animation: view-in 0.18s ease-out;
+  }
+  @keyframes view-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .view {
+      animation: none;
+    }
   }
   main {
     flex: 1;
