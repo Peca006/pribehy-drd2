@@ -1,8 +1,10 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Profession } from './content/schema'
 import { domainsOf } from './skillDomains'
 import { bySkillName, skillRows } from './skills'
 
+const PACK = 'public/packs/drd2-pravidla-2.json'
 const prof = (id: string, name: string, skills: string[]) =>
   ({
     id,
@@ -15,19 +17,21 @@ describe('domainsOf', () => {
     expect(domainsOf('dovednost:bojovnik/bezny-boj-zblizka')).toEqual(['Boj'])
     expect(domainsOf('vlastni/neznama')).toEqual([])
   })
-  it('dovednosti z balíčku pravidel mají oblast kromě tří základních (Síla, Odolnost a výdrž, Vůle)', async () => {
-    const pack = JSON.parse(
-      (await import('node:fs')).readFileSync('public/packs/drd2-pravidla-2.json', 'utf8'),
-    ) as { professions: Profession[] }
-    const rows = skillRows(pack.professions)
-    expect(rows).toHaveLength(77)
-    expect(
-      rows
-        .filter((r) => !r.domains.length)
-        .map((r) => r.name)
-        .sort(),
-    ).toEqual(['Odolnost a výdrž', 'Síla', 'Vůle'])
-  })
+  // balíček pravidel je jen lokální (v CI není), test se tam přeskočí
+  it.skipIf(!existsSync(PACK))(
+    'dovednosti z balíčku pravidel mají oblast kromě tří základních (Síla, Odolnost a výdrž, Vůle)',
+    () => {
+      const pack = JSON.parse(readFileSync(PACK, 'utf8')) as { professions: Profession[] }
+      const rows = skillRows(pack.professions)
+      expect(rows).toHaveLength(77)
+      expect(
+        rows
+          .filter((r) => !r.domains.length)
+          .map((r) => r.name)
+          .sort(),
+      ).toEqual(['Odolnost a výdrž', 'Síla', 'Vůle'])
+    },
+  )
 })
 
 describe('skillRows', () => {
