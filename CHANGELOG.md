@@ -1,6 +1,6 @@
 # Změny
 
-## Nevydáno
+## 0.6.9 (13. 12. 2026)
 
 - **Kresby v prázdných stavech:** prázdné Postavy, Družiny, Výpravy, Grimoár, vlastní bytosti a Šatník mají nad větou drobnou jednobarevnou kresbu v tlumené barvě textu (ozdoba, čtečky ji přeskočí).
 - **Přechod mezi stránkami:** při přepnutí modulu stránka jemně naběhne (0,18 s, jen průhlednost); při nastavení systému „omezit pohyb“ se nepoužije.
