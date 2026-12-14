@@ -3,7 +3,7 @@
   import PageHeader from '../../ui/PageHeader.svelte'
   import BackButton from '../../ui/BackButton.svelte'
   import { ask } from '../../core/confirm.svelte'
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import {
     clearCharacterDraft,
     loadCharacterDraft,
@@ -40,7 +40,8 @@
 
   // Úprava postavy po vytvoření: změny se dělají na návrhu (kopii postavy uložené v zařízení);
   // do deníku se zapíše až „Zveřejnit“, jako jedna revize s popisem.
-  let { id }: { id: string } = $props()
+  /** `section`: část formuláře, na kterou se po otevření skočí (vybava, pribeh, poznamky) */
+  let { id, section }: { id: string; section?: string } = $props()
 
   let log = $state<CharacterLog | undefined>(undefined)
   let draft = $state<Character | undefined>(undefined)
@@ -62,6 +63,8 @@
       draft = structuredClone(characterOf(log))
       base = log.events.length
     }
+    await tick()
+    if (section) document.getElementById('uprav-' + section)?.scrollIntoView({ block: 'start' })
   })
 
   // každá změna se hned ukládá jako návrh
@@ -236,11 +239,11 @@
   {/if}
   <label>Druh zbraně (Rodová zbraň) <input bind:value={draft.weaponKind} /></label>
 
-  <h2>Povahový rys a příběh</h2>
+  <h2 id="uprav-pribeh">Povahový rys a příběh</h2>
   <label>Povahový rys <input bind:value={draft.trait} /></label>
   <label>Jak se stal hrdinou <textarea rows="4" bind:value={draft.heroStory}></textarea></label>
 
-  <h2>Výbava</h2>
+  <h2 id="uprav-vybava">Výbava</h2>
   {#each draft.equipment as _, i}
     <div class="row">
       <input bind:value={draft.equipment[i]} aria-label={`Položka ${i + 1}`} />
@@ -306,7 +309,7 @@
     </p>
   {/if}
 
-  <h2>Poznámky</h2>
+  <h2 id="uprav-poznamky">Poznámky</h2>
   <textarea rows="5" bind:value={draft.notes} aria-label="Poznámky"></textarea>
 
   <h2>Zveřejnit</h2>
