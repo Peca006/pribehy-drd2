@@ -235,6 +235,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     go('postavy')
   }
   import DangerZone from '../../ui/DangerZone.svelte'
+  import ActionIcon from '../../ui/ActionIcon.svelte'
 </script>
 
 {#if params[0] === 'import'}
@@ -244,7 +245,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
 {:else if params[1] === 'postup' && params[0]}
   <Advance id={params[0]} />
 {:else if params[1] === 'uprav' && params[0]}
-  <CharacterEditor id={params[0]} />
+  <CharacterEditor id={params[0]} section={params[2]} />
 {:else if c && current}
   <div class="detail" class:wide>
   <nav><a class="btn" href="#/postavy"><Arrow dir="left" /> Postavy</a></nav>
@@ -252,8 +253,12 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     {#key current.id}<Portrait characterId={current.id} name={c.name} />{/key}
     <h1>{c.name}</h1>
     <details class="menu" bind:open={menuOpen}>
-      <summary aria-label={canAdvance ? 'Akce postavy (lze vylepšit)' : 'Akce postavy'}
-        >⋯{#if canAdvance}<span class="dot" aria-hidden="true"></span>{/if}</summary
+      <summary
+        class="btn menubtn"
+        class:primary={canAdvance}
+        aria-label={canAdvance ? 'Akce postavy (lze vylepšit)' : 'Akce postavy'}
+        title={canAdvance ? 'Postava má dost zkušeností ke zlepšení' : 'Upravit, vylepšit, sdílet'}
+        ><ActionIcon kind={canAdvance ? 'rank' : 'edit'} /></summary
       >
       <div class="menu-list panel">
         <a class="btn primary" href={'#/postavy/' + current.id + '/uprav'}
@@ -395,7 +400,15 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     {/if}
   {/snippet}
   {#snippet vybava(current: CharacterLog)}
-    <h2>Výbava</h2>
+    <div class="h2row">
+      <h2>Výbava</h2>
+      <a
+        class="btn iconbtn"
+        href={'#/postavy/' + current.id + '/uprav/vybava'}
+        title="Upravit výbavu"
+        aria-label="Upravit výbavu"><ActionIcon kind="edit" /></a
+      >
+    </div>
     <ul>
       {#each c.equipment as e}<li>{e}</li>{/each}
     </ul>
@@ -411,6 +424,15 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     {/if}
   {/snippet}
   {#snippet denik(current: CharacterLog)}
+    <div class="h2row">
+      <h2>Deník</h2>
+      <a
+        class="btn iconbtn"
+        href={'#/postavy/' + current.id + '/uprav/pribeh'}
+        title="Upravit příběh a poznámky"
+        aria-label="Upravit příběh a poznámky"><ActionIcon kind="edit" /></a
+      >
+    </div>
     {#key current.id}<CharacterImages characterId={current.id} name={c.name} />{/key}
     <p class="muted">Body zkušeností: {c.xp} (12 = jedno zlepšení)</p>
     {#if c.heroStory}<h2>Jak se stal hrdinou</h2>
@@ -523,22 +545,25 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
   }
   .menu summary {
     list-style: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-width: var(--drd-tap);
-    text-align: center;
-    font-size: 1.5rem;
-    line-height: 1;
+    min-height: var(--drd-tap);
+    cursor: pointer;
   }
-  .menu summary {
-    position: relative;
+  .h2row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--drd-space-2);
   }
-  .dot {
-    position: absolute;
-    top: 0.25rem;
-    right: 0.25rem;
-    width: 0.6rem;
-    height: 0.6rem;
-    border-radius: 50%;
-    background: var(--drd-accent);
+  .iconbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--drd-tap);
+    min-height: var(--drd-tap);
   }
   .badge {
     display: inline-block;
@@ -557,6 +582,7 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     position: absolute;
     right: 0;
     z-index: 4;
+    max-width: calc(100vw - 2 * var(--drd-gap));
     display: flex;
     flex-direction: column;
     gap: var(--drd-space-2);

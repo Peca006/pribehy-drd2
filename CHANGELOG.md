@@ -1,7 +1,8 @@
 # Změny
 
-## Nevydáno
+## 0.6.11 (14. 12. 2026)
 
+- **Úpravy postavy:** nabídka akcí u jména postavy je obyčejné tlačítko s ikonou tužky (při dostupném zlepšení s dvojitou stříškou povýšení) a menu se vždy vejde do obrazovky. U Výbavy a Deníku je tužka, která otevře úpravy rovnou na odpovídající části (výbava, příběh a poznámky).
 - **Dovednosti (etapa U7):** v Knihovně nová dlaždice Dovednosti: seznam 77 dovedností povolání z balíčku pravidel s hledáním a panelem Filtry (vlastnost, oblast jako Boj nebo Magie – lze víc najednou, povolání, „Moje povolání“ vybrané postavy; její dovednosti jsou označené ★). Tlačítko „Hodit…“ přejde na postavu a předvyplní zkoušku, záměr, vlastnost pro vyčerpání a povolání dovednosti (postava, která ho nemá, hází s úrovní 0). V Hodu postavy je tlačítko **Dovednost…** s hledáním; dovednosti povolání postavy jsou nahoře. Oblasti dovedností jsou z Kartoték DrD2 (`tools/kartoteky/skill-domains.mjs`), formát balíčku se nemění.
 
 ## 0.6.10 (13. 12. 2026)
