@@ -75,7 +75,7 @@
   const filtered = $derived(!!attr || !!prof || !!query.trim() || mine || domains.length > 0)
 
   function roll(r: SkillRow) {
-    requestRoll('zkouska', r.name, { profession: r.professionId, attribute: r.attribute })
+    requestRoll('zkouska', '', $state.snapshot(r))
     go('postavy', who)
   }
 </script>
