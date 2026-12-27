@@ -34,7 +34,8 @@
   } from '../../core/character/maneuverFlow'
   import { professions } from '../../core/library.svelte'
   import Guide from './Guide.svelte'
-  import SkillPicker from './SkillPicker.svelte'
+  import SkillCombo from './SkillCombo.svelte'
+  import Md from '../../ui/Md.svelte'
   import type { SkillRow } from '../../core/skills'
   import { rollRequest } from './rollRequest.svelte'
 
@@ -156,6 +157,7 @@
     manual = false
     intent = ''
     used = []
+    skill = undefined
   }
   function payManeuver(): boolean {
     const r = payManeuverStep(maneuverState(), payAttr, pay)
@@ -227,19 +229,23 @@
       newAction()
       intent = rollRequest.intent
       // dovednost: úroveň jejího povolání (postava bez něj má 0) a vlastnost pro vyčerpání
-      if (rollRequest.profession) used = [rollRequest.profession]
-      if (rollRequest.attribute) payAttr = rollRequest.attribute
+      if (rollRequest.skill) pickSkill(rollRequest.skill)
+      else skill = undefined
     })
     queueMicrotask(() => document.getElementById('roll-panel')?.scrollIntoView({ block: 'start' }))
   })
   let helpOpen = $state(false)
-  let pickingSkill = $state(false)
-  /** dovednost doplní záměr, vlastnost a povolání; postava bez povolání dovednosti hází s úrovní 0 */
+  /** dovednost vybraná v roletě: nastaví vlastnost a povolání (postava bez povolání hází s úrovní 0) */
+  let skill = $state<SkillRow | undefined>(undefined)
   function pickSkill(s: SkillRow) {
-    intent = s.name
+    skill = s
     if (s.attribute) payAttr = s.attribute
     used = [s.professionId]
-    pickingSkill = false
+    reset()
+  }
+  function clearSkill() {
+    used = used.filter((u) => u !== skill?.professionId)
+    skill = undefined
     reset()
   }
 </script>
@@ -267,10 +273,17 @@
     placeholder="Záměr a hrozící neúspěch (poznámka)"
     aria-label="Záměr a hrozící neúspěch"
   />
-  <p class="chips">
-    <button onclick={() => (pickingSkill = !pickingSkill)} aria-expanded={pickingSkill}>Dovednost…</button>
-  </p>
-  {#if pickingSkill}<SkillPicker {character} onpick={pickSkill} />{/if}
+  <SkillCombo {character} value={skill} onpick={pickSkill} onclear={clearSkill} />
+  {#if skill}
+    <!-- popis vybrané dovednosti; jde sbalit, stejně jako Zvláštní schopnosti níž -->
+    <details class="panel" open>
+      <summary>
+        <strong>{skill.name}</strong>
+        <span class="muted">({skill.profession}{skill.attribute ? `, ${skill.attribute}` : ''})</span>
+      </summary>
+      <Md text={skill.items.map((i) => `- ${i}`).join('\n')} hint />
+    </details>
+  {/if}
   <div class="chips" role="group" aria-label="Vlastnost dovednosti (Zdroje)">
     {#each ATTRIBUTES as a}
       <button class:primary={payAttr === a} onclick={() => (payAttr = a)}>{a}</button>

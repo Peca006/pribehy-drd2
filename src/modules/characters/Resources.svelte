@@ -136,46 +136,48 @@
     </span>
   </div>
   {#if settings.resourcesOpen}
-    <div id="zdroje-telo">
+    <div id="zdroje-telo" class="body">
       <HelpPanel topic="zdroje" open={helpOpen} />
       <div class="inner" class:numbers={settings.resourcesView === 'numbers'}>
-        {#each ATTRIBUTES as a}
-          {@const full = character.attributes[a]}
-          {@const blocked = full - max[a]}
-          <div class="row">
-            <span class="name">{a}</span>
-            <button
-              onclick={() => change(a, 1)}
-              disabled={left(a) + bonus[a] === 0}
-              aria-label={`Čerpat ${a}`}>−</button
-            >
-            <button
-              class="plain mid"
-              onclick={() => onscar(a)}
-              aria-label={`${a}: ${left(a)} z ${full}${blocked > 0 ? `, zjizveno ${blocked}` : ''}. Zasadit jizvu`}
-            >
-              {#if settings.resourcesView === 'boxes'}
-                <span class="pips" aria-hidden="true">
-                  {#each { length: Math.max(PIP_SLOTS, full) } as _, i}
-                    <span
-                      class={i < left(a) ? 'full' : i < max[a] ? 'used' : i < full ? 'scar' : 'ghost'}
-                    ></span>
-                  {/each}
-                </span>
-              {:else}
-                <span class="num"
-                  >{left(a)}<span class="muted">/{full}</span><span class="scarn">/{blocked}</span></span
-                >
-              {/if}
-            </button>
-            <button
-              onclick={() => change(a, -1)}
-              disabled={spent[a] === 0}
-              aria-label={`Obnovit ${a}`}>+</button
-            >
-            <span class="bonus">{#if bonus[a]}+{bonus[a]}{/if}</span>
-          </div>
-        {/each}
+        <div class="attrs">
+          {#each ATTRIBUTES as a}
+            {@const full = character.attributes[a]}
+            {@const blocked = full - max[a]}
+            <div class="row">
+              <span class="name">{a}</span>
+              <button
+                onclick={() => change(a, 1)}
+                disabled={left(a) + bonus[a] === 0}
+                aria-label={`Čerpat ${a}`}>−</button
+              >
+              <button
+                class="plain mid"
+                onclick={() => onscar(a)}
+                aria-label={`${a}: ${left(a)} z ${full}${blocked > 0 ? `, zjizveno ${blocked}` : ''}. Zasadit jizvu`}
+              >
+                {#if settings.resourcesView === 'boxes'}
+                  <span class="pips" aria-hidden="true">
+                    {#each { length: Math.max(PIP_SLOTS, full) } as _, i}
+                      <span
+                        class={i < left(a) ? 'full' : i < max[a] ? 'used' : i < full ? 'scar' : 'ghost'}
+                      ></span>
+                    {/each}
+                  </span>
+                {:else}
+                  <span class="num"
+                    >{left(a)}<span class="muted">/{full}</span><span class="scarn">/{blocked}</span></span
+                  >
+                {/if}
+              </button>
+              <button
+                onclick={() => change(a, -1)}
+                disabled={spent[a] === 0}
+                aria-label={`Obnovit ${a}`}>+</button
+              >
+              <span class="bonus">{#if bonus[a]}+{bonus[a]}{/if}</span>
+            </div>
+          {/each}
+        </div>
         <div class="pair">
           <div class="row first">
             <span class="name">Výhoda</span>
@@ -246,6 +248,27 @@
   .inner {
     width: fit-content;
     max-width: 100%;
+  }
+  .body {
+    container-type: inline-size;
+  }
+  /* Tělo, Duše a Vliv vedle sebe, kolik se jich vejde (1 až 3 řádky) */
+  .attrs {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+  }
+  .attrs .row {
+    grid-template-columns: var(--name) 2.4rem var(--mid) 2.4rem auto;
+    gap: 0.2rem;
+  }
+  /* vejdou-li se dvě vedle sebe, název vlastnosti zabere jen svou šířku; v jednom sloupci drží − pod sebou s Výhodou */
+  @container (min-width: 27rem) {
+    .attrs .row {
+      --name: auto;
+      /* o chlup užší − a +, aby se na běžné šířce vešly všechny tři vedle sebe */
+      grid-template-columns: var(--name) 2.2rem var(--mid) 2.2rem auto;
+    }
   }
   .head {
     display: flex;
