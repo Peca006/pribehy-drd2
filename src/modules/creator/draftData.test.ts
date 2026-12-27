@@ -21,6 +21,7 @@ const empty: DraftData = {
   equipment: [],
   cash: 0,
   equipMode: 'kit',
+  kitPicks: {},
   kitLines: [],
   cart: {},
 }
