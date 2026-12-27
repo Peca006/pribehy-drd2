@@ -3,7 +3,15 @@
   import GetPacks from '../../../ui/GetPacks.svelte'
   import type { CreationData } from '../data'
   import type { Draft } from '../draft.svelte'
-  import { applyKitGear, formatMoney, plain } from '../rules'
+  import {
+    applyKitGear,
+    formatMoney,
+    KIT_PARTS,
+    kitPartLines,
+    pickKitPart,
+    plain,
+    type KitPart,
+  } from '../rules'
 
   let { draft, data }: { draft: Draft; data: CreationData } = $props()
   const items = $derived(data.equipment.flatMap((g) => g.items))
@@ -24,30 +32,38 @@
   /** po výběru sady zůstal ručně upravený text beze změny */
   let kept = $state(false)
 
-  function chooseKit(id: string) {
-    const kit = data.kits.find((k) => k.id === id)
-    if (!kit) return
+  const kitOf = (part: KitPart) => data.kits.find((k) => k.id === draft.kitPicks[part])
+  const usedIn = (part: KitPart, id: string) =>
+    KIT_PARTS.find((k) => k !== part && draft.kitPicks[k] === id)
+
+  function choose(part: KitPart, id: string) {
     draft.equipMode = 'kit'
-    draft.kitId = id
+    draft.kitPicks = pickKitPart(draft.kitPicks, part, id)
     draft.cart = {}
+    apply()
+  }
+
+  /** Z vybraných nabídek složí výbavu a hotovost. */
+  function apply() {
     kept = false
-    if (kit.lines.length)
-      draft.equipment = kit.lines
-        .filter((l) => l.label !== 'Hotovost')
-        .map((l) => `${l.label}: ${plain(l.text)}`)
-    else if (kit.gear?.length) {
+    const lines = (['Výzbroj', 'Výstroj'] as const).flatMap((p) => {
+      const k = kitOf(p)
+      return k ? kitPartLines(k, p) : []
+    })
+    if (!manual) draft.equipment = lines
+    else {
       // sada bez popisu (vestavěná kostra): holý výčet položek, jen když nepřepíše vlastní text
-      const r = applyKitGear(draft.equipment, draft.kitLines, kit.gear)
+      const r = applyKitGear(draft.equipment, draft.kitLines, lines)
       draft.equipment = r.equipment
       draft.kitLines = r.inserted
-      kept = !r.replaced
+      kept = lines.length > 0 && !r.replaced
     }
-    draft.cash = kit.cash ?? 0
+    draft.cash = kitOf('Hotovost')?.cash ?? 0
   }
 
   function startBuying() {
     draft.equipMode = 'buy'
-    draft.kitId = undefined
+    draft.kitPicks = {}
     sync()
   }
 
@@ -70,21 +86,51 @@
   }
 </script>
 
+{#snippet quick()}
+  <p class="muted">
+    Vyberte výzbroj, výstroj a hotovost, každé z jiné nabídky: jednu drahou, jednu ceněnou a jednu
+    obyčejnou. Volbou už použité nabídky se obě části prohodí.
+  </p>
+  {#each KIT_PARTS as part}
+    <div class="panel" role="group" aria-label={part}>
+      <strong>{part}</strong>
+      {#each data.kits as k}
+        {@const other = usedIn(part, k.id)}
+        {@const on = draft.kitPicks[part] === k.id}
+        <button
+          type="button"
+          class="offer"
+          class:primary={on}
+          class:taken={!!other}
+          aria-pressed={on}
+          aria-label={`${part}: ${k.name}`}
+          onclick={() => choose(part, k.id)}
+        >
+          <span>
+            <strong>{on ? '✓ ' : ''}{k.name}</strong>
+            {#if other}<span class="note">(použito: {other})</span>{/if}
+          </span>
+          <span class="what">
+            {#if part === 'Hotovost'}
+              {formatMoney(k.cash ?? 0)}
+            {:else}
+              {kitPartLines(k, part).join(', ').replace(`${part}: `, '')}
+            {/if}
+          </span>
+        </button>
+      {/each}
+    </div>
+  {/each}
+{/snippet}
+
 <h2>Výbava</h2>
 {#if manual}
   <p class="muted">
-    Hotové sady ani ceník nejsou nainstalované (<GetPacks label="Stáhnout pravidla" />). Výbavu zatím
-    napište ručně, jednu položku na řádek. Vyberte úroveň vybavení: nastaví se hotovost a vloží
-    výčet položek, který můžete upravit.
+    Popisy nabídek ani ceník nejsou nainstalované (<GetPacks label="Stáhnout pravidla" />). Výbavu
+    zatím napište ručně, jednu položku na řádek, nebo použijte rychlou volbu: nastaví hotovost a
+    vloží výčet položek, který můžete upravit.
   </p>
-  <div class="tabs">
-    {#each data.kits as k}
-      <button class:primary={draft.kitId === k.id} onclick={() => chooseKit(k.id)}>
-        {draft.kitId === k.id ? '✓ ' : ''}{k.name}
-        <span class="muted">({formatMoney(k.cash ?? 0)})</span>
-      </button>
-    {/each}
-  </div>
+  {@render quick()}
   <label>
     Výzbroj a výstroj
     <textarea
@@ -103,10 +149,8 @@
   {/if}
   {#if priceSrd}
     <p class="muted">
-      Ceny a popisy najdete v <a
-        href={srdUrl(priceSrd)}
-        target="_blank"
-        rel="noopener noreferrer">ceníku vybavení v SRD</a
+      Ceny a popisy najdete v <a href={srdUrl(priceSrd)} target="_blank" rel="noopener noreferrer"
+        >ceníku vybavení v SRD</a
       >.
     </p>
   {/if}
@@ -116,29 +160,20 @@
   </label>
 {:else}
   <p class="muted">
-    Vyberte hotovou sadu, nebo si nakupte vlastní výbavu v hodnotě {formatMoney(
+    Použijte rychlou volbu, nebo si nakupte vlastní výbavu v hodnotě {formatMoney(
       data.rules.purchaseBudget,
     )}.
   </p>
 
   <div class="tabs">
     <button class:primary={draft.equipMode === 'kit'} onclick={() => (draft.equipMode = 'kit')}>
-      Hotové sady
+      Rychlá volba
     </button>
     <button class:primary={draft.equipMode === 'buy'} onclick={startBuying}>Vlastní nákup</button>
   </div>
 
   {#if draft.equipMode === 'kit'}
-    {#each data.kits as k}
-      <div class="panel" class:sel={draft.kitId === k.id}>
-        <button class="primary" onclick={() => chooseKit(k.id)}>
-          {draft.kitId === k.id ? '✓ ' : ''}{k.name}
-        </button>
-        <ul>
-          {#each k.lines as l}<li><strong>{l.label}:</strong> {plain(l.text)}</li>{/each}
-        </ul>
-      </div>
-    {/each}
+    {@render quick()}
   {:else}
     <p><strong>Zbývá: {formatMoney(left)}</strong></p>
     {#each priced as g}
@@ -173,8 +208,21 @@
     gap: 0.5rem;
     margin: 0.5rem 0;
   }
-  .sel {
-    outline: 2px solid var(--drd-accent);
+  .offer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    width: 100%;
+    margin-top: 0.4rem;
+    text-align: left;
+  }
+  .offer.taken {
+    opacity: 0.65;
+  }
+  .note,
+  .what {
+    font-size: 0.9em;
   }
   .item {
     display: flex;

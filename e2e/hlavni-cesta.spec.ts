@@ -22,7 +22,9 @@ test('první spuštění, stažení balíčků, postava, sdílení a import', as
 
   // 2) Příručka ukazuje kapitoly a Bestiář bytosti
   // (Příručka i Bestiář jsou ve výchozím stavu v Knihovně)
-  const sluj = page.getByRole('navigation', { name: 'Hlavní navigace' }).getByRole('link', { name: /Knihovna/ })
+  const sluj = page
+    .getByRole('navigation', { name: 'Hlavní navigace' })
+    .getByRole('link', { name: /Knihovna/ })
   await sluj.click()
   await page.locator('.tile').filter({ hasText: 'Příručka' }).click()
   await expect(page.getByRole('link', { name: 'Rasy' }).first()).toBeVisible()
@@ -49,7 +51,10 @@ test('první spuštění, stažení balíčků, postava, sdílení a import', as
   await dalsi(page)
   await page.getByRole('radio').first().check() // Povaha
   await dalsi(page)
-  await page.getByRole('button', { name: 'Ceněná', exact: true }).click() // Výbava: hotová sada
+  // Výbava: rychlá volba – každá část z jiné nabídky
+  await page.getByRole('button', { name: 'Výzbroj: Ceněná' }).click()
+  await page.getByRole('button', { name: 'Výstroj: Drahá' }).click()
+  await page.getByRole('button', { name: 'Hotovost: Obyčejná' }).click()
   await dalsi(page)
   await page.getByPlaceholder('např. Jarik').fill('Testovací hrdina') // Shrnutí: jméno
   await expect(page.getByText('Ještě chybí')).toBeHidden()

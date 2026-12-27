@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { CreationRules, Profession, Race } from '../../core/content/schema'
-import { applyKitGear, formatMoney, problems, quickAbilities, quickRaceAbility } from './rules'
+import {
+  applyKitGear,
+  formatMoney,
+  kitPartLines,
+  pickKitPart,
+  problems,
+  quickAbilities,
+  quickRaceAbility,
+} from './rules'
 
 const rules: CreationRules = {
   startingLevels: 3,
@@ -87,5 +95,43 @@ describe('applyKitGear', () => {
   })
   it('sada bez položek nic nemění', () => {
     expect(applyKitGear([], [], []).replaced).toBe(false)
+  })
+})
+
+describe('rychlá volba výbavy', () => {
+  it('jedna nabídka jde jen do jedné části; obsazená se prohodí', () => {
+    const picks = { Výzbroj: 'a', Výstroj: 'b', Hotovost: 'c' }
+    expect(pickKitPart(picks, 'Výzbroj', 'b')).toEqual({
+      Výzbroj: 'b',
+      Výstroj: 'a',
+      Hotovost: 'c',
+    })
+  })
+  it('z nevybrané části se obsazená nabídka přesune', () => {
+    expect(pickKitPart({ Výzbroj: 'a' }, 'Hotovost', 'a')).toEqual({ Hotovost: 'a' })
+  })
+  it('z balíčku vezme jen řádek dané části, ze vestavěné kostry rozdělí výčet', () => {
+    const lines = [
+      { label: 'Výzbroj', text: 'jedna zbraň' },
+      { label: 'Výstroj', text: '**torna**' },
+    ]
+    expect(kitPartLines({ id: 'a', name: 'A', lines }, 'Výstroj')).toEqual(['Výstroj: torna'])
+    const gear = { id: 'b', name: 'B', lines: [], gear: ['zbroj', 'dvě zbraně', 'torna', 'lano'] }
+    expect(kitPartLines(gear, 'Výzbroj')).toEqual(['zbroj', 'dvě zbraně'])
+    expect(kitPartLines(gear, 'Výstroj')).toEqual(['torna', 'lano'])
+  })
+  it('rozdělanou rychlou volbu hlásí jako nedokončenou', () => {
+    const d = {
+      levels: {},
+      attributes: { Tělo: 5, Duše: 5, Vliv: 5 },
+      raceAbility: '',
+      abilities: [],
+      equipMode: 'kit' as const,
+    }
+    const at = (kitPicks: object) =>
+      problems(rules, [], { ...d, kitPicks }).filter((p) => p.step === 'vybava')
+    expect(at({})).toEqual([])
+    expect(at({ Výzbroj: 'a' })).toHaveLength(1)
+    expect(at({ Výzbroj: 'a', Výstroj: 'b', Hotovost: 'c' })).toEqual([])
   })
 })

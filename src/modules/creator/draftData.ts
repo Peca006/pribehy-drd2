@@ -2,6 +2,7 @@
 // načtení vždy „očistí“: ponechají se jen známá pole očekávaných typů, aby poškozený nebo starý záznam
 // průvodce nerozbil.
 import type { Attribute } from '../../core/content/schema'
+import { KIT_PARTS, type KitPicks } from './rules'
 
 const KEY = 'drd2-creator-draft'
 const VERSION = 1
@@ -22,7 +23,7 @@ export interface DraftData {
   equipment: string[]
   cash: number
   equipMode: 'kit' | 'buy'
-  kitId?: string
+  kitPicks: KitPicks
   /** řádky výbavy, které sem naposledy vložila sada (smí se vyměnit, jen když je výbava beze změny) */
   kitLines: string[]
   cart: Record<string, number>
@@ -49,6 +50,16 @@ function nums(v: unknown): Record<string, number> {
   return out
 }
 
+function picks(v: unknown): KitPicks {
+  const r = (typeof v === 'object' && v !== null ? v : {}) as Record<string, unknown>
+  const out: KitPicks = {}
+  for (const k of KIT_PARTS) {
+    const id = str(r[k], 200)
+    if (id && !Object.values(out).includes(id)) out[k] = id
+  }
+  return out
+}
+
 /** Očistí neznámá data na platný `DraftData`; `fallback` doplní chybějící hodnoty. */
 export function sanitizeDraft(raw: unknown, fallback: DraftData): DraftData {
   const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
@@ -72,7 +83,7 @@ export function sanitizeDraft(raw: unknown, fallback: DraftData): DraftData {
     equipment: strs(r.equipment),
     cash: num(r.cash) ?? 0,
     equipMode: r.equipMode === 'buy' ? 'buy' : 'kit',
-    kitId: str(r.kitId, 200),
+    kitPicks: picks(r.kitPicks),
     kitLines: strs(r.kitLines),
     cart: nums(r.cart),
   }
@@ -89,7 +100,7 @@ export const hasContent = (d: DraftData) =>
     d.trait ||
     d.heroStory.trim() ||
     d.equipment.length ||
-    d.kitId ||
+    Object.keys(d.kitPicks).length ||
     Object.keys(d.cart).length
   )
 

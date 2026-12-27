@@ -1,4 +1,4 @@
-import type { Attribute } from '../../core/content/schema'
+import type { SkillRow } from '../../core/skills'
 
 // Žádost o zkoušku nebo výzvu z jiné části přehledu postavy (výroba, nástrahy): panel Hod ji převezme,
 // předvyplní záměr a Ohrožení a stránka se k němu posune.
@@ -7,10 +7,8 @@ export const rollRequest = $state<{
   done: number
   kind: 'zkouska' | 'vyzva'
   intent: string
-  /** povolání dovednosti: do hodu se vezme jeho úroveň u postavy (nemá-li ho, 0) */
-  profession?: string
-  /** vlastnost dovednosti: z ní se platí vyčerpání */
-  attribute?: Attribute
+  /** dovednost ze seznamu Dovedností: Hod ji vybere v roletě i s vlastností a povoláním */
+  skill?: SkillRow
 }>({
   n: 0,
   done: 0,
@@ -18,15 +16,10 @@ export const rollRequest = $state<{
   intent: '',
 })
 
-export function requestRoll(
-  kind: 'zkouska' | 'vyzva',
-  intent: string,
-  skill?: { profession?: string; attribute?: Attribute },
-) {
+export function requestRoll(kind: 'zkouska' | 'vyzva', intent: string, skill?: SkillRow) {
   rollRequest.kind = kind
   rollRequest.intent = intent
-  rollRequest.profession = skill?.profession
-  rollRequest.attribute = skill?.attribute
+  rollRequest.skill = skill
   rollRequest.n += 1
   // Hod je v části Hra: z Výbavy nebo Deníku se tam přejde (panel si žádost převezme při vykreslení)
   const m = location.hash.match(/^(#\/postavy\/[^/]+)\/(vybava|denik)$/)

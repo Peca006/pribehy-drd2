@@ -1,5 +1,12 @@
 # Změny
 
+## 0.6.12 (27. 12. 2026)
+
+- **Zvláštní schopnosti** postavy jsou v jednom společném rámečku, oddělené linkou.
+- **Zdroje:** Tělo, Duše a Vliv se řadí vedle sebe, kolik se jich na šířku vejde (1 až 3 řádky).
+- **Hod – dovednost:** místo tlačítka „Dovednost…“ a seznamu tlačítek je na jednom řádku roleta s hledáním. Vybraná dovednost v ní zůstane, pod ní se ukáže její popis (jde sbalit), nastaví vlastnost, povolání a úroveň a jde vyčistit (✕). Do pole se záměrem už se její název nevpisuje.
+- **Oprava – počáteční výbava (rychlá volba):** podle Příručky se z nabídek Drahá, Ceněná a Obyčejná bere z každé jen jedna položka – výzbroj, výstroj nebo hotovost. Dřív tvorba postavy vložila celou jednu nabídku. Teď se vybírá zvlášť výzbroj, výstroj a hotovost, každá z jiné nabídky (volba obsazené nabídky obě části prohodí); nedokončený výběr hlásí „Ještě chybí“. Už vytvořené postavy se nemění, výbavu a hotovost jim upravte v úpravách postavy.
+
 ## 0.6.11 (14. 12. 2026)
 
 - **Úpravy postavy:** nabídka akcí u jména postavy je obyčejné tlačítko s ikonou tužky (při dostupném zlepšení s dvojitou stříškou povýšení) a menu se vždy vejde do obrazovky. U Výbavy a Deníku je tužka, která otevře úpravy rovnou na odpovídající části (výbava, příběh a poznámky).
