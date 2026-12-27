@@ -1,6 +1,13 @@
 // Pravidla tvorby postavy jako čisté funkce nad obsahovým balíčkem (žádná čísla ani texty pravidel
 // zde nejsou napevno – berou se z `pack.creation` a z dat balíčku). Díky tomu jdou snadno testovat.
-import type { Ability, Attribute, CreationRules, Profession, Race } from '../../core/content/schema'
+import type {
+  Ability,
+  Attribute,
+  CreationRules,
+  Profession,
+  Race,
+  StartingKit,
+} from '../../core/content/schema'
 import { ATTRIBUTES } from '../../core/character/model'
 
 export const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
@@ -39,6 +46,8 @@ export interface Problem {
 }
 
 export interface DraftLike {
+  equipMode?: 'kit' | 'buy'
+  kitPicks?: KitPicks
   raceId?: string
   levels: Record<string, number>
   attributes: Record<Attribute, number>
@@ -79,7 +88,40 @@ export function problems(r: CreationRules, professions: Profession[], d: DraftLi
         text: `${p.name}: vybráno ${n} schopností, má být ${lvl * r.abilitiesPerLevel}.`,
       })
   }
+  const picked = d.equipMode !== 'buy' ? KIT_PARTS.filter((k) => d.kitPicks?.[k]).length : 0
+  if (picked && picked < KIT_PARTS.length)
+    out.push({ step: 'vybava', text: 'Vyberte výzbroj, výstroj i hotovost, každé z jiné nabídky.' })
   return out
+}
+
+/** Rychlá volba výbavy: z každé nabídky (Drahá, Ceněná, Obyčejná) právě jedna z těchto položek. */
+export const KIT_PARTS = ['Výzbroj', 'Výstroj', 'Hotovost'] as const
+export type KitPart = (typeof KIT_PARTS)[number]
+export type KitPicks = Partial<Record<KitPart, string>>
+
+/**
+ * Vybere nabídku pro jednu část výbavy. Jedna nabídka smí být použita jen jednou: je-li už u jiné části,
+ * ta dostane dosavadní volbu téhle (prohodí se), nebo zůstane bez volby.
+ */
+export function pickKitPart(picks: KitPicks, part: KitPart, kitId: string): KitPicks {
+  const out: KitPicks = { ...picks }
+  const other = KIT_PARTS.find((k) => k !== part && picks[k] === kitId)
+  if (other) {
+    if (picks[part]) out[other] = picks[part]
+    else delete out[other]
+  }
+  out[part] = kitId
+  return out
+}
+
+/**
+ * Řádky výbavy za vybranou výzbroj a výstroj. Nabídka z balíčku má popis části; vestavěná kostra jen holý
+ * výčet, ze kterého se za výzbroj berou zbraně, zbroj a štít a za výstroj všechno ostatní.
+ */
+export function kitPartLines(kit: StartingKit, part: 'Výzbroj' | 'Výstroj'): string[] {
+  const line = kit.lines.find((l) => l.label === part)
+  if (line) return [`${part}: ${plain(line.text)}`]
+  return (kit.gear ?? []).filter((g) => /zbr|štít/i.test(g) === (part === 'Výzbroj'))
 }
 
 /** Odstraní značky mini-markdownu (do prostého textu, např. na řádky výbavy). */
@@ -118,7 +160,8 @@ export function applyKitGear(
   const lines = current.filter((l) => l.trim())
   const same =
     last.length > 0 && lines.length === last.length && lines.every((l, i) => l === last[i])
-  if (!gear.length || (lines.length && !same))
+  // prázdný výčet (např. po přesunu nabídky k hotovosti) smaže jen to, co sem vložila sada
+  if (lines.length ? !same : !gear.length)
     return { equipment: current, inserted: last, replaced: false }
   return { equipment: [...gear], inserted: [...gear], replaced: true }
 }

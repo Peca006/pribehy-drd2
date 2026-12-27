@@ -2,6 +2,7 @@ import { fromHeller } from '../../core/character/cash'
 import { emptyCharacter, newId, type Character } from '../../core/character/model'
 import type { Attribute, CreationRules } from '../../core/content/schema'
 import type { DraftData } from './draftData'
+import type { KitPicks } from './rules'
 
 /** Rozpracovaná postava v průvodci. Změny z kroků se zapisují přímo sem. */
 export class Draft {
@@ -20,8 +21,9 @@ export class Draft {
   cash = $state(0)
   /** způsob výběru výbavy */
   equipMode = $state<'kit' | 'buy'>('kit')
-  kitId = $state<string | undefined>(undefined)
-  /** řádky, které do výbavy naposledy vložila sada bez popisu (viz `kitId`) */
+  /** rychlá volba: ze které nabídky je výzbroj, výstroj a hotovost */
+  kitPicks = $state<KitPicks>({})
+  /** řádky, které do výbavy naposledy vložila sada bez popisu (vestavěná kostra) */
   kitLines = $state<string[]>([])
   cart = $state<Record<string, number>>({})
 
@@ -49,7 +51,7 @@ export class Draft {
       equipment: this.equipment,
       cash: this.cash,
       equipMode: this.equipMode,
-      kitId: this.kitId,
+      kitPicks: this.kitPicks,
       kitLines: this.kitLines,
       cart: this.cart,
     })

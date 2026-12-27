@@ -147,6 +147,8 @@
     margin: 0 0 1rem;
   }
   .progress a {
+    /* skrytý popisek „něco nesedí“ nesmí utéct z posuvného pruhu a roztáhnout stránku */
+    position: relative;
     display: block;
     white-space: nowrap;
     padding: 0.4rem 0.7rem;
