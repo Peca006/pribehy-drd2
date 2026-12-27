@@ -370,20 +370,24 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     </ul>
 
     <h2>Zvláštní schopnosti</h2>
-    {#each c.abilities as id}
-      {@const a = findAbility(id)}
-      <details class="panel">
-        <summary>
-          <strong>{a?.name ?? id}</strong>
-          {#if a?.attribute}<span class="muted"> ({a.attribute})</span>{/if}
-          {#if id.endsWith('rodova-zbran') && c.weaponKind}<span class="muted">
-              – {c.weaponKind}</span
-            >{/if}
-        </summary>
-        {#if a?.flavor}<Md text={a.flavor} />{/if}
-        {#if a}<Md text={a.text} hint srd={a.srd} />{/if}
-      </details>
-    {/each}
+    {#if c.abilities.length}
+      <div class="panel abilities">
+        {#each c.abilities as id}
+          {@const a = findAbility(id)}
+          <details>
+            <summary>
+              <strong>{a?.name ?? id}</strong>
+              {#if a?.attribute}<span class="muted"> ({a.attribute})</span>{/if}
+              {#if id.endsWith('rodova-zbran') && c.weaponKind}<span class="muted">
+                  – {c.weaponKind}</span
+                >{/if}
+            </summary>
+            {#if a?.flavor}<Md text={a.flavor} />{/if}
+            {#if a}<Md text={a.text} hint srd={a.srd} />{/if}
+          </details>
+        {/each}
+      </div>
+    {/if}
 
     {#if c.trait}
       {@const t = traits().find((x) => x.id === c.trait)}
@@ -574,6 +578,10 @@ Jizva se odstraní bez platby a zapíše se do deníku jako revize.`,
     color: var(--drd-bg);
     font-size: 0.8em;
     text-align: center;
+  }
+  /* všechny schopnosti v jednom rámečku, oddělené jen linkou */
+  .abilities details + details {
+    border-top: 1px solid var(--drd-border);
   }
   .menu summary::-webkit-details-marker {
     display: none;

@@ -46,6 +46,8 @@ test('Hod: roleta dovedností nastaví vlastnost i povolání s úrovní 0 a jde
   await panel.getByRole('option', { name: /Alchymické znalosti/ }).click()
   await expect(combo).toHaveValue('Alchymické znalosti')
   await expect(panel.getByRole('listbox')).toHaveCount(0)
+  // pod roletou je popis vybrané dovednosti
+  await expect(panel.locator('details', { hasText: 'Alchymické znalosti' })).toBeVisible()
   await expect(panel.getByLabel('Záměr a hrozící neúspěch')).toHaveValue('')
   await expect(panel.locator('button.primary', { hasText: 'Duše' })).toBeVisible()
   await expect(panel.getByRole('button', { name: /Alchymista 0/ })).toBeVisible()
