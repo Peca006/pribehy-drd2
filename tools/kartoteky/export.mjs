@@ -132,21 +132,6 @@ for (const z of prev.zs) {
     quickPick: z.quickPickLevel ?? z.quickPickCulture ?? undefined, monster: false, flavor: z.flavor ?? undefined, text: z.text, labels: 'auto',
   });
 }
-// ručně schválené štítky (rucni-stitky.json, 22. 11. 2026, z tabulky domain-rozdily): přepisují automatické domain / subject / targetKind
-const manual = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'rucni-stitky.json'), 'utf8'));
-for (const c of cards) {
-  const m = manual[c.name]; if (!m) continue;
-  for (const k of ['domain', 'subject', 'targetKind']) if (m[k]) c[k] = m[k];
-  // doplnění chyby ve zdroji (atribut, aktivace): označí se v poli supplemented, aby bylo vidět, že hodnota není ze zdroje
-  if (m.attribute) c.attribute = m.attribute;
-  if (m.mechanism) { c.mechanism = m.mechanism; c.parts[0].mechanism = m.mechanism; }
-  if (m.activationCost) { c.activationCost = m.activationCost; c.parts[0].activationCost = m.activationCost; }
-  if (m.supplemented) c.supplemented = m.supplemented;
-  // poznámka k platbě části karty, která není Aktivací (např. 1 Duše za každou vloženou Surovinu); do exportu pro Kostku nejde
-  if (m.partNotes) for (const [i, n] of Object.entries(m.partNotes)) c.parts[i].note = n;
-  if (m.relatedSkill) c.relatedSkill = m.relatedSkill.map((n) => ({ id: [...skillName].find(([, v]) => v === n)?.[0], name: n }));
-  c.labels = 'manual';
-}
 // ---- bestiářové schopnosti (27) ----
 for (const b of inv.items.filter((i) => i.type === 'bestiar-definice')) {
   const name = b.name.replace(/ \(.*\)$/, '');
@@ -220,6 +205,24 @@ for (const s of prev.skills) {
     domain: d.type, environment: d.env.map((e) => ENV[e]), targetKind: d.target, targetAttribute: attrId(d.targetAttr),
     area: s.area, text: s.items.map((i) => `- ${md(i)}`).join('\n'), labels: 'auto',
   });
+}
+// ručně schválené štítky (rucni-stitky.json, 22. 11. 2026, z tabulky domain-rozdily): přepisují automatické hodnoty.
+// Platí pro všechny karty (i Bestiář a dovednosti, názvy jsou unikátní), proto se aplikují až po jejich vytvoření.
+const manual = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'rucni-stitky.json'), 'utf8'));
+for (const c of cards) {
+  const m = manual[c.name]; if (!m) continue;
+  for (const k of ['domain', 'subject', 'targetKind', 'environment', 'targetAttribute']) if (m[k] !== undefined) c[k] = m[k];
+  // doplnění chyby ve zdroji (atribut, aktivace): označí se v poli supplemented, aby bylo vidět, že hodnota není ze zdroje
+  if (m.attribute !== undefined) c.attribute = m.attribute;
+  if (m.mechanism) { c.mechanism = m.mechanism; if (c.parts?.length === 1) c.parts[0].mechanism = m.mechanism; }
+  if (m.activationCost) { c.activationCost = m.activationCost; if (c.parts?.length === 1) c.parts[0].activationCost = m.activationCost; }
+  if (m.supplemented) c.supplemented = m.supplemented;
+  // poznámka k platbě části karty, která není Aktivací (např. 1 Duše za každou vloženou Surovinu); do exportu pro Kostku nejde
+  if (m.partNotes) for (const [i, n] of Object.entries(m.partNotes)) c.parts[i].note = n;
+  if (m.relatedSkill) c.relatedSkill = m.relatedSkill.map((n) => ({ id: [...skillName].find(([, v]) => v === n)?.[0], name: n }));
+  // opravy jednotlivých částí (klíč = pořadí od 0), typicky z importu revizní tabulky
+  if (m.parts) for (const [i, p] of Object.entries(m.parts)) Object.assign(c.parts[i], p);
+  c.labels = 'manual';
 }
 // cíl ZS se dědí z navázané dovednosti (rozhodnutí 23. 11. 2026); ruční cíl (rucni-stitky.json) má přednost
 const skillTargets = new Map(cards.filter((c) => c.type === 'skill').map((c) => [c.name, c.targetKind]));
